@@ -430,23 +430,23 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
       </details>
       <details id="doc-dose-ped-wrap" style="margin-bottom:14px;">
-        <summary data-i18n>Calculadora de dose pediátrica por peso</summary>
+        <summary data-i18n>Calculadora de dose pediátrica por peso (protocolo do serviço)</summary>
         <div class="card" style="margin-top:8px;">
           <div class="row">
             <div class="field"><label data-i18n>Peso do paciente (kg)</label><input type="number" step="0.1" id="doc-ped-peso" placeholder="ex: 18"></div>
-            <div class="field"><label data-i18n>Medicamento (referência — ajustável)</label>
+            <div class="field"><label data-i18n>Medicamento (protocolo do serviço — ajustável)</label>
               <select id="doc-ped-medicamento" onchange="aplicarMedicamentoRefDoc()"><option value="" data-i18n>— manual —</option></select>
             </div>
           </div>
           <div class="row">
-            <div class="field"><label data-i18n>Dose por tomada (mg/kg)</label><input type="number" step="0.1" id="doc-ped-mgkg" placeholder="ex: 10"></div>
-            <div class="field"><label data-i18n>Intervalo (doses/dia)</label><input type="number" step="1" id="doc-ped-freq" value="1"></div>
+            <div class="field"><label data-i18n>Dose diária (mg/kg/dia)</label><input type="number" step="0.1" id="doc-ped-mgkg" placeholder="ex: 100"></div>
+            <div class="field"><label data-i18n>Doses por dia (intervalo)</label><input type="number" step="1" id="doc-ped-freq" placeholder="ex: 3"></div>
           </div>
           <button type="button" class="btn small secondary" onclick="calcDosePedDoc()">Calcular dose</button>
           <div id="doc-ped-resultado" class="meta" style="margin-top:8px;display:none;"></div>
           <div id="doc-ped-ref-info" class="note" style="display:none;"></div>
           <button type="button" class="btn small" style="margin-top:8px;display:none;" id="doc-ped-inserir-btn" onclick="inserirDosePedNaReceita()">Inserir na receita</button>
-          <div class="note">Valores de referência são faixas usuais da literatura pediátrica geral — não substituem a bula, as diretrizes locais (MSPBS/ANVISA) nem o julgamento clínico. Confirme sempre idade mínima, contraindicações e dose máxima antes de prescrever.</div>
+          <div class="note">Valores de dose/kg/dia e apresentação vêm da planilha de referência do serviço (concentrações disponíveis na farmácia). O campo "horário/observação" mostra o esquema original — muitos não seguem intervalo fixo (PRN, esquema de dias, diluição especial): confira sempre antes de prescrever. Não substitui a bula, as diretrizes locais nem o julgamento clínico.</div>
         </div>
       </details>
       <div class="field"><label id="doc-conteudo-label" data-i18n>Indicación (medicamentos)</label><textarea id="doc-conteudo" placeholder="Ex: Amoxicilina 500mg — 1 cp 8/8h por 7 dias" data-i18n-ph></textarea></div>
@@ -2378,73 +2378,378 @@ function watchContadores(){
     contadoresDocs = (snap && snap.exists) ? snap.data() : {};
   }, e=>{ console.error(e); });
 }
+// ---------- LISTA DE MEDICAMENTOS ESENCIALES (LME) — MSPBS Paraguay, Res. S.G. 536/2022 ----------
+// Fonte pública oficial. Recorte: categorias de uso ambulatorial geral e saúde mental.
+// Não inclui dose — apenas nome, concentração, forma, via e apresentação disponíveis.
+const MEDICAMENTOS_NEML = [
+  // Tracto alimentario y metabolismo
+  {nome:'Ranitidina', conc:'50 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Omeprazol', conc:'20 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Trato digestivo'},
+  {nome:'Omeprazol', conc:'40 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Trato digestivo'},
+  {nome:'Sucralfato', conc:'2 g/10 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Trato digestivo'},
+  {nome:'Atropina', conc:'1 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Metoclopramida', conc:'10 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Metoclopramida', conc:'4 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Trato digestivo'},
+  {nome:'Simeticona', conc:'10 %', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Trato digestivo'},
+  {nome:'Ondansetrón', conc:'8 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Ondansetrón', conc:'4 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Sales de rehidratación oral (SRO)', conc:'fórmula estándar OMS', forma:'Polvo oral', via:'VO', apresent:'Sobre', cat:'Trato digestivo'},
+  {nome:'Racecadotrilo', conc:'100 mg', forma:'Cápsulas', via:'VO', apresent:'Blíster', cat:'Trato digestivo'},
+  {nome:'Metformina', conc:'850 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Glimepirida', conc:'4 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Sitagliptina', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Insulina rápida humana', conc:'100 UI/ml', forma:'Inyectable', via:'IV, SC', apresent:'Frasco ampolla', cat:'Diabetes'},
+  {nome:'Insulina NPH humana', conc:'100 UI/ml', forma:'Inyectable', via:'SC', apresent:'Frasco ampolla', cat:'Diabetes'},
+  {nome:'Calcio (carbonato)', conc:'500 mg (cálcio elemental)', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Suplementos'},
+  {nome:'Zinc (sulfato)', conc:'5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Suplementos'},
+  {nome:'Multivitaminas y minerales', conc:'concentração padrão', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Vitaminas'},
+  // Sangre
+  {nome:'Warfarina', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Ácido acetilsalicílico', conc:'125 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Clopidogrel', conc:'75 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Enoxaparina', conc:'40 mg (4000 UI)', forma:'Inyectable', via:'SC', apresent:'Jeringa precargada', cat:'Sangre'},
+  {nome:'Enoxaparina', conc:'60 mg (6000 UI)', forma:'Inyectable', via:'SC', apresent:'Jeringa precargada', cat:'Sangre'},
+  {nome:'Ácido fólico', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Sulfato ferroso (hierro elemental) + ácido fólico', conc:'125-350 mg + 0,5-1 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Sulfato ferroso (hierro elemental) + ácido fólico', conc:'70-150 mg + 0,25-1 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Sangre'},
+  {nome:'Hierro sacarato', conc:'100 mg', forma:'Inyectable', via:'IM', apresent:'Ampolla', cat:'Sangre'},
+  {nome:'Solución fisiológica (cloruro de sodio)', conc:'0,90 %', forma:'Inyectable', via:'IV', apresent:'Envase 100/250/500/1000 ml', cat:'Sueros'},
+  {nome:'Solución ringer con lactato', conc:'—', forma:'Inyectable', via:'IV', apresent:'Envase 1000 ml', cat:'Sueros'},
+  {nome:'Solución dextrosa', conc:'5 % / 10 % / 50 %', forma:'Inyectable', via:'IV', apresent:'Envase 500/1000 ml', cat:'Sueros'},
+  {nome:'Gluconato de calcio', conc:'10 %', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Sueros'},
+  {nome:'Sulfato de magnesio', conc:'50 % (0,5 g/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Sueros'},
+  // Cardiovascular
+  {nome:'Digoxina', conc:'0,25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Digoxina', conc:'0,25 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Cardiovascular'},
+  {nome:'Amiodarona (clorhidrato)', conc:'200 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Amiodarona (clorhidrato)', conc:'50 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Cardiovascular'},
+  {nome:'Dinitrato de isosorbide', conc:'5 mg', forma:'Comprimido', via:'SL', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Alfa metildopa', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihipertensivo'},
+  {nome:'Hidroclorotiazida', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Furosemida', conc:'40 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Furosemida', conc:'20 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Diurético'},
+  {nome:'Espironolactona', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Propranolol (clorhidrato)', conc:'40 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Atenolol', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Carvedilol', conc:'6,25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Carvedilol', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Amlodipina (besilato)', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Bloqueante canal cálcio'},
+  {nome:'Nifedipina', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Bloqueante canal cálcio'},
+  {nome:'Enalapril (maleato)', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Enalapril (maleato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Losartán (potásico)', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Valsartán', conc:'160 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Atorvastatina', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  {nome:'Atorvastatina', conc:'40 mg', forma:'Comprimido ranurado', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  {nome:'Genfibrozilo', conc:'600 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  // Dermatológicos
+  {nome:'Ketoconazol', conc:'2 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Lidocaína', conc:'2 %', forma:'Gel o jalea', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Ácido fusídico', conc:'2 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Sulfadiazina de plata', conc:'1 %', forma:'Pomada/ungüento', via:'TOP', apresent:'Frasco', cat:'Dermatológico'},
+  {nome:'Hidrocortisona (acetato)', conc:'1 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Clobetasol', conc:'0,05 %', forma:'Crema/pomada', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Betametasona (valerato)', conc:'0,1 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Clorhexidina gluconato', conc:'2 % - 4 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  {nome:'Iodopovidona', conc:'10 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  {nome:'Etanol/Alcohol', conc:'70 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  // Genitourinario
+  {nome:'Metronidazol', conc:'500 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Clotrimazol', conc:'100 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Miconazol', conc:'200 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Misoprostol', conc:'200 mcg', forma:'Comprimido', via:'VO/VV', apresent:'Blíster', cat:'Ginecológico'},
+  {nome:'Levonorgestrel + etinil estradiol', conc:'0,15 mg + 0,03 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Anticoncepción'},
+  {nome:'Levonorgestrel', conc:'0,75 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Anticoncepción'},
+  {nome:'Acetato de medroxiprogesterona', conc:'150 mg', forma:'Inyectable', via:'IM', apresent:'Ampolla', cat:'Anticoncepción'},
+  // Hormonales
+  {nome:'Dexametasona', conc:'8 mg (4 mg/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Frasco/Ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Hidrocortisona succinato sódico', conc:'500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Metilprednisolona succinato sódico', conc:'500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'20 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Corticoide sistêmico'},
+  {nome:'Levotiroxina sódica', conc:'100 mcg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Tireoide'},
+  {nome:'Levotiroxina sódica', conc:'50 mcg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Tireoide'},
+  // Antiinfecciosos
+  {nome:'Doxiciclina', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Amoxicilina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Amoxicilina', conc:'500 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina sódica', conc:'1.000.000 UI', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina benzatínica', conc:'1.200.000 UI', forma:'Inyectable', via:'IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina benzatínica', conc:'2.400.000 UI', forma:'Inyectable', via:'IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Oxacilina', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ampicilina + sulbactam', conc:'1000 mg + 500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Amoxicilina + sulbactam', conc:'875 mg + 125 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Piperacilina + tazobactam', conc:'4 g + 500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefalexina', conc:'500 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Cefalexina', conc:'500 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Cefazolina (sal sódica)', conc:'1,5 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefuroxima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefotaxima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ceftazidima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ceftriaxona', conc:'1 g', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefixima', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Cefixima', conc:'100 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Meropenem', conc:'500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Sulfametoxazol + Trimetoprima', conc:'800 mg + 160 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Sulfametoxazol + Trimetoprima', conc:'200 mg + 40 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Claritromicina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Claritromicina', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Azitromicina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster x 6', cat:'Antibiótico'},
+  {nome:'Azitromicina', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Clindamicina fosfato', conc:'600 mg (150 mg/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Clindamicina clorhidrato', conc:'300 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Gentamicina sulfato', conc:'160 mg (80 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Amikacina', conc:'500 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Ciprofloxacina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Levofloxacina', conc:'750 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Vancomicina', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Metronidazol', conc:'500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco/Ampolla', cat:'Antibiótico'},
+  {nome:'Metronidazol', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Eritromicina', conc:'500 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Fluconazol', conc:'150 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antimicótico'},
+  {nome:'Fluconazol', conc:'200 mg (20 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Frasco', cat:'Antimicótico'},
+  {nome:'Itraconazol', conc:'100 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antimicótico'},
+  // Musculoesquelético
+  {nome:'Diclofenaco potásico', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'AINE'},
+  {nome:'Diclofenaco sódico', conc:'75 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'AINE'},
+  {nome:'Ketorolac', conc:'60 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'AINE'},
+  {nome:'Ibuprofeno', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'AINE'},
+  {nome:'Ibuprofeno', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'AINE'},
+  {nome:'Alopurinol', conc:'300 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antigotoso'},
+  // Sistema Nervioso
+  {nome:'Morfina clorhidrato', conc:'10 mg/ml', forma:'Inyectable', via:'IM, SC', apresent:'Ampolla', cat:'Analgésico opioide'},
+  {nome:'Codeína fosfato + paracetamol', conc:'30 mg + 500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Analgésico opioide'},
+  {nome:'Dipirona (metamizol sódico)', conc:'1 g', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Analgésico'},
+  {nome:'Dipirona (metamizol sódico)', conc:'500 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Analgésico'},
+  {nome:'Paracetamol (acetaminofeno)', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Analgésico'},
+  {nome:'Paracetamol (acetaminofeno)', conc:'200 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Analgésico'},
+  {nome:'Fenobarbital sódico', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Fenitoína (sódica)', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Fenitoína (sódica)', conc:'250 mg (50 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antiepiléptico'},
+  {nome:'Clonazepam', conc:'2 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico/Ansiolítico'},
+  {nome:'Clonazepam', conc:'2,5 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antiepiléptico/Ansiolítico'},
+  {nome:'Carbamazepina', conc:'200 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Carbamazepina', conc:'100 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiepiléptico'},
+  {nome:'Ácido valpróico / valproato sódico', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico/Estabilizador'},
+  {nome:'Ácido valpróico / valproato sódico', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiepiléptico/Estabilizador'},
+  {nome:'Biperideno clorhidrato', conc:'2 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiparkinsoniano'},
+  {nome:'Biperideno lactato', conc:'5 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antiparkinsoniano'},
+  {nome:'Levodopa + carbidopa', conc:'250 mg + 25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiparkinsoniano'},
+  {nome:'Levomepromazina', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Levomepromazina', conc:'25 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antipsicótico'},
+  {nome:'Pipotiazina (palmitato)', conc:'25 mg/ml', forma:'Inyectable', via:'IM', apresent:'Ampolla (depósito)', cat:'Antipsicótico'},
+  {nome:'Haloperidol', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Haloperidol', conc:'2 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antipsicótico'},
+  {nome:'Haloperidol decanoato', conc:'50 mg/ml', forma:'Inyectable', via:'IM', apresent:'Ampolla (depósito)', cat:'Antipsicótico'},
+  {nome:'Olanzapina', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Risperidona', conc:'3 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Risperidona', conc:'1 mg/ml', forma:'Solución', via:'VO', apresent:'Frasco gotero', cat:'Antipsicótico'},
+  {nome:'Litio carbonato', conc:'300 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Estabilizador de humor'},
+  {nome:'Alprazolam', conc:'1 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Ansiolítico'},
+  {nome:'Diazepam', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Ansiolítico'},
+  {nome:'Diazepam', conc:'10 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Ansiolítico'},
+  {nome:'Midazolam', conc:'5 mg/ml', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Ansiolítico/Sedante'},
+  {nome:'Clomipramina', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Amitriptilina (clorhidrato)', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Fluoxetina (clorhidrato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Paroxetina (clorhidrato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Bupropion (clorhidrato)', conc:'150 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  // Antiparasitarios
+  {nome:'Metronidazol', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiprotozoário'},
+  {nome:'Tinidazol', conc:'1 g', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiprotozoário'},
+  {nome:'Tiabendazol', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Albendazol', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Albendazol', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihelmíntico'},
+  {nome:'Ivermectina', conc:'6 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Ivermectina', conc:'0,60 %', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antihelmíntico'},
+  {nome:'Permetrina', conc:'1 %', forma:'Loción', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  {nome:'Permetrina', conc:'5 %', forma:'Loción/Crema', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  {nome:'Benzoato de bencilo', conc:'15 a 20 %', forma:'Loción', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  // Respiratorio
+  {nome:'Salbutamol', conc:'5 mg/ml', forma:'Solución para nebulización', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Salbutamol', conc:'100 mcg/dosis', forma:'Aerosol 200 dosis', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Salbutamol + ipratropio', conc:'2,5 mg + 0,5 mg', forma:'Solución para nebulización', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Beclometasona dipropionato', conc:'250 mcg/dosis', forma:'Aerosol', via:'INH', apresent:'Frasco', cat:'Corticoide inalatório'},
+  {nome:'Budesonida', conc:'200 mcg/dosis', forma:'Aerosol', via:'INH', apresent:'Frasco', cat:'Corticoide inalatório'},
+  {nome:'Dextrometorfano bromhidrato', conc:'15 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antitussígeno'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'4 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihistamínico'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'2,5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihistamínico'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'10 mg/ml', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Antihistamínico'},
+  {nome:'Loratadina', conc:'5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihistamínico'},
+  // Órganos de los sentidos
+  {nome:'Tobramicina', conc:'0,30 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Ciprofloxacina', conc:'0,30 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Prednisolona', conc:'1 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Timolol', conc:'0,50 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Atropina', conc:'1 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  // Varios
+  {nome:'Naloxona', conc:'0,4 mg/ml', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antídoto'},
+  {nome:'Flumazenil', conc:'0,1 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antídoto'},
+  {nome:'Oxígeno', conc:'99,5 %', forma:'Gas medicinal', via:'INH', apresent:'Cilindro', cat:'Varios'},
+];
+function renderNemlResultados(){
+  const q=(document.getElementById('neml-search').value||'').trim().toLowerCase();
+  const el=document.getElementById('neml-resultados');
+  if(!q){ el.innerHTML=''; return; }
+  const resultados = MEDICAMENTOS_NEML.filter(m=> m.nome.toLowerCase().includes(q) || (m.cat||'').toLowerCase().includes(q)).slice(0,40);
+  el.innerHTML = resultados.length ? resultados.map((m,i)=>{
+    const idx = MEDICAMENTOS_NEML.indexOf(m);
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span><b>${esc(m.nome)}</b> ${esc(m.conc)} — ${esc(m.forma)}, ${esc(m.via)} (${esc(m.apresent)}) <span class="meta">[${esc(m.cat)}]</span></span>
+      <button type="button" class="btn small secondary" style="flex:0 0 auto;" onclick="inserirNemlNaReceita(${idx})">Inserir</button>
+    </div>`;
+  }).join('') : '<div class="meta">Nenhum medicamento encontrado nesta lista reduzida.</div>';
+}
+function inserirNemlNaReceita(idx){
+  const m=MEDICAMENTOS_NEML[idx];
+  if(!m) return;
+  const linha = `${m.nome} ${m.conc} (${m.forma}, ${m.via}) — ___ a cada ___h por ___ dias`;
+  const txt=document.getElementById('doc-conteudo');
+  txt.value = txt.value ? (txt.value.replace(/\n+$/,'') + '\n' + linha) : linha;
+}
 // ---------- CALCULADORA DE DOSE PEDIÁTRICA (dentro da Receita) ----------
-// Faixas usuais da literatura pediátrica geral (Nelson, AAP, bulas de referência). Sempre ajustáveis manualmente.
-const MEDICAMENTOS_REF = [
-  { nome:'Paracetamol (acetaminofeno)', mgkgDose:12.5, freqPadrao:4, idadeMin:'desde recém-nascido (ajustar dose em neonatos)',
-    maxDiaMgKg:75, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Intervalo usual de 4-6h. Não exceder 5 doses/dia nem 4 g/dia mesmo em adolescentes de peso elevado.' },
-  { nome:'Ibuprofeno', mgkgDose:7.5, freqPadrao:3, idadeMin:'a partir de 6 meses',
-    maxDiaMgKg:40, maxDoseAbsMg:400, maxDiaAbsMg:1200, obs:'Intervalo usual de 6-8h. Evitar em desidratação, doença renal ou uso concomitante com outros AINEs.' },
-  { nome:'Dipirona (metamizol)', mgkgDose:12.5, freqPadrao:4, idadeMin:'a partir de 3 meses (verificar norma local)',
-    maxDiaMgKg:60, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Intervalo usual de 6-8h. Observar risco de agranulocitose (raro) e reações alérgicas.' },
-  { nome:'Amoxicilina (dose usual)', mgkgDose:25, freqPadrao:2, idadeMin:'qualquer idade pediátrica',
-    maxDiaMgKg:50, maxDoseAbsMg:1000, maxDiaAbsMg:3000, obs:'Dose usual 25-50 mg/kg/dia em 2 tomadas. Em otite média/pneumonia pode-se usar dose alta (80-90 mg/kg/dia) — ajustar manualmente.' },
-  { nome:'Amoxicilina + Clavulanato (componente amoxicilina)', mgkgDose:22.5, freqPadrao:2, idadeMin:'qualquer idade pediátrica',
-    maxDiaMgKg:45, maxDoseAbsMg:875, maxDiaAbsMg:1750, obs:'Dose calculada pelo componente amoxicilina; confirmar proporção da apresentação (ex: 7:1, 14:1) antes de prescrever.' },
-  { nome:'Azitromicina', mgkgDose:10, freqPadrao:1, idadeMin:'a partir de 6 meses',
-    maxDiaMgKg:10, maxDoseAbsMg:500, maxDiaAbsMg:500, obs:'Dose única diária por 3-5 dias (esquemas variam por indicação — ex: 10 mg/kg no dia 1 e 5 mg/kg nos dias 2-5).' },
-  { nome:'Cefalexina', mgkgDose:12.5, freqPadrao:4, idadeMin:'qualquer idade pediátrica',
-    maxDiaMgKg:50, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Dose usual 25-50 mg/kg/dia dividida em 4 tomadas.' },
-  { nome:'Prednisolona/Prednisona', mgkgDose:1, freqPadrao:1, idadeMin:'qualquer idade pediátrica',
-    maxDiaMgKg:2, maxDoseAbsMg:60, maxDiaAbsMg:60, obs:'Dose usual 1-2 mg/kg/dia, dose única matinal ou dividida conforme indicação (ex: crise asmática, laringite).' },
+// Dados do protocolo/planilha interna do serviço (hospital). "mgkgDia" = dose TOTAL diária em mg/kg/dia
+// (conferido por validação cruzada com as fórmulas da planilha original — ex: Ác. Valproico 20mg/kg/dia × 35kg
+// ÷ 250mg × 5ml = 14ml, igual ao valor calculado pela própria planilha). Concentração (concMg/concMl) é a
+// apresentação líquida disponível na farmácia do serviço. Sempre conferir e ajustar manualmente.
+const MEDICAMENTOS_PED_HP = [
+  {nome:'Ac. Valproico VO', concMg:250, concMl:5, mgkgDia:20, horario:'C/ 12 HS'},
+  {nome:'Aciclovir VO', concMg:400, concMl:5, mgkgDia:10, horario:'1 comprimido 08:00 – 13:00 – 18:00 – 23:00 – 04:00hs'},
+  {nome:'Aciclovir', concMg:250, concMl:5, mgkgDia:60, horario:'c/8hs'},
+  {nome:'Ácido fusídico', concMg:null, concMl:null, mgkgDia:null, horario:'aplicar en zona afecta c/8hs'},
+  {nome:'Albendazol 400 mg/10ml', concMg:400, concMl:10, mgkgDia:null, horario:'1 amp c/24hs D1/5'},
+  {nome:'Alfa amilasa (200mg-5cc)', concMg:200, concMl:5, mgkgDia:15, horario:'c/ 8 hs'},
+  {nome:'Amikacina', concMg:200, concMl:2, mgkgDia:15, horario:'c/ 24 hs'},
+  {nome:'Amoxicilina', concMg:500, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Amoxicilina IBL', concMg:1000, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Amoxicilina', concMg:500, concMl:5, mgkgDia:100, horario:'c/ 8 h.'},
+  {nome:'Ampicilina', concMg:1000, concMl:5, mgkgDia:200, horario:'c/ 6 h.'},
+  {nome:'Anginovac VO', concMg:null, concMl:null, mgkgDia:null, horario:'2 disparos'},
+  {nome:'Azitromicina VO', concMg:200, concMl:5, mgkgDia:10, horario:'c/24hs'},
+  {nome:'cefalexina', concMg:500, concMl:5, mgkgDia:100, horario:'c/ 6 hs'},
+  {nome:'Cefazolina cx programada', concMg:1000, concMl:5, mgkgDia:100, horario:'bro'},
+  {nome:'Cefixima', concMg:100, concMl:5, mgkgDia:10, horario:'c/ 24 hs'},
+  {nome:'Cefotaxima', concMg:1000, concMl:5, mgkgDia:200, horario:'c/ 6 h.'},
+  {nome:'Ceftazidima(1gr/5cc)', concMg:1000, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Ceftriaxona', concMg:1000, concMl:5, mgkgDia:100, horario:'c/12hs'},
+  {nome:'Claritromicina', concMg:250, concMl:5, mgkgDia:15, horario:'c/ 12 hs'},
+  {nome:'Clindamicina', concMg:600, concMl:4, mgkgDia:40, horario:'c/ 8h.'},
+  {nome:'Clorfeniramina VO', concMg:2.5, concMl:5, mgkgDia:0.2, horario:'C/ 8 HS'},
+  {nome:'Clorferinamina EV', concMg:10, concMl:1, mgkgDia:0.15, horario:'C/ 8 HS'},
+  {nome:'Dexametasona (8mg./2ml)', concMg:8, concMl:2, mgkgDia:0.6, horario:'c/ 8hs'},
+  {nome:'Diazepam', concMg:10, concMl:2, mgkgDia:0.3, horario:'Según convulsión c/6hs'},
+  {nome:'Difenilhidantoina Clerin VO', concMg:100, concMl:5, mgkgDia:5, horario:null},
+  {nome:'Difenilhidantoina(3-5)', concMg:250, concMl:5, mgkgDia:4, horario:''},
+  {nome:'Dipirona (1gr/2cc)', concMg:1000, concMl:2, mgkgDia:30, horario:'Si Tº >38ºC o Dolor'},
+  {nome:'Enalapril 2.5mg', concMg:null, concMl:null, mgkgDia:null, horario:'½ comp en 5ml de agua y dar de la mezcla 2ml c/12hs Via oral'},
+  {nome:'Enterogermina', concMg:null, concMl:null, mgkgDia:null, horario:'1 amp c/12hs'},
+  {nome:'Espironolactona 25mg', concMg:null, concMl:null, mgkgDia:null, horario:'Diluir ½ comp en 5ml de agua y de la mezcla pasar 2ml c/12hs Via oral'},
+  {nome:'Gentamicina(400mg/10cc)', concMg:400, concMl:10, mgkgDia:5, horario:'c/24s'},
+  {nome:'Ibuprofeno (200mg/5cc) VO', concMg:200, concMl:5, mgkgDia:10, horario:'c/ 8hs.'},
+  {nome:'Ketorolac', concMg:60, concMl:2, mgkgDia:0.5, horario:'c/8hs.'},
+  {nome:'Lacteol 30mg sobres', concMg:null, concMl:null, mgkgDia:null, horario:'c/12hs'},
+  {nome:'Levotirosina 50mcg (T4)', concMg:null, concMl:null, mgkgDia:null, horario:'2/4 del comprimido c/24hs en ayunas'},
+  {nome:'Metilprednisolona', concMg:500, concMl:10, mgkgDia:2, horario:'c/8hs'},
+  {nome:'Metronidazol 250mg/5ml v/o', concMg:250, concMl:5, mgkgDia:30, horario:'c/12hs'},
+  {nome:'Midazolan', concMg:15, concMl:3, mgkgDia:0.2, horario:'Diluir 2 ml de la amp en 8 cc SF Y adm 2.5cc según indicacion medica'},
+  {nome:'Multiflora', concMg:null, concMl:null, mgkgDia:null, horario:'1 sobre diluido en agua C/ 24hs'},
+  {nome:'Multiflora VO', concMg:null, concMl:null, mgkgDia:null, horario:'1 sobre diluir en agua o jugo 1 vez al dia'},
+  {nome:'Nitazoxanida (Dosis) VO', concMg:null, concMl:null, mgkgDia:null, horario:'c/12hs x3 d'},
+  {nome:'Oftalmol Td:', concMg:null, concMl:null, mgkgDia:null, horario:'1 gota en cada ojo cada 8 hs'},
+  {nome:'Omeprazol', concMg:40, concMl:5, mgkgDia:1, horario:'c/ 24 hs'},
+  {nome:'Oseltamivir VO', concMg:60, concMl:5, mgkgDia:3, horario:'c/24hs x 5 dias'},
+  {nome:'Paracetamol (10-15)', concMg:null, concMl:null, mgkgDia:null, horario:'c/ 8hs'},
+  {nome:'Paracetamol 200mg/2cc', concMg:200, concMl:2, mgkgDia:10, horario:'SIM'},
+  {nome:'Piperacilina – Tazobactam', concMg:4000, concMl:10, mgkgDia:200, horario:'c/ 6 hs'},
+  {nome:'Sulfato Ferroso (70mg/5cc)', concMg:70, concMl:5, mgkgDia:3, horario:'cada 24hs por un mes.'},
+  {nome:'Vancomicina', concMg:1000, concMl:5, mgkgDia:60, horario:'c/6hs goteo p/ 4 hs'},
+  {nome:'Vancomicina', concMg:500, concMl:5, mgkgDia:40, horario:'c/6hs.'},
+  {nome:'Zinc 20mg/5ml', concMg:20, concMl:5, mgkgDia:20, horario:'5ml 1 vez al dia'},
+  {nome:'Ondansetrón', concMg:8, concMl:4, mgkgDia:0.15, horario:'uso habitual no serviço — verificar se é por dose ou por dia antes de usar', obs:true},
+  {nome:'Prednisona', concMg:20, concMl:5, mgkgDia:2, horario:'uso habitual no serviço — confirmar com protocolo antes de usar', obs:true},
 ];
 (function popularMedicamentosDoc(){
   const sel=document.getElementById('doc-ped-medicamento');
   if(!sel) return;
-  MEDICAMENTOS_REF.forEach((m,i)=>{
-    const o=document.createElement('option'); o.value=i; o.textContent=m.nome; sel.appendChild(o);
+  MEDICAMENTOS_PED_HP.forEach((m,i)=>{
+    const o=document.createElement('option'); o.value=i; o.textContent=m.nome+(m.concMg?` (${m.concMg}mg/${m.concMl}ml)`:''); sel.appendChild(o);
   });
 })();
 function aplicarMedicamentoRefDoc(){
   const idx=document.getElementById('doc-ped-medicamento').value;
   const infoEl=document.getElementById('doc-ped-ref-info');
+  const freqEl=document.getElementById('doc-ped-freq');
   if(idx===''){ infoEl.style.display='none'; return; }
-  const m=MEDICAMENTOS_REF[idx];
-  document.getElementById('doc-ped-mgkg').value=m.mgkgDose;
-  document.getElementById('doc-ped-freq').value=m.freqPadrao;
+  const m=MEDICAMENTOS_PED_HP[idx];
+  document.getElementById('doc-ped-mgkg').value = (m.mgkgDia!=null) ? m.mgkgDia : '';
+  // tenta deduzir "doses por dia" a partir do texto de horário (ex: "c/8hs" -> 24/8 = 3x/dia)
+  let freqDeduzida='';
+  if(m.horario){
+    const mm = m.horario.match(/c\/\s*(\d+)\s*h/i);
+    if(mm){ const h=parseInt(mm[1],10); if(h>0 && 24%h===0) freqDeduzida = 24/h; }
+  }
+  freqEl.value = freqDeduzida;
   infoEl.style.display='block';
-  infoEl.innerHTML = `<b>${esc(m.nome)}</b> — referência ${m.mgkgDose} mg/kg/dose, ${m.freqPadrao}x/dia (uso: ${esc(m.idadeMin)}). Máx. usual: ${m.maxDiaMgKg} mg/kg/dia, dose máx. absoluta ${m.maxDoseAbsMg} mg/tomada e ${m.maxDiaAbsMg} mg/dia. ${esc(m.obs)}`;
+  const concTxt = (m.concMg!=null && m.concMl!=null) ? `Concentração disponível: ${m.concMg}mg/${m.concMl}ml.` : 'Sem apresentação líquida cadastrada (comprimido/outra via) — confira a concentração disponível.';
+  const avisoObs = m.obs ? `<div style="color:var(--danger);font-weight:600;margin-top:4px;">⚠️ Dado da planilha com inconsistência original — ${esc(m.horario||'')}. Confirme antes de usar.</div>` : '';
+  infoEl.innerHTML = `<b>${esc(m.nome)}</b> — ${m.mgkgDia!=null?`referência ${m.mgkgDia} mg/kg/<u>dia</u> (dose TOTAL diária, não por tomada)`:'sem dose mg/kg cadastrada nesta planilha'}. ${concTxt}<br>Esquema original do serviço: <b>${esc(m.horario||'— não informado —')}</b> (muitos esquemas não são em intervalo fixo — confira sempre).${avisoObs}`;
 }
 let ultimaDosePedCalculada=null;
 function calcDosePedDoc(){
   const p = parseFloat(document.getElementById('doc-ped-peso').value);
-  const mgkg = parseFloat(document.getElementById('doc-ped-mgkg').value);
-  const freq = parseFloat(document.getElementById('doc-ped-freq').value) || 1;
+  const mgkgDia = parseFloat(document.getElementById('doc-ped-mgkg').value);
+  const freq = parseFloat(document.getElementById('doc-ped-freq').value) || null;
   const el = document.getElementById('doc-ped-resultado');
   const btnInserir = document.getElementById('doc-ped-inserir-btn');
-  if(!p || !mgkg){ el.style.display='block'; el.innerHTML='Preencha peso e dose mg/kg.'; btnInserir.style.display='none'; ultimaDosePedCalculada=null; return; }
-  const porDose = p*mgkg;
-  const total = porDose*freq;
-  let alerta='';
   const idx=document.getElementById('doc-ped-medicamento').value;
-  let nomeMed = idx!=='' ? MEDICAMENTOS_REF[idx].nome : null;
-  if(idx!==''){
-    const m=MEDICAMENTOS_REF[idx];
-    const avisos=[];
-    if(total > p*m.maxDiaMgKg) avisos.push(`dose diária total (${total.toFixed(1)} mg) excede a referência de ${m.maxDiaMgKg} mg/kg/dia (${(p*m.maxDiaMgKg).toFixed(1)} mg) para este peso`);
-    if(porDose > m.maxDoseAbsMg) avisos.push(`dose por tomada (${porDose.toFixed(1)} mg) excede a dose máxima absoluta de referência (${m.maxDoseAbsMg} mg)`);
-    if(total > m.maxDiaAbsMg) avisos.push(`dose diária total (${total.toFixed(1)} mg) excede a dose máxima diária absoluta de referência (${m.maxDiaAbsMg} mg)`);
-    if(avisos.length) alerta = `<div style="color:var(--danger);font-weight:600;margin-top:6px;">⚠️ Atenção: ${avisos.join('; ')}. Revise antes de prescrever.</div>`;
+  const m = idx!=='' ? MEDICAMENTOS_PED_HP[idx] : null;
+  const nomeMed = m ? m.nome : null;
+  const horario = m ? m.horario : null;
+  if(!p){ el.style.display='block'; el.innerHTML='Preencha o peso do paciente.'; btnInserir.style.display='none'; ultimaDosePedCalculada=null; return; }
+  if(!mgkgDia){
+    // sem dose mg/kg/dia cadastrada — mostra só o esquema/instrução original, sem cálculo de dose
+    el.style.display='block';
+    el.innerHTML = horario ? `Sem dose mg/kg/dia cadastrada para este item. Esquema do serviço: <b>${esc(horario)}</b> (uso manual/por via própria — não calculável por peso).` : 'Preencha a dose diária (mg/kg/dia) para calcular.';
+    ultimaDosePedCalculada = nomeMed ? { nomeMed, horario, manual:true, peso:p } : null;
+    btnInserir.style.display = nomeMed ? 'inline-block' : 'none';
+    return;
   }
+  const doseTotalDiaMg = p*mgkgDia;
+  const concMg = m ? m.concMg : null;
+  const concMl = m ? m.concMl : null;
+  const doseTotalDiaMl = (concMg && concMl) ? (doseTotalDiaMg/concMg*concMl) : null;
+  let porDoseMg=null, porDoseMl=null;
+  if(freq){
+    porDoseMg = doseTotalDiaMg/freq;
+    if(doseTotalDiaMl!=null) porDoseMl = doseTotalDiaMl/freq;
+  }
+  const avisoObs = (m && m.obs) ? `<div style="color:var(--danger);font-weight:600;margin-top:6px;">⚠️ Dado da planilha com inconsistência original — confirme com protocolo antes de prescrever.</div>` : '';
+  let html = `Dose diária total: <b>${doseTotalDiaMg.toFixed(1)} mg/dia</b>`;
+  if(doseTotalDiaMl!=null) html += ` (<b>${doseTotalDiaMl.toFixed(1)} ml/dia</b>)`;
+  if(freq){
+    html += `<br>Por tomada (${freq}x/dia): <b>${porDoseMg.toFixed(1)} mg</b>`;
+    if(porDoseMl!=null) html += ` (<b>${porDoseMl.toFixed(1)} ml</b>)`;
+  } else {
+    html += `<br>Informe "doses por dia" para dividir por tomada, ou use o esquema original abaixo.`;
+  }
+  html += `<br><span class="meta">Esquema/horário original do serviço: ${esc(horario||'— não informado —')}</span>${avisoObs}`;
   el.style.display='block';
-  el.innerHTML = `Por tomada: <b>${porDose.toFixed(1)} mg</b><br>Dose diária total (${freq}x/dia): <b>${total.toFixed(1)} mg</b>${alerta}`;
-  ultimaDosePedCalculada = { nomeMed, porDose, total, freq, peso:p };
+  el.innerHTML = html;
+  ultimaDosePedCalculada = { nomeMed, horario, doseTotalDiaMg, doseTotalDiaMl, porDoseMg, porDoseMl, freq, peso:p, manual:false };
   btnInserir.style.display='inline-block';
 }
 function inserirDosePedNaReceita(){
   if(!ultimaDosePedCalculada) return;
   const d=ultimaDosePedCalculada;
-  const linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.porDose.toFixed(1)} mg por tomada, ${d.freq}x/dia (dose diária total ${d.total.toFixed(1)} mg, calculado para peso de ${d.peso} kg)`;
+  let linha;
+  if(d.manual){
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.horario||'conforme protocolo do serviço'} (peso ${d.peso} kg)`;
+  } else if(d.freq && d.porDoseMg!=null){
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.porDoseMl!=null?d.porDoseMl.toFixed(1)+' ml':d.porDoseMg.toFixed(1)+' mg'} por tomada, ${d.freq}x/dia (dose diária total ${d.doseTotalDiaMg.toFixed(1)} mg${d.doseTotalDiaMl!=null?' / '+d.doseTotalDiaMl.toFixed(1)+' ml':''} — peso ${d.peso} kg) — esquema do serviço: ${d.horario||'-'}`;
+  } else {
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}dose diária total ${d.doseTotalDiaMg.toFixed(1)} mg${d.doseTotalDiaMl!=null?' / '+d.doseTotalDiaMl.toFixed(1)+' ml':''} (peso ${d.peso} kg) — esquema do serviço: ${d.horario||'-'} — confirmar divisão de doses`;
+  }
   const txt=document.getElementById('doc-conteudo');
   txt.value = txt.value ? (txt.value.replace(/\n+$/,'') + '\n' + linha) : linha;
 }
