@@ -421,6 +421,14 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
         <div id="exames-selecionados-list" style="margin-top:8px;"></div>
       </div>
+      <details id="doc-neml-wrap" style="margin-bottom:14px;">
+        <summary data-i18n>Buscar medicamento — Lista de Medicamentos Esenciales (MSPBS Paraguay)</summary>
+        <div class="card" style="margin-top:8px;">
+          <input id="neml-search" placeholder="Buscar por nome (ex: amoxicilina, diazepam, losartán, ibuprofeno)" data-i18n-ph oninput="renderNemlResultados()">
+          <div id="neml-resultados" style="margin-top:8px;max-height:280px;overflow:auto;"></div>
+          <div class="note">Fonte: Lista de Tecnología Sanitaria / Lista de Medicamentos Esenciales (LME), Resolución S.G. N° 536/2022, Ministerio de Salud Pública y Bienestar Social do Paraguai — documento público. Traz apresentação, concentração e via disponíveis no sistema público; não é guia de dose nem substitui a bula ou o registro sanitário vigente do produto comercial que você for prescrever. Lista reduzida às categorias de uso ambulatorial geral/saúde mental — não inclui oncológicos, antirretrovirais, tuberculostáticos nem imunobiológicos de programas especiais (PAI/PNS/Malária/Lepra), que seguem protocolo próprio.</div>
+        </div>
+      </details>
       <details id="doc-dose-ped-wrap" style="margin-bottom:14px;">
         <summary data-i18n>Calculadora de dose pediátrica por peso</summary>
         <div class="card" style="margin-top:8px;">
@@ -826,6 +834,7 @@ document.getElementById('doc-tipo').addEventListener('change', e=>{
   document.getElementById('doc-exames-wrap').style.display = ehSolicitacao ? 'block' : 'none';
   if(ehSolicitacao) renderExamesSolicitar();
   document.getElementById('doc-dose-ped-wrap').style.display = e.target.value==='receita' ? 'block' : 'none';
+  document.getElementById('doc-neml-wrap').style.display = e.target.value==='receita' ? 'block' : 'none';
   const labels = {receita:'Indicación (medicamentos)', atestado:'Observações', declaracao:'Texto da declaração', solicitacao:'Observações (ex.: em jejum, urgência)'};
   document.getElementById('doc-conteudo-label').textContent = labels[e.target.value] || 'Conteúdo';
 });
