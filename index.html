@@ -390,7 +390,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
       <div class="sec-block">
         <div class="sec-head">
-          <label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label>
+          <label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span> <span class="meta" id="rascunho-salvo-status" style="font-weight:400;"></span></label>
           <button type="button" class="btn small secondary sec-toggle" id="sec-anamnese-toggle" onclick="toggleSecao('sec-anamnese')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
         <div id="sec-anamnese">
@@ -445,6 +445,27 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
       </details>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Central de Diagnóstico por Imagem (MENTHORA)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-central-imagem-toggle" onclick="toggleSecao('sec-central-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-central-imagem">
+          <div class="meta" style="margin-bottom:6px;">Módulo independente e expansível — busca no catálogo de 264 exames/procedimentos de imagem. Integração futura com DICOM/PACS (visualização de imagens diretamente no app) está planejada, mas ainda não implementada.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <input id="img-search" style="flex:1;min-width:180px;" placeholder="Buscar por exame, modalidade ou região (ex: tórax, RM, ultrassom)" data-i18n-ph oninput="renderImgList()">
+            <select id="img-tipo-filtro" onchange="renderImgList()" style="max-width:220px;">
+              <option value="todos">Todos os tipos</option>
+              <option value="diagnostico">Exames de imagem</option>
+              <option value="procedimento_guiado">Procedimentos guiados por imagem</option>
+              <option value="funcional">Exames funcionais/complementares</option>
+            </select>
+          </div>
+          <div class="lab-list" id="img-list" style="max-height:180px;"></div>
+          <div id="img-selecionados" style="margin-top:6px;"></div>
+        </div>
+      </div>
 
       <div class="sec-block">
         <div class="sec-head">
@@ -585,6 +606,10 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <button class="btn secondary" data-i18n onclick="salvarPDF()">Salvar PDF</button>
       <a class="btn secondary" id="doc-imprimir-link" data-i18n href="#" target="_blank" rel="noopener" onclick="return prepararImpressao();">Imprimir</a>
       <div class="doc-preview" id="doc-preview-box" style="display:none;"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+        <button class="btn" data-i18n onclick="encerrarAtendimento()">Encerrar atendimento</button>
+        <div class="note" data-i18n style="margin-top:6px;">Marca a consulta como concluída e volta para a aba Agendados, pronta para iniciar o próximo atendimento.</div>
+      </div>
     </div>
     <div class="note" data-i18n>Documento gerado localmente, sem assinatura digital — confira os dados antes de entregar ao paciente.</div>
   </div>
@@ -654,7 +679,6 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
 <div id="doc-print"></div>
 
-<script src="cid10.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -699,7 +723,7 @@ function toggleSecao(id){
   aplicarEstadoSecao(id);
 }
 function aplicarEstadoTodasSecoes(){
-  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-laboratorio','sec-sinais','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
+  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-laboratorio','sec-sinais','sec-central-imagem','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
 }
 let usuariosTodos=[];
 let usuarioEditando=null;
@@ -1011,7 +1035,9 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
     db = firebase.firestore();
     try{ storage = firebase.storage(); }catch(e){ console.error('Storage indisponível', e); }
     watchAgenda();
-    watchPacientes();
+    // watchPacientes() (prontuários) é chamado só depois de confirmar que o
+    // perfil é "medico" — recepcionista não deve nem baixar esses dados do
+    // Firestore para o navegador, não só deixar de vê-los na tela.
     watchUsuarios();
     watchAuditoria();
     watchConfigDocumentos();
@@ -1019,7 +1045,9 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
     try{
       const snap = await db.doc('usuarios/'+fbUser.uid).get();
       if(snap && snap.exists){
-        entrarComoUsuario(Object.assign({uid: fbUser.uid}, snap.data()));
+        const dadosUsuario = Object.assign({uid: fbUser.uid}, snap.data());
+        if(dadosUsuario.perfil==='medico') watchPacientes();
+        entrarComoUsuario(dadosUsuario);
       } else {
         // Primeiro acesso de todos: ninguém tem perfil ainda — esta pessoa
         // vira automaticamente o primeiro administrador (perfil médico).
@@ -1027,6 +1055,7 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
         if(algumPerfil.docs.length===0){
           const dadosBootstrap = { nome: fbUser.email, email: fbUser.email, perfil: 'medico' };
           await db.doc('usuarios/'+fbUser.uid).set(dadosBootstrap);
+          watchPacientes();
           entrarComoUsuario(Object.assign({uid: fbUser.uid}, dadosBootstrap));
         } else {
           erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
@@ -1122,6 +1151,9 @@ async function logout(){
 
 // ---------- AGENDA ----------
 let agendaTodos=[];
+// Guarda qual agendamento está sendo atendido no momento, para que o botão
+// "Encerrar atendimento" (aba Documentos) saiba qual marcar como concluído.
+let agendaIdEmAtendimento=null;
 function watchAgenda(){
   db.collection('agenda').orderBy('data','asc').onSnapshot(snap=>{
     agendaTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
@@ -1211,6 +1243,7 @@ function renderAgendadosList(){
           <option value="agendado" ${a.status==='agendado'?'selected':''}>Agendado</option>
           <option value="espera" ${a.status==='espera'?'selected':''}>Em espera</option>
           <option value="atendimento" ${a.status==='atendimento'?'selected':''}>Em atendimento</option>
+          <option value="atendido" ${a.status==='atendido'?'selected':''}>Atendido</option>
           <option value="concluido" ${a.status==='concluido'?'selected':''}>Concluído</option>
           <option value="cancelado" ${a.status==='cancelado'?'selected':''}>Cancelado</option>
         </select>
@@ -1226,7 +1259,7 @@ function renderAgendadosList(){
         </div>
       </div>`;
     }
-    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', concluido:'concluído', cancelado:'cancelado'};
+    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', atendido:'atendido', concluido:'concluído', cancelado:'cancelado'};
     const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : (a.status==='espera'||a.status==='atendimento') ? '#b8860b' : 'var(--primary)';
     const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
     const amanhaIso = amanha.toISOString().slice(0,10);
@@ -1247,6 +1280,7 @@ function renderAgendadosList(){
         <button type="button" class="btn small secondary clinico-only" data-act="espera" data-id="${a.id}">Em espera</button>
         <button type="button" class="btn small secondary clinico-only" data-act="atendimento" data-id="${a.id}">Em atendimento</button>
         <button type="button" class="btn small clinico-only" data-act="atender" data-id="${a.id}">Atender</button>
+        <button type="button" class="btn small secondary clinico-only" data-act="atendido" data-id="${a.id}">Atendido</button>
         ${hrefConfEmail?`<a class="btn small secondary" href="${esc(hrefConfEmail)}" target="_blank" rel="noopener">Confirmar por email</a>`:`<button type="button" class="btn small secondary" disabled title="Sem email cadastrado">Confirmar por email</button>`}
         ${hrefConfWhats?`<a class="btn small secondary" href="${esc(hrefConfWhats)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>`:`<button type="button" class="btn small secondary" disabled title="Sem WhatsApp cadastrado">Confirmar por WhatsApp</button>`}
         ${precisaLembrete&&hrefLembEmail?`<a class="btn small" data-act="lembrete-click" data-id="${a.id}" href="${esc(hrefLembEmail)}" target="_blank" rel="noopener">Lembrete por email</a>`:''}
@@ -1265,6 +1299,7 @@ function renderAgendadosList(){
       if(btn.dataset.act==='atender') atenderPaciente(item.paciente, id);
       else if(btn.dataset.act==='espera') setStatus(id,'espera');
       else if(btn.dataset.act==='atendimento') setStatus(id,'atendimento');
+      else if(btn.dataset.act==='atendido') setStatus(id,'atendido');
       else if(btn.dataset.act==='editar') editarAgendado(id);
       else if(btn.dataset.act==='excluir') cliqueConfirmar(btn,'Confirmar exclusão?',function(){ delAgenda(id); });
       else if(btn.dataset.act==='salvar') salvarEdicaoAgendado(id, btn.closest('.list-item'));
@@ -1577,6 +1612,15 @@ function alternarPreviewQuestionario(){
   pre.style.display='block';
 }
 function setStatus(id,status){ db.doc('agenda/'+id).update({status}); }
+// Encerra o atendimento atual (aba Documentos): marca o agendamento correspondente
+// como "concluído" e volta para a aba Agendados, pronta para iniciar o próximo.
+function encerrarAtendimento(){
+  if(agendaIdEmAtendimento){
+    setStatus(agendaIdEmAtendimento, 'concluido');
+    agendaIdEmAtendimento = null;
+  }
+  irParaAba('agendados');
+}
 function delAgenda(id){ db.doc('agenda/'+id).delete(); }
 // Confirmação de exclusão sem depender de window.confirm (bloqueado no sandbox do artifact):
 // primeiro clique "arma" o elemento (muda o texto por alguns segundos), segundo clique dentro
@@ -1862,6 +1906,7 @@ function irParaAba(nome){
   document.getElementById('panel-'+nome).style.display='block';
 }
 function atenderPaciente(nomePaciente, agendaId){
+  if(agendaId){ setStatus(agendaId, 'atendido'); agendaIdEmAtendimento = agendaId; }
   irParaAba('prontuario');
   const alvo=(nomePaciente||'').trim().toLowerCase();
   const id = Object.keys(patients).find(k=> (patients[k].nome||'').trim().toLowerCase()===alvo );
@@ -1907,6 +1952,7 @@ function watchPacientes(){
         renderPacDetail();
         renderLabList();
         renderCidList(); renderCidSelecionados();
+        renderImgList(); renderImgSelecionados();
       } else {
         renderPacDetail();
       }
@@ -1965,12 +2011,13 @@ function selectPaciente(){
   selectedPacId = document.getElementById('pac-select').value;
   anexosPendentes=[]; const anexoStatus=document.getElementById('anexo-status'); if(anexoStatus) anexoStatus.style.display='none';
   const box=document.getElementById('pac-detail');
-  if(!selectedPacId){ box.style.display='none'; return; }
+  if(!selectedPacId){ box.style.display='none'; exibirStatusRascunho(''); return; }
   box.style.display='block';
   carregarRascunho(patients[selectedPacId]);
   renderPacDetail();
   renderLabList();
   renderCidList(); renderCidSelecionados();
+  renderImgList(); renderImgSelecionados();
   renderAnexosPendentes();
 }
 const EXAMES=[['Hemácias (eritrócitos)','Hemograma','milhões/mm³','Série Vermelha'],['Hemoglobina','Hemograma','g/dL','Série Vermelha'],['Hematócrito','Hemograma','%','Série Vermelha'],['VCM','Hemograma','fL','Série Vermelha'],['HCM','Hemograma','pg','Série Vermelha'],['CHCM','Hemograma','g/dL','Série Vermelha'],['RDW','Hemograma','%','Série Vermelha'],['Leucócitos totais','Hemograma','/mm³','Série Branca'],['Neutrófilos segmentados','Hemograma','% ou /mm³','Série Branca'],['Bastões','Hemograma','%','Série Branca'],['Eosinófilos','Hemograma','%','Série Branca'],['Basófilos','Hemograma','%','Série Branca'],['Linfócitos','Hemograma','%','Série Branca'],['Monócitos','Hemograma','%','Série Branca'],['Plaquetas','Hemograma','/mm³','Plaquetas'],['VPM (Volume Plaquetário Médio)','Hemograma','fL','Plaquetas'],['Reticulócitos','Sangue','% e contagem absoluta'],['VHS','Sangue','mm/h'],['Proteína C reativa (PCR)','Sangue','mg/L ou mg/dL'],['Procalcitonina','Sangue','ng/mL'],['Ferritina','Sangue','ng/mL ou µg/L'],['Ferro sérico','Sangue','µg/dL ou µmol/L'],['Transferrina','Sangue','mg/dL'],['Capacidade total de ligação do ferro (TIBC)','Sangue','µg/dL'],['Índice de saturação da transferrina','Sangue','%'],['TP (Tempo de Protrombina)','TP/INR','segundos'],['INR','TP/INR','razão'],['TTPa','Sangue','segundos'],['Fibrinogênio','Sangue','mg/dL ou g/L'],['D-dímero','Sangue','ng/mL FEU ou DDU'],['Glicose em jejum','Sangue','mg/dL ou mmol/L'],['Hemoglobina glicada (HbA1c)','Sangue','% ou mmol/mol'],['Insulina','Sangue','µUI/mL ou pmol/L'],['Peptídeo C','Sangue','ng/mL ou nmol/L'],['Ureia','Sangue','mg/dL ou mmol/L'],['Creatinina','Sangue','mg/dL ou µmol/L'],['eTFG (CKD-EPI)','Sangue/dado calculado','mL/min/1,73 m²'],['Ácido úrico','Sangue','mg/dL ou µmol/L'],['Colesterol total','Sangue','mg/dL ou mmol/L'],['HDL-colesterol','Sangue','mg/dL ou mmol/L'],['LDL-colesterol','Sangue','mg/dL ou mmol/L'],['Triglicerídeos','Sangue','mg/dL ou mmol/L'],['Sódio','Sangue','mmol/L ou mEq/L'],['Potássio','Sangue','mmol/L ou mEq/L'],['Cloro','Sangue','mmol/L ou mEq/L'],['Cálcio total','Sangue','mg/dL ou mmol/L'],['Cálcio ionizado','Sangue','mmol/L'],['Magnésio','Sangue','mg/dL ou mmol/L'],['Fósforo','Sangue','mg/dL ou mmol/L'],['Albumina','Sangue','g/dL ou g/L'],['Proteínas totais','Sangue','g/dL ou g/L'],['AST/TGO','Sangue','U/L'],['ALT/TGP','Sangue','U/L'],['GGT','Sangue','U/L'],['Fosfatase alcalina','Sangue','U/L'],['Bilirrubina total','Bilirrubina — Frações','mg/dL'],['Bilirrubina direta','Bilirrubina — Frações','mg/dL'],['Bilirrubina indireta','Bilirrubina — Frações','mg/dL'],['LDH','Sangue','U/L'],['CK total','Sangue','U/L'],['CK-MB','Sangue','ng/mL ou U/L'],['Troponina I ou T de alta sensibilidade','Sangue','ng/L ou unidade do ensaio'],['BNP/NT-proBNP','Sangue','pg/mL ou ng/L'],['HIV 1/2 Ag/Ac','Sangue','Índice/qualitativo'],['HBsAg','Sangue','Qualitativo'],['Anti-HBs','Sangue','mUI/mL'],['Anti-HBc total','Sangue','Qualitativo'],['Anti-HCV','Sangue','Qualitativo'],['VDRL/RPR','Sangue','Título'],['Dengue NS1','Sangue','Qualitativo'],['Dengue IgM/IgG','Sangue','Qualitativo/índice'],['COVID-19 PCR/NAAT','Swab respiratório','Qualitativo'],['Influenza A/B','Swab respiratório','Qualitativo'],['Densidade urinária','EAS — Urina tipo I','—'],['pH urinário','EAS — Urina tipo I','—'],['Proteínas (urina)','EAS — Urina tipo I','mg/dL'],['Glicose (urina)','EAS — Urina tipo I','mg/dL'],['Cetonas (urina)','EAS — Urina tipo I','—'],['Sangue/Hemoglobina (urina)','EAS — Urina tipo I','—'],['Nitrito','EAS — Urina tipo I','—'],['Leucócitos (urina)','EAS — Urina tipo I','/campo'],['Hemácias (urina)','EAS — Urina tipo I','/campo'],['Sedimento (cilindros, cristais, células)','EAS — Urina tipo I','descrição'],['Contagem de colônias (UFC/mL)','Urocultura','UFC/mL'],['Agente identificado / Antibiograma','Urocultura','descrição'],['Relação albumina/creatinina urinária (RAC)','Urina','mg/g ou mg/mmol'],['Proteinúria de 24 horas','Urina','mg/24 h ou g/24 h'],['Creatinina urinária','Urina','mg/dL ou mg/24 h'],['Clearance de creatinina','Sangue e urina','mL/min'],['Beta-hCG urinário','Urina','Qualitativo'],['Osmolalidade urinária','Urina','mOsm/kg'],['TSH','Sangue','µUI/mL ou mUI/L'],['T4 livre','Sangue','ng/dL ou pmol/L'],['T4 total','Sangue','µg/dL ou nmol/L'],['T3 livre','Sangue','pg/mL ou pmol/L'],['Anti-TPO','Sangue','UI/mL'],['Anti-tireoglobulina','Sangue','UI/mL'],['Cortisol','Sangue','µg/dL ou nmol/L'],['ACTH','Sangue','pg/mL ou pmol/L'],['Testosterona total','Sangue','ng/dL ou nmol/L'],['Testosterona livre','Sangue','pg/mL ou pmol/L'],['SHBG','Sangue','nmol/L'],['Estradiol (E2)','Sangue','pg/mL ou pmol/L'],['Progesterona','Sangue','ng/mL ou nmol/L'],['FSH','Sangue','mUI/mL ou UI/L'],['LH','Sangue','mUI/mL ou UI/L'],['Prolactina','Sangue','ng/mL ou mUI/L'],['PTH intacto','Sangue','pg/mL ou pmol/L'],['Aldosterona','Sangue','ng/dL ou pmol/L'],['Renina','Sangue','ng/mL/h ou mUI/L'],['IGF-1','Sangue','ng/mL'],['GH','Sangue','ng/mL'],['AMH','Sangue','ng/mL ou pmol/L'],['17-OH-progesterona','Sangue','ng/dL ou nmol/L'],['25-OH vitamina D','Sangue','ng/mL ou nmol/L'],['Vitamina B12','Sangue','pg/mL ou pmol/L'],['Ácido fólico (folato)','Sangue','ng/mL ou nmol/L'],['Vitamina B1 (tiamina)','Sangue','unidade do laboratório'],['Vitamina B6 (PLP)','Sangue','ng/mL ou nmol/L'],['Vitamina A (retinol)','Sangue','µg/dL ou µmol/L'],['Vitamina E (alfa-tocoferol)','Sangue','mg/L ou µmol/L'],['Vitamina C','Sangue','mg/dL ou µmol/L'],['Zinco','Sangue','µg/dL ou µmol/L'],['Cobre','Sangue','µg/dL ou µmol/L'],['Selênio','Sangue','µg/L'],['Homocisteína','Sangue','µmol/L']];
@@ -2090,10 +2137,30 @@ function renderExamesSolicitar(){
   renderExamesSelecionadosList();
 }
 let cidSelecionados=[];
+// Carregamento sob demanda do cid10.js (941KB) — só baixa quando o usuário
+// realmente usa a busca de CID-10/CIE-10, em vez de sempre no carregamento da página.
+let cid10Carregado=(typeof CID10!=='undefined'), cid10Carregando=null;
+function garantirCid10(){
+  if(cid10Carregado) return Promise.resolve();
+  if(cid10Carregando) return cid10Carregando;
+  cid10Carregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='cid10.js';
+    s.onload=()=>{ cid10Carregado=true; resolve(); };
+    s.onerror=()=>{ cid10Carregando=null; reject(new Error('Falha ao carregar cid10.js')); };
+    document.head.appendChild(s);
+  });
+  return cid10Carregando;
+}
 function renderCidList(){
   const term=(document.getElementById('cid-search').value||'').trim().toLowerCase();
   const list=document.getElementById('cid-list');
   if(!term){ list.innerHTML=''; return; }
+  if(!cid10Carregado){
+    list.innerHTML='<div class="lab-empty">Carregando base de CID-10/CIE-10…</div>';
+    garantirCid10().then(renderCidList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar a base de CID-10/CIE-10. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
   const matches=[];
   for(let i=0;i<CID10.length && matches.length<80;i++){
     const ex=CID10[i];
@@ -2118,6 +2185,74 @@ function removeCid(codigo){
 function renderCidSelecionados(){
   const el=document.getElementById('cid-selecionados');
   el.innerHTML = cidSelecionados.map(s=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.codigo)} — ${esc(s.descricao)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeCid('${s.codigo}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') || '<span class="meta">Nenhum diagnóstico selecionado.</span>';
+}
+// ---------- CENTRAL DE DIAGNÓSTICO POR IMAGEM (MENTHORA) ----------
+// Módulo independente: busca no catálogo CENTRAL_IMAGEM (imagem.js, 264 itens)
+// classificado por tipo (diagnostico / procedimento_guiado / funcional) para manter
+// a separação entre exames de imagem, procedimentos guiados por imagem e exames
+// funcionais/complementares. Pensado para expansão futura (metadados de protocolo,
+// contraste, lateralidade) e integração futura com DICOM/PACS.
+let imgExamesSelecionados=[];
+const IMG_TIPO_LABEL={procedimento_guiado:'procedimento guiado por imagem', funcional:'exame funcional/complementar'};
+// Carregamento sob demanda do imagem.js (catálogo de 264 exames) — só baixa quando
+// o usuário realmente usa a busca da Central de Diagnóstico por Imagem.
+let imgCatalogoCarregado=(typeof CENTRAL_IMAGEM!=='undefined'), imgCatalogoCarregando=null;
+function garantirCatalogoImagem(){
+  if(imgCatalogoCarregado) return Promise.resolve();
+  if(imgCatalogoCarregando) return imgCatalogoCarregando;
+  imgCatalogoCarregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='imagem.js';
+    s.onload=()=>{ imgCatalogoCarregado=true; resolve(); };
+    s.onerror=()=>{ imgCatalogoCarregando=null; reject(new Error('Falha ao carregar imagem.js')); };
+    document.head.appendChild(s);
+  });
+  return imgCatalogoCarregando;
+}
+function renderImgList(){
+  const term=(document.getElementById('img-search').value||'').trim().toLowerCase();
+  const tipoFiltro=document.getElementById('img-tipo-filtro').value;
+  const list=document.getElementById('img-list');
+  if(!term){ list.innerHTML=''; return; }
+  if(!imgCatalogoCarregado){
+    list.innerHTML='<div class="lab-empty">Carregando catálogo de exames de imagem…</div>';
+    garantirCatalogoImagem().then(renderImgList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar o catálogo de imagem. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
+  const base=CENTRAL_IMAGEM;
+  const matches=[];
+  for(let i=0;i<base.length && matches.length<60;i++){
+    const ex=base[i];
+    if(tipoFiltro!=='todos' && ex.tipo!==tipoFiltro) continue;
+    const alvo=(ex.nome+' '+ex.modalidade+' '+ex.categoria).toLowerCase();
+    if(alvo.includes(term)) matches.push(ex);
+  }
+  list.innerHTML = matches.length ? matches.map(ex=>{
+    const tagExtra = IMG_TIPO_LABEL[ex.tipo] ? ` <span class="badge" style="font-size:.7rem;">${esc(IMG_TIPO_LABEL[ex.tipo])}</span>` : '';
+    return `<div class="lab-row"><span class="lab-name">${esc(ex.nome)} <span class="meta">— ${esc(ex.modalidade)} · ${esc(ex.categoria)}</span>${tagExtra}</span><button type="button" class="btn small secondary" ${rascunhoBloqueado?'disabled':''} onclick="addImgExame('${ex.id}')">Adicionar</button></div>`;
+  }).join('') : '<div class="lab-empty">Nenhum exame encontrado.</div>';
+}
+function addImgExame(id){
+  if(rascunhoBloqueado) return;
+  const base=(typeof CENTRAL_IMAGEM!=='undefined') ? CENTRAL_IMAGEM : [];
+  const ex=base.find(e=>e.id===id);
+  if(!ex || imgExamesSelecionados.some(s=>s.id===id)) return;
+  imgExamesSelecionados.push({id:ex.id, nome:ex.nome, modalidade:ex.modalidade, categoria:ex.categoria, tipo:ex.tipo});
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function removeImgExame(id){
+  if(rascunhoBloqueado) return;
+  imgExamesSelecionados = imgExamesSelecionados.filter(s=>s.id!==id);
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function renderImgSelecionados(){
+  const el=document.getElementById('img-selecionados');
+  el.innerHTML = imgExamesSelecionados.map(s=>{
+    const tag = IMG_TIPO_LABEL[s.tipo] ? ' · '+IMG_TIPO_LABEL[s.tipo] : '';
+    return `<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.nome)}${esc(tag)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeImgExame('${s.id}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`;
+  }).join('') || '<span class="meta">Nenhum exame de imagem selecionado.</span>';
 }
 function problemasAtivos(p){
   const seen={}; const out=[];
@@ -2219,6 +2354,7 @@ function renderPacDetail(){
     if(e.sinaisVitais) tags.push('Sinais vitais');
     if(e.laboratorio) tags.push('Exames');
     if(e.imagem) tags.push('Imagem');
+    if(e.examesImagem&&e.examesImagem.length) tags.push('Central de Imagem');
     if(e.diagnosticos&&e.diagnosticos.length) tags.push('CID-10');
     if(e.escalas&&e.escalas.length) tags.push('Escalas');
     if(e.anexos&&e.anexos.length) tags.push('Anexos');
@@ -2230,10 +2366,11 @@ function renderPacDetail(){
       ${e.anamnese?`<div><b>Anamnese/Exame físico:</b> ${esc(e.anamnese)}</div>`:''}
       ${e.laboratorio?`<div><b>Resultado de exames:</b><div style="white-space:pre-line;">${esc(e.laboratorio)}</div></div>`:''}
       ${e.imagem?`<div><b>Exames de imagem:</b> ${esc(e.imagem)}</div>`:''}
+      ${e.examesImagem&&e.examesImagem.length?`<div><b>Central de Diagnóstico por Imagem:</b> ${e.examesImagem.map(x=>esc(x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':''))).join('; ')}</div>`:''}
       ${e.diagnosticos&&e.diagnosticos.length?`<div><b>CID-10:</b> ${e.diagnosticos.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
       ${e.escalas&&e.escalas.length?`<div><b>Escalas:</b> ${e.escalas.map(s=>esc(s.escala+': '+s.pontuacao+' ('+s.interpretacao+')')).join('; ')}</div>`:''}
       ${e.anexos&&e.anexos.length?`<div><b>Anexos:</b> ${e.anexos.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(' · ')}</div>`:''}
-      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
+      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.examesImagem&&e.examesImagem.length)||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
     </div>
   </details>`;
   }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
@@ -2432,6 +2569,7 @@ async function addEvolucao(){
   const laboratorio=EXAMES.map((ex,i)=> labValues[i] ? `${ex[0]}: ${labValues[i]}` : null).filter(Boolean).join('\n');
   const imagem=document.getElementById('pac-imagem').value.trim();
   const diagnosticos=cidSelecionados.slice();
+  const examesImagem=imgExamesSelecionados.slice();
   const sinaisVitais=sinaisVitaisTexto();
   const escalas=escalasColetadas.slice();
   const retornoSugerido=document.getElementById('pac-retorno').value;
@@ -2443,17 +2581,19 @@ async function addEvolucao(){
     fc: parseFloat(document.getElementById('vs-fc').value)||null
   };
   const anexos=anexosPendentes.slice();
-  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length) return;
+  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !examesImagem.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length) return;
   if(!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const evolucoes=(snap.data().evolucoes||[]);
-  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, autor:meuNome});
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, examesImagem, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, autor:meuNome});
   await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null, proximoRetorno: retornoSugerido||null});
   registrarAuditoria('prontuario', `Evolução adicionada para ${patients[selectedPacId]?patients[selectedPacId].nome:selectedPacId}`);
   ['pac-anamnese','pac-imagem','pac-retorno'].forEach(id=>document.getElementById(id).value='');
   labValues={}; document.getElementById('lab-search').value=''; renderLabList();
   cidSelecionados=[]; document.getElementById('cid-search').value=''; renderCidList(); renderCidSelecionados();
+  imgExamesSelecionados=[]; document.getElementById('img-search').value=''; renderImgList(); renderImgSelecionados();
+  exibirStatusRascunho('');
   limparSinaisVitais();
   escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
   anexosPendentes=[]; renderAnexosPendentes();
@@ -2471,19 +2611,41 @@ function coletarRascunho(){
       peso: document.getElementById('vs-peso').value, altura: document.getElementById('vs-altura').value
     },
     cid: cidSelecionados.slice(),
+    examesImagem: imgExamesSelecionados.slice(),
     escalas: escalasColetadas.slice()
   };
 }
 function agendarSalvarRascunho(){
   if(rascunhoBloqueado) return;
+  exibirStatusRascunho('Alterações pendentes…');
   clearTimeout(rascunhoTimer);
   rascunhoTimer=setTimeout(salvarRascunho, 700);
+}
+function formatarHoraRascunho(iso){
+  if(!iso) return '';
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  const hh=String(d.getHours()).padStart(2,'0');
+  const mm=String(d.getMinutes()).padStart(2,'0');
+  return `${hh}:${mm}`;
+}
+function exibirStatusRascunho(texto){
+  const el=document.getElementById('rascunho-salvo-status');
+  if(el) el.textContent = texto||'';
 }
 async function salvarRascunho(){
   if(!selectedPacId || rascunhoBloqueado) return;
   const nome=(document.getElementById('meuNome').value||'').trim();
   if(!nome) return;
-  await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: new Date().toISOString() });
+  exibirStatusRascunho('Salvando…');
+  try{
+    const agora=new Date().toISOString();
+    await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: agora });
+    exibirStatusRascunho('Salvo às '+formatarHoraRascunho(agora));
+  }catch(e){
+    console.error(e);
+    exibirStatusRascunho('Não foi possível salvar o rascunho agora — verifique sua conexão.');
+  }
 }
 async function assumirRascunho(){
   if(!selectedPacId) return;
@@ -2494,10 +2656,13 @@ async function assumirRascunho(){
 }
 function carregarRascunho(p){
   const r=(p&&p.rascunho)||{};
+  exibirStatusRascunho((p&&p.rascunhoAt) ? ('Salvo às '+formatarHoraRascunho(p.rascunhoAt)) : '');
   labValues=Object.assign({}, r.labValues||{});
   document.getElementById('lab-search').value='';
   cidSelecionados=(r.cid||[]).slice();
   document.getElementById('cid-search').value='';
+  imgExamesSelecionados=(r.examesImagem||[]).slice();
+  document.getElementById('img-search').value='';
   escalasColetadas=(r.escalas||[]).slice();
   document.getElementById('escala-phq9').style.display='none';
   document.getElementById('escala-gad7').style.display='none';
@@ -2528,7 +2693,7 @@ function aplicarBloqueioRascunho(p){
   } else {
     aviso.style.display='none'; aviso.textContent='';
   }
-  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search'].forEach(id=>{
+  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search','img-search'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado;
   });
   ['btn-escala-phq9','btn-escala-gad7','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
@@ -3124,6 +3289,7 @@ function montarTextoHistorico(p, evosOrd){
       if(e.anamnese) linhas.push('Anamnese/Exame físico: '+e.anamnese);
       if(e.laboratorio) linhas.push('Resultado de exames: '+e.laboratorio);
       if(e.imagem) linhas.push('Exames de imagem: '+e.imagem);
+      if(e.examesImagem&&e.examesImagem.length) linhas.push('Central de Diagnóstico por Imagem: '+e.examesImagem.map(x=>x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':'')).join('; '));
       if(e.diagnosticos&&e.diagnosticos.length) linhas.push('CID-10: '+e.diagnosticos.map(d=>d.codigo+' — '+d.descricao).join('; '));
       if(e.escalas&&e.escalas.length) linhas.push('Escalas: '+e.escalas.map(s=>s.escala+': '+s.pontuacao+' ('+s.interpretacao+')').join('; '));
       linhas.push('----------------------------------------');

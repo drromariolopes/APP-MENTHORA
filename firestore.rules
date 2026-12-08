@@ -10,8 +10,19 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
     }
 
+    // Lê o perfil cadastrado em /usuarios/{uid} (medico | recepcionista).
+    // Usada para restringir dados clínicos (prontuário) a quem é médico(a) —
+    // a recepção não deve conseguir ler nem escrever nessa coleção, nem
+    // diretamente pela API/SDK do Firestore, não só ficar sem o botão na tela.
+    function meuPerfilFirestore() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil;
+    }
+    function souMedico() {
+      return temPerfil() && meuPerfilFirestore() == 'medico';
+    }
+
     match /pacientes/{id} {
-      allow read, write: if temPerfil();
+      allow read, write: if souMedico();
     }
 
     match /agenda/{id} {
