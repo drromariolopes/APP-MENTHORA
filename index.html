@@ -421,6 +421,26 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
         <div id="exames-selecionados-list" style="margin-top:8px;"></div>
       </div>
+      <details id="doc-dose-ped-wrap" style="margin-bottom:14px;">
+        <summary data-i18n>Calculadora de dose pediátrica por peso</summary>
+        <div class="card" style="margin-top:8px;">
+          <div class="row">
+            <div class="field"><label data-i18n>Peso do paciente (kg)</label><input type="number" step="0.1" id="doc-ped-peso" placeholder="ex: 18"></div>
+            <div class="field"><label data-i18n>Medicamento (referência — ajustável)</label>
+              <select id="doc-ped-medicamento" onchange="aplicarMedicamentoRefDoc()"><option value="" data-i18n>— manual —</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Dose por tomada (mg/kg)</label><input type="number" step="0.1" id="doc-ped-mgkg" placeholder="ex: 10"></div>
+            <div class="field"><label data-i18n>Intervalo (doses/dia)</label><input type="number" step="1" id="doc-ped-freq" value="1"></div>
+          </div>
+          <button type="button" class="btn small secondary" onclick="calcDosePedDoc()">Calcular dose</button>
+          <div id="doc-ped-resultado" class="meta" style="margin-top:8px;display:none;"></div>
+          <div id="doc-ped-ref-info" class="note" style="display:none;"></div>
+          <button type="button" class="btn small" style="margin-top:8px;display:none;" id="doc-ped-inserir-btn" onclick="inserirDosePedNaReceita()">Inserir na receita</button>
+          <div class="note">Valores de referência são faixas usuais da literatura pediátrica geral — não substituem a bula, as diretrizes locais (MSPBS/ANVISA) nem o julgamento clínico. Confirme sempre idade mínima, contraindicações e dose máxima antes de prescrever.</div>
+        </div>
+      </details>
       <div class="field"><label id="doc-conteudo-label" data-i18n>Indicación (medicamentos)</label><textarea id="doc-conteudo" placeholder="Ex: Amoxicilina 500mg — 1 cp 8/8h por 7 dias" data-i18n-ph></textarea></div>
       <button class="btn" data-i18n onclick="gerarDoc()">Gerar</button>
       <button class="btn secondary" data-i18n onclick="salvarPDF()">Salvar PDF</button>
@@ -805,6 +825,7 @@ document.getElementById('doc-tipo').addEventListener('change', e=>{
   const ehSolicitacao = e.target.value==='solicitacao';
   document.getElementById('doc-exames-wrap').style.display = ehSolicitacao ? 'block' : 'none';
   if(ehSolicitacao) renderExamesSolicitar();
+  document.getElementById('doc-dose-ped-wrap').style.display = e.target.value==='receita' ? 'block' : 'none';
   const labels = {receita:'Indicación (medicamentos)', atestado:'Observações', declaracao:'Texto da declaração', solicitacao:'Observações (ex.: em jejum, urgência)'};
   document.getElementById('doc-conteudo-label').textContent = labels[e.target.value] || 'Conteúdo';
 });
@@ -1733,6 +1754,9 @@ function autoPreencherDoc(){
   const evos=(p.evolucoes||[]).slice().reverse();
   const withDiag=evos.find(e=>e.diagnosticos && e.diagnosticos.length);
   document.getElementById('doc-dx').value = withDiag ? withDiag.diagnosticos.map(d=>`${d.codigo} - ${d.descricao}`).join('; ') : '';
+  const withPeso=evos.find(e=>e.vitaisNum && e.vitaisNum.peso!=null);
+  const pesoEl=document.getElementById('doc-ped-peso');
+  if(pesoEl) pesoEl.value = withPeso ? withPeso.vitaisNum.peso : '';
 }
 async function addPaciente(){
   const nome=document.getElementById('pac-nome').value.trim();
@@ -2344,6 +2368,76 @@ function watchContadores(){
   db.doc('contadores/documentos').onSnapshot(snap=>{
     contadoresDocs = (snap && snap.exists) ? snap.data() : {};
   }, e=>{ console.error(e); });
+}
+// ---------- CALCULADORA DE DOSE PEDIÁTRICA (dentro da Receita) ----------
+// Faixas usuais da literatura pediátrica geral (Nelson, AAP, bulas de referência). Sempre ajustáveis manualmente.
+const MEDICAMENTOS_REF = [
+  { nome:'Paracetamol (acetaminofeno)', mgkgDose:12.5, freqPadrao:4, idadeMin:'desde recém-nascido (ajustar dose em neonatos)',
+    maxDiaMgKg:75, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Intervalo usual de 4-6h. Não exceder 5 doses/dia nem 4 g/dia mesmo em adolescentes de peso elevado.' },
+  { nome:'Ibuprofeno', mgkgDose:7.5, freqPadrao:3, idadeMin:'a partir de 6 meses',
+    maxDiaMgKg:40, maxDoseAbsMg:400, maxDiaAbsMg:1200, obs:'Intervalo usual de 6-8h. Evitar em desidratação, doença renal ou uso concomitante com outros AINEs.' },
+  { nome:'Dipirona (metamizol)', mgkgDose:12.5, freqPadrao:4, idadeMin:'a partir de 3 meses (verificar norma local)',
+    maxDiaMgKg:60, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Intervalo usual de 6-8h. Observar risco de agranulocitose (raro) e reações alérgicas.' },
+  { nome:'Amoxicilina (dose usual)', mgkgDose:25, freqPadrao:2, idadeMin:'qualquer idade pediátrica',
+    maxDiaMgKg:50, maxDoseAbsMg:1000, maxDiaAbsMg:3000, obs:'Dose usual 25-50 mg/kg/dia em 2 tomadas. Em otite média/pneumonia pode-se usar dose alta (80-90 mg/kg/dia) — ajustar manualmente.' },
+  { nome:'Amoxicilina + Clavulanato (componente amoxicilina)', mgkgDose:22.5, freqPadrao:2, idadeMin:'qualquer idade pediátrica',
+    maxDiaMgKg:45, maxDoseAbsMg:875, maxDiaAbsMg:1750, obs:'Dose calculada pelo componente amoxicilina; confirmar proporção da apresentação (ex: 7:1, 14:1) antes de prescrever.' },
+  { nome:'Azitromicina', mgkgDose:10, freqPadrao:1, idadeMin:'a partir de 6 meses',
+    maxDiaMgKg:10, maxDoseAbsMg:500, maxDiaAbsMg:500, obs:'Dose única diária por 3-5 dias (esquemas variam por indicação — ex: 10 mg/kg no dia 1 e 5 mg/kg nos dias 2-5).' },
+  { nome:'Cefalexina', mgkgDose:12.5, freqPadrao:4, idadeMin:'qualquer idade pediátrica',
+    maxDiaMgKg:50, maxDoseAbsMg:1000, maxDiaAbsMg:4000, obs:'Dose usual 25-50 mg/kg/dia dividida em 4 tomadas.' },
+  { nome:'Prednisolona/Prednisona', mgkgDose:1, freqPadrao:1, idadeMin:'qualquer idade pediátrica',
+    maxDiaMgKg:2, maxDoseAbsMg:60, maxDiaAbsMg:60, obs:'Dose usual 1-2 mg/kg/dia, dose única matinal ou dividida conforme indicação (ex: crise asmática, laringite).' },
+];
+(function popularMedicamentosDoc(){
+  const sel=document.getElementById('doc-ped-medicamento');
+  if(!sel) return;
+  MEDICAMENTOS_REF.forEach((m,i)=>{
+    const o=document.createElement('option'); o.value=i; o.textContent=m.nome; sel.appendChild(o);
+  });
+})();
+function aplicarMedicamentoRefDoc(){
+  const idx=document.getElementById('doc-ped-medicamento').value;
+  const infoEl=document.getElementById('doc-ped-ref-info');
+  if(idx===''){ infoEl.style.display='none'; return; }
+  const m=MEDICAMENTOS_REF[idx];
+  document.getElementById('doc-ped-mgkg').value=m.mgkgDose;
+  document.getElementById('doc-ped-freq').value=m.freqPadrao;
+  infoEl.style.display='block';
+  infoEl.innerHTML = `<b>${esc(m.nome)}</b> — referência ${m.mgkgDose} mg/kg/dose, ${m.freqPadrao}x/dia (uso: ${esc(m.idadeMin)}). Máx. usual: ${m.maxDiaMgKg} mg/kg/dia, dose máx. absoluta ${m.maxDoseAbsMg} mg/tomada e ${m.maxDiaAbsMg} mg/dia. ${esc(m.obs)}`;
+}
+let ultimaDosePedCalculada=null;
+function calcDosePedDoc(){
+  const p = parseFloat(document.getElementById('doc-ped-peso').value);
+  const mgkg = parseFloat(document.getElementById('doc-ped-mgkg').value);
+  const freq = parseFloat(document.getElementById('doc-ped-freq').value) || 1;
+  const el = document.getElementById('doc-ped-resultado');
+  const btnInserir = document.getElementById('doc-ped-inserir-btn');
+  if(!p || !mgkg){ el.style.display='block'; el.innerHTML='Preencha peso e dose mg/kg.'; btnInserir.style.display='none'; ultimaDosePedCalculada=null; return; }
+  const porDose = p*mgkg;
+  const total = porDose*freq;
+  let alerta='';
+  const idx=document.getElementById('doc-ped-medicamento').value;
+  let nomeMed = idx!=='' ? MEDICAMENTOS_REF[idx].nome : null;
+  if(idx!==''){
+    const m=MEDICAMENTOS_REF[idx];
+    const avisos=[];
+    if(total > p*m.maxDiaMgKg) avisos.push(`dose diária total (${total.toFixed(1)} mg) excede a referência de ${m.maxDiaMgKg} mg/kg/dia (${(p*m.maxDiaMgKg).toFixed(1)} mg) para este peso`);
+    if(porDose > m.maxDoseAbsMg) avisos.push(`dose por tomada (${porDose.toFixed(1)} mg) excede a dose máxima absoluta de referência (${m.maxDoseAbsMg} mg)`);
+    if(total > m.maxDiaAbsMg) avisos.push(`dose diária total (${total.toFixed(1)} mg) excede a dose máxima diária absoluta de referência (${m.maxDiaAbsMg} mg)`);
+    if(avisos.length) alerta = `<div style="color:var(--danger);font-weight:600;margin-top:6px;">⚠️ Atenção: ${avisos.join('; ')}. Revise antes de prescrever.</div>`;
+  }
+  el.style.display='block';
+  el.innerHTML = `Por tomada: <b>${porDose.toFixed(1)} mg</b><br>Dose diária total (${freq}x/dia): <b>${total.toFixed(1)} mg</b>${alerta}`;
+  ultimaDosePedCalculada = { nomeMed, porDose, total, freq, peso:p };
+  btnInserir.style.display='inline-block';
+}
+function inserirDosePedNaReceita(){
+  if(!ultimaDosePedCalculada) return;
+  const d=ultimaDosePedCalculada;
+  const linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.porDose.toFixed(1)} mg por tomada, ${d.freq}x/dia (dose diária total ${d.total.toFixed(1)} mg, calculado para peso de ${d.peso} kg)`;
+  const txt=document.getElementById('doc-conteudo');
+  txt.value = txt.value ? (txt.value.replace(/\n+$/,'') + '\n' + linha) : linha;
 }
 function proximoNumeroDoc(tipo){
   const numero = (contadoresDocs[tipo]||0) + 1;
