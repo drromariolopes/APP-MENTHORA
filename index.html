@@ -101,6 +101,12 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .cal-day .n{font-weight:600;}
 .cal-day .cnt{display:inline-block;margin-top:3px;background:var(--primary);color:var(--ptext);border-radius:999px;font-size:.66rem;padding:1px 6px;}
 .edit-row input, .edit-row select{margin-bottom:6px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.sec-head label{margin:0;}
+.sec-toggle{flex:0 0 auto;white-space:nowrap;}
+.sec-toggle svg{vertical-align:-2px;}
+.sec-block{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;}
+.sec-block:first-of-type{border-top:none;padding-top:0;margin-top:0;}
 </style>
 </head>
 <body>
@@ -314,77 +320,122 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div id="pac-info"></div>
 
       <div class="clinico-only">
-      <div class="field" id="alergias-field" style="margin-top:10px;border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
-        <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
-        <div class="row">
-          <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
-          <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
-          <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+      <div class="sec-block" id="alergias-field" style="border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
+        <div class="sec-head">
+          <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-alergias-toggle" onclick="toggleSecao('sec-alergias')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="alergias-list" style="margin-top:6px;"></div>
+        <div id="sec-alergias">
+          <div class="row">
+            <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
+            <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
+            <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+          </div>
+          <div id="alergias-list" style="margin-top:6px;"></div>
+        </div>
       </div>
 
-      <div class="field">
-        <label data-i18n>Medicamentos em uso</label>
-        <div class="row">
-          <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
-          <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Medicamentos em uso</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-medicamentos-toggle" onclick="toggleSecao('sec-medicamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="medicamentos-list" style="margin-top:6px;"></div>
-        <div id="interacoes-aviso" style="display:none;"></div>
+        <div id="sec-medicamentos">
+          <div class="row">
+            <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
+            <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+          </div>
+          <div id="medicamentos-list" style="margin-top:6px;"></div>
+          <div id="interacoes-aviso" style="display:none;"></div>
+        </div>
       </div>
 
-      <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
-      <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
-      <div class="row">
-        <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
-        <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
-      </div>
-      <div class="row">
-        <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
-        <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
-      </div>
-      <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
-
-      <div class="field" style="margin-top:14px;">
-        <label data-i18n>Encaminhamentos</label>
-        <div class="row">
-          <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
-          <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
-          <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Antecedentes e hábitos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-antecedentes-toggle" onclick="toggleSecao('sec-antecedentes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="encaminhamentos-list" style="margin-top:6px;"></div>
+        <div id="sec-antecedentes">
+          <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
+          <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
+          <div class="row">
+            <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
+            <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
+            <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
+          </div>
+          <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
+        </div>
       </div>
 
-      <div id="rascunho-aviso" style="display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
-      <div class="field" style="margin-top:12px;"><label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
-      <div class="field"><label data-i18n>Valores de laboratório</label>
-        <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
-        <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
-        <div class="lab-list" id="lab-list"></div>
-      </div>
-      <div class="field"><label data-i18n>Sinais vitais</label>
-        <div class="row">
-          <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Encaminhamentos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-encaminhamentos-toggle" onclick="toggleSecao('sec-encaminhamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div class="row">
-          <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
-        </div>
-        <div class="row">
-          <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+        <div id="sec-encaminhamentos">
+          <div class="row">
+            <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
+            <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
+            <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+          </div>
+          <div id="encaminhamentos-list" style="margin-top:6px;"></div>
         </div>
       </div>
-      <details class="lab-group">
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anamnese-toggle" onclick="toggleSecao('sec-anamnese')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anamnese">
+          <div id="rascunho-aviso" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
+          <div class="field"><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Valores de laboratório</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-laboratorio-toggle" onclick="toggleSecao('sec-laboratorio')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-laboratorio">
+          <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
+          <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
+          <div class="lab-list" id="lab-list"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Sinais vitais</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-sinais-toggle" onclick="toggleSecao('sec-sinais')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-sinais">
+          <div class="row">
+            <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+          </div>
+        </div>
+      </div>
+      <details class="lab-group sec-block">
         <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7)</summary>
         <div style="padding:8px 4px;">
           <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
@@ -394,28 +445,75 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
       </details>
-      <div class="field"><label data-i18n>Exames de imagem — resultado</label><textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
-        <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
-        <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
-        <div id="cid-selecionados" style="margin-top:6px;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Exames de imagem — resultado</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-imagem-toggle" onclick="toggleSecao('sec-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-imagem">
+          <textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea>
+        </div>
       </div>
-      <div class="field"><label data-i18n>Anexar arquivos a esta consulta</label>
-        <input type="file" id="anexo-file" onchange="anexarArquivo()">
-        <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
-        <div id="anexos-list" style="margin-top:6px;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-diagnostico-toggle" onclick="toggleSecao('sec-diagnostico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-diagnostico">
+          <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
+          <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
+          <div id="cid-selecionados" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
-      <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
-      <div id="historico-pdf-wrap" style="margin-top:14px;">
-        <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
-        <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
-        <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
-        <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
-        <div id="historico-print" style="display:none;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Anexar arquivos a esta consulta</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anexos-toggle" onclick="toggleSecao('sec-anexos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anexos">
+          <input type="file" id="anexo-file" onchange="anexarArquivo()">
+          <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
+          <div id="anexos-list" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <div id="pac-grafico"></div>
-      <div id="pac-evolucoes"></div>
+
+      <div class="sec-block">
+        <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
+        <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Histórico em PDF</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-historico-toggle" onclick="toggleSecao('sec-historico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-historico">
+          <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
+          <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
+          <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
+          <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
+          <div id="historico-print" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Gráfico de evolução</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-grafico-toggle" onclick="toggleSecao('sec-grafico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-grafico"><div id="pac-grafico"></div></div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Consultas anteriores</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-evolucoes-toggle" onclick="toggleSecao('sec-evolucoes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-evolucoes"><div id="pac-evolucoes"></div></div>
+      </div>
       </div>
     </div>
   </div>
@@ -580,6 +678,28 @@ function togglePacInfoDetalhes(){
   if(btn) btn.innerHTML = pacInfoAberto
     ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
     : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir';
+}
+// ---------- Minimizar/expandir seções do prontuário (genérico) ----------
+const SVG_CHEV_UP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+const SVG_CHEV_DOWN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const SECOES_MINIMIZADAS = new Set(JSON.parse(localStorage.getItem('secoesMinimizadas')||'[]'));
+function aplicarEstadoSecao(id){
+  const body=document.getElementById(id);
+  const btn=document.getElementById(id+'-toggle');
+  if(!body) return;
+  const minimizado = SECOES_MINIMIZADAS.has(id);
+  body.style.display = minimizado ? 'none' : '';
+  if(btn) btn.innerHTML = minimizado ? (SVG_CHEV_DOWN+' Expandir') : (SVG_CHEV_UP+' Minimizar');
+}
+function toggleSecao(id){
+  const body=document.getElementById(id);
+  if(!body) return;
+  if(SECOES_MINIMIZADAS.has(id)) SECOES_MINIMIZADAS.delete(id); else SECOES_MINIMIZADAS.add(id);
+  localStorage.setItem('secoesMinimizadas', JSON.stringify([...SECOES_MINIMIZADAS]));
+  aplicarEstadoSecao(id);
+}
+function aplicarEstadoTodasSecoes(){
+  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-laboratorio','sec-sinais','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
 }
 let usuariosTodos=[];
 let usuarioEditando=null;
@@ -2117,6 +2237,7 @@ function renderPacDetail(){
     </div>
   </details>`;
   }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
+  aplicarEstadoTodasSecoes();
 }
 async function salvarComplementares(){
   if(!selectedPacId) return;
