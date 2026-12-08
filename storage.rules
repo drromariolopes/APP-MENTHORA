@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Só quem tem um perfil cadastrado em /usuarios/{uid} no Firestore
+    // (equipe da clínica) pode ler/enviar arquivos no Storage.
+    function temPerfil() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/usuarios/$(request.auth.uid));
+    }
+
+    match /assinaturas/{arquivo} {
+      allow read, write: if temPerfil();
+    }
+
+    match /prontuario/{pacienteId}/{arquivo} {
+      allow read, write: if temPerfil();
+    }
+  }
+}

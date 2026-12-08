@@ -28,5 +28,17 @@ service cloud.firestore {
       // usado no bootstrap do primeiro administrador)
       allow write: if temPerfil() || (request.auth != null && request.auth.uid == uid);
     }
+
+    match /auditlog/{id} {
+      allow read, write: if temPerfil();
+    }
+
+    match /config/{id} {
+      allow read, write: if temPerfil();
+    }
+
+    match /contadores/{id} {
+      allow read, write: if temPerfil();
+    }
   }
 }

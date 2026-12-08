@@ -133,21 +133,44 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <option value="recepcionista" data-i18n>Recepcionista</option>
       </select>
       <input id="meuNome" placeholder="Seu nome" data-i18n-ph />
+      <button type="button" class="btn small secondary" id="btn-tema" onclick="alternarTema()" title="Alternar tema claro/escuro">🌓</button>
       <button class="btn small secondary" data-i18n onclick="logout()">Sair</button>
     </div>
   </div>
   <div class="perfil-aviso" id="perfil-aviso" data-i18n style="display:none;">Perfil Recepcionista: acesso à Agenda e aos dados cadastrais do paciente. Dados clínicos ficam visíveis apenas para o perfil Médico(a).</div>
 
   <div class="tabs">
-    <button class="tab active" data-i18n data-tab="agenda">Agenda</button>
+    <button class="tab clinico-only active" data-i18n data-tab="inicio">Início</button>
+    <button class="tab" data-i18n data-tab="agenda">Agenda</button>
     <button class="tab" data-i18n data-tab="agendados">Agendados</button>
     <button class="tab clinico-only" data-i18n data-tab="prontuario">Prontuários</button>
     <button class="tab clinico-only" data-i18n data-tab="doc">Documentos</button>
     <button class="tab clinico-only" data-i18n data-tab="usuarios">Usuários</button>
+    <button class="tab clinico-only" data-i18n data-tab="financeiro">Financeiro</button>
+  </div>
+
+  <!-- INÍCIO (dashboard) -->
+  <div class="panel clinico-only" id="panel-inicio">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Resumo do dia</h3>
+      <div id="dash-resumo" style="display:flex;gap:16px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Agendados hoje</h3>
+      <div id="dash-hoje" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Pendências financeiras</h3>
+      <div id="dash-pendencias" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Aniversariantes do mês</h3>
+      <div id="dash-aniversarios" class="meta"></div>
+    </div>
   </div>
 
   <!-- AGENDA -->
-  <div class="panel" id="panel-agenda">
+  <div class="panel" id="panel-agenda" style="display:none;">
     <div class="card">
       <div class="row">
         <div class="field"><label data-i18n>Paciente</label><input id="ag-paciente"></div>
@@ -161,6 +184,14 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div class="row">
         <div class="field"><label data-i18n>Email do paciente</label><input type="email" id="ag-email" placeholder="para confirmação/lembrete" data-i18n-ph></div>
         <div class="field"><label data-i18n>WhatsApp do paciente</label><input id="ag-whatsapp" placeholder="ex: 595981234567"></div>
+      </div>
+      <div class="row clinico-only">
+        <div class="field"><label data-i18n>Valor da consulta</label><input type="number" step="0.01" id="ag-valor" placeholder="0,00" data-i18n-ph></div>
+        <div class="field"><label data-i18n>Forma de pagamento</label><select id="ag-pagamento"><option value="" data-i18n>—</option><option data-i18n>Dinheiro</option><option data-i18n>Cartão</option><option data-i18n>Transferência</option><option data-i18n>Convênio</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Repetir</label><select id="ag-repetir"><option value="" data-i18n>Não repetir</option><option value="semanal" data-i18n>Semanalmente</option><option value="mensal" data-i18n>Mensalmente</option></select></div>
+        <div class="field" id="ag-repetir-vezes-wrap" style="display:none;"><label data-i18n>Quantas vezes</label><input type="number" id="ag-repetir-vezes" value="4" min="2" max="24"></div>
       </div>
       <button class="btn" data-i18n onclick="addAgenda()">Agendar</button>
     </div>
@@ -269,6 +300,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
         </div>
         <div id="medicamentos-list" style="margin-top:6px;"></div>
+        <div id="interacoes-aviso" style="display:none;"></div>
       </div>
 
       <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
@@ -296,6 +328,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
       <div id="rascunho-aviso" style="display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
       <div class="field" style="margin-top:12px;"><label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
+      <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
       <div class="field"><label data-i18n>Valores de laboratório</label>
         <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
         <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
@@ -334,6 +367,11 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
         <div id="cid-selecionados" style="margin-top:6px;"></div>
       </div>
+      <div class="field"><label data-i18n>Anexar arquivos a esta consulta</label>
+        <input type="file" id="anexo-file" onchange="anexarArquivo()">
+        <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
+        <div id="anexos-list" style="margin-top:6px;"></div>
+      </div>
       <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
       <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
       <div id="historico-pdf-wrap" style="margin-top:14px;">
@@ -343,6 +381,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
         <div id="historico-print" style="display:none;"></div>
       </div>
+      <div id="pac-grafico"></div>
       <div id="pac-evolucoes"></div>
       </div>
     </div>
@@ -412,6 +451,45 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Acessos cadastrados</h3>
       <div id="usuarios-list"></div>
     </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Modelos de documento e assinatura</h3>
+      <div class="field"><label data-i18n>Texto de rodapé adicional (aparece em todos os documentos)</label><textarea id="cfg-rodape" placeholder="Ex: Consultório — Rua X, 123 — Tel: (xx) xxxx-xxxx" data-i18n-ph></textarea></div>
+      <div class="field"><label data-i18n>Assinatura (imagem — PNG com fundo transparente funciona melhor)</label>
+        <input type="file" id="cfg-assinatura-file" accept="image/*">
+        <div id="cfg-assinatura-preview" style="margin-top:8px;"></div>
+      </div>
+      <button class="btn small" data-i18n onclick="salvarConfigDocumentos()">Salvar configurações</button>
+      <div id="cfg-ok" class="meta" style="color:var(--primary);margin-top:8px;display:none;"></div>
+      <div id="cfg-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Backup dos dados</h3>
+      <div class="perfil-aviso" data-i18n style="margin-bottom:10px;">Baixa uma cópia de todos os pacientes, agendamentos e acessos em um arquivo JSON. Faça isso periodicamente e guarde em local seguro.</div>
+      <button class="btn small secondary" data-i18n onclick="exportarBackupJSON()">Baixar backup agora</button>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Atividade recente</h3>
+      <div id="auditoria-list" class="meta"></div>
+    </div>
+  </div>
+
+  <!-- FINANCEIRO -->
+  <div class="panel clinico-only" id="panel-financeiro" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Resumo do mês</h3>
+      <div class="row">
+        <div class="field"><label data-i18n>Mês</label><input type="month" id="fin-mes" oninput="renderFinanceiro()"></div>
+      </div>
+      <div id="fin-resumo" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Pendências (consultas não pagas)</h3>
+      <div id="fin-pendencias" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Consultas do mês</h3>
+      <div id="fin-lista" class="meta"></div>
+    </div>
   </div>
 </div>
 
@@ -422,6 +500,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDhO6oLa0YoF3hnsb067Z9oeyHQqiTMG9g",
@@ -435,6 +514,7 @@ let db=null, patients={}, selectedPacId=null;
 let usuariosTodos=[];
 let usuarioEditando=null;
 let auth=null;
+let storage=null;
 try{
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
@@ -669,6 +749,21 @@ function aplicarIdiomaApp(){
   }
   aplicarIdiomaApp();
 })();
+// ---------- TEMA (claro/escuro manual) ----------
+function aplicarTemaSalvo(){
+  const salvo = localStorage.getItem('tema');
+  if(salvo==='dark' || salvo==='light'){
+    document.documentElement.setAttribute('data-theme', salvo);
+  }
+}
+function alternarTema(){
+  const atual = document.documentElement.getAttribute('data-theme');
+  const ehEscuroAgora = atual==='dark' || (!atual && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const novo = ehEscuroAgora ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  localStorage.setItem('tema', novo);
+}
+aplicarTemaSalvo();
 function ehDraCraveiro(){
   return (document.getElementById('meuNome').value||'').toLowerCase().includes('craveiro');
 }
@@ -698,8 +793,13 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
   t.classList.add('active');
   document.getElementById('panel-'+t.dataset.tab).style.display='block';
+  if(t.dataset.tab==='financeiro') renderFinanceiro();
+  if(t.dataset.tab==='inicio') renderDashboard();
 }));
 
+document.getElementById('ag-repetir').addEventListener('change', e=>{
+  document.getElementById('ag-repetir-vezes-wrap').style.display = e.target.value ? 'block' : 'none';
+});
 document.getElementById('doc-tipo').addEventListener('change', e=>{
   document.getElementById('doc-dias-wrap').style.display = e.target.value==='atestado' ? 'block':'none';
   const ehSolicitacao = e.target.value==='solicitacao';
@@ -717,9 +817,13 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
   const erroEl = document.getElementById('login-erro');
   if(fbUser){
     db = firebase.firestore();
+    try{ storage = firebase.storage(); }catch(e){ console.error('Storage indisponível', e); }
     watchAgenda();
     watchPacientes();
     watchUsuarios();
+    watchAuditoria();
+    watchConfigDocumentos();
+    watchContadores();
     try{
       const snap = await db.doc('usuarios/'+fbUser.uid).get();
       if(snap && snap.exists){
@@ -831,6 +935,8 @@ function watchAgenda(){
     agendaTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
     renderCalendario();
     renderAgendadosList();
+    if(document.getElementById('panel-inicio') && document.getElementById('panel-inicio').style.display!=='none') renderDashboard();
+    if(document.getElementById('panel-financeiro') && document.getElementById('panel-financeiro').style.display!=='none') renderFinanceiro();
   }, e=>{ console.error(e); });
 }
 
@@ -874,8 +980,19 @@ async function salvarEdicaoAgendado(id, container){
   const email=container.querySelector('.edit-email').value.trim();
   const whatsapp=container.querySelector('.edit-whatsapp').value.trim();
   const status=container.querySelector('.edit-status').value;
+  const valorEl=container.querySelector('.edit-valor');
+  const pagamentoEl=container.querySelector('.edit-pagamento');
+  const pagoEl=container.querySelector('.edit-pago');
   if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
-  await db.doc('agenda/'+id).update({ paciente, medico, data, hora, motivo, email, whatsapp, status });
+  if(existeConflito(medico, data, hora, id)){
+    if(!confirm('Já existe um agendamento para este(a) médico(a) nesta data e hora. Deseja salvar mesmo assim?')) return;
+  }
+  const dados = { paciente, medico, data, hora, motivo, email, whatsapp, status };
+  if(valorEl) dados.valor = valorEl.value ? Number(valorEl.value) : null;
+  if(pagamentoEl) dados.pagamento = pagamentoEl.value || null;
+  if(pagoEl) dados.pago = !!pagoEl.checked;
+  await db.doc('agenda/'+id).update(dados);
+  registrarAuditoria('agenda', `Agendamento de ${paciente} atualizado`);
   agendadoEditando=null;
 }
 function renderAgendadosList(){
@@ -900,9 +1017,16 @@ function renderAgendadosList(){
         <div class="row"><input type="email" class="edit-email" value="${esc(a.email||'')}" placeholder="Email do paciente"><input class="edit-whatsapp" value="${esc(a.whatsapp||'')}" placeholder="WhatsApp do paciente"></div>
         <select class="edit-status">
           <option value="agendado" ${a.status==='agendado'?'selected':''}>Agendado</option>
+          <option value="espera" ${a.status==='espera'?'selected':''}>Em espera</option>
+          <option value="atendimento" ${a.status==='atendimento'?'selected':''}>Em atendimento</option>
           <option value="concluido" ${a.status==='concluido'?'selected':''}>Concluído</option>
           <option value="cancelado" ${a.status==='cancelado'?'selected':''}>Cancelado</option>
         </select>
+        <div class="row clinico-only" style="margin-top:6px;">
+          <input type="number" step="0.01" class="edit-valor" value="${a.valor!=null?a.valor:''}" placeholder="Valor da consulta">
+          <select class="edit-pagamento"><option value="" ${!a.pagamento?'selected':''}>—</option><option ${a.pagamento==='Dinheiro'?'selected':''}>Dinheiro</option><option ${a.pagamento==='Cartão'?'selected':''}>Cartão</option><option ${a.pagamento==='Transferência'?'selected':''}>Transferência</option><option ${a.pagamento==='Convênio'?'selected':''}>Convênio</option></select>
+        </div>
+        <label class="clinico-only" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;"><input type="checkbox" class="edit-pago" style="width:auto;" ${a.pago?'checked':''}> Pago</label>
         <div class="actions" style="margin-top:8px;">
           <button type="button" class="btn small" data-act="salvar" data-id="${a.id}">Salvar</button>
           <button type="button" class="btn small secondary" data-act="cancelar" data-id="${a.id}">Cancelar</button>
@@ -910,7 +1034,8 @@ function renderAgendadosList(){
         </div>
       </div>`;
     }
-    const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : 'var(--primary)';
+    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', concluido:'concluído', cancelado:'cancelado'};
+    const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : (a.status==='espera'||a.status==='atendimento') ? '#b8860b' : 'var(--primary)';
     const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
     const amanhaIso = amanha.toISOString().slice(0,10);
     const precisaLembrete = a.data===amanhaIso && a.status==='agendado' && !a.lembreteEnviado;
@@ -921,11 +1046,14 @@ function renderAgendadosList(){
     const hrefQuestEmail = hrefQuestionarioEmail(a);
     const hrefQuestWhats = hrefQuestionarioWhatsapp(a);
     return `<div class="list-item" data-id="${a.id}">
-      <b>${esc(a.paciente)}</b> <span class="badge" style="color:${statusColor}">${esc(a.status||'agendado')}</span>
+      <b>${esc(a.paciente)}</b> <span class="badge" style="color:${statusColor}">${esc(statusLabels[a.status]||a.status||'agendado')}</span>
       <div class="meta"><b>Médico(a):</b> ${esc(a.medico||'—')}</div>
       <div class="meta">${esc(a.data?a.data.split('-').reverse().join('/'):'')} ${esc(a.hora||'')} · ${esc(a.motivo||'')}</div>
+      ${a.valor!=null?`<div class="meta clinico-only">Valor: ${Number(a.valor).toFixed(2)}${a.pagamento?' · '+esc(a.pagamento):''} · ${a.pago?'<span style="color:var(--primary);font-weight:600;">pago</span>':'<span style="color:var(--danger);font-weight:600;">pendente</span>'}</div>`:''}
       ${precisaLembrete?'<div class="meta" style="color:var(--primary);font-weight:600;">Consulta amanhã — enviar lembrete</div>':''}
       <div class="actions">
+        <button type="button" class="btn small secondary clinico-only" data-act="espera" data-id="${a.id}">Em espera</button>
+        <button type="button" class="btn small secondary clinico-only" data-act="atendimento" data-id="${a.id}">Em atendimento</button>
         <button type="button" class="btn small clinico-only" data-act="atender" data-id="${a.id}">Atender</button>
         ${hrefConfEmail?`<a class="btn small secondary" href="${esc(hrefConfEmail)}" target="_blank" rel="noopener">Confirmar por email</a>`:`<button type="button" class="btn small secondary" disabled title="Sem email cadastrado">Confirmar por email</button>`}
         ${hrefConfWhats?`<a class="btn small secondary" href="${esc(hrefConfWhats)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>`:`<button type="button" class="btn small secondary" disabled title="Sem WhatsApp cadastrado">Confirmar por WhatsApp</button>`}
@@ -943,6 +1071,8 @@ function renderAgendadosList(){
     const item=agendaTodos.find(a=>a.id===id);
     btn.addEventListener('click', ()=>{
       if(btn.dataset.act==='atender') atenderPaciente(item.paciente, id);
+      else if(btn.dataset.act==='espera') setStatus(id,'espera');
+      else if(btn.dataset.act==='atendimento') setStatus(id,'atendimento');
       else if(btn.dataset.act==='editar') editarAgendado(id);
       else if(btn.dataset.act==='excluir') cliqueConfirmar(btn,'Confirmar exclusão?',function(){ delAgenda(id); });
       else if(btn.dataset.act==='salvar') salvarEdicaoAgendado(id, btn.closest('.list-item'));
@@ -958,21 +1088,51 @@ function renderAgendadosList(){
     });
   });
 }
+function existeConflito(medico, data, hora, ignorarId){
+  if(!medico || !data || !hora) return false;
+  return agendaTodos.some(a=> a.id!==ignorarId && a.status!=='cancelado' &&
+    (a.medico||'').trim().toLowerCase()===medico.trim().toLowerCase() &&
+    a.data===data && a.hora===hora);
+}
+function somarPeriodo(dataIso, tipo, n){
+  const d=new Date(dataIso+'T00:00:00');
+  if(tipo==='semanal') d.setDate(d.getDate()+7*n);
+  else if(tipo==='mensal') d.setMonth(d.getMonth()+n);
+  return d.toISOString().slice(0,10);
+}
 async function addAgenda(){
   const paciente=document.getElementById('ag-paciente').value.trim();
+  const medico=document.getElementById('ag-medico').value.trim();
   const data=document.getElementById('ag-data').value;
+  const hora=document.getElementById('ag-hora').value;
   const email=document.getElementById('ag-email').value.trim();
   const whatsapp=document.getElementById('ag-whatsapp').value.trim();
+  const valor=document.getElementById('ag-valor').value;
+  const pagamento=document.getElementById('ag-pagamento').value;
+  const repetir=document.getElementById('ag-repetir').value;
+  const vezes=Math.max(2, Math.min(24, parseInt(document.getElementById('ag-repetir-vezes').value||'1',10)));
   if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
-  await db.collection('agenda').add({
-    paciente, medico:document.getElementById('ag-medico').value.trim(),
-    data, hora:document.getElementById('ag-hora').value,
+  if(existeConflito(medico, data, hora)){
+    if(!confirm('Já existe um agendamento para este(a) médico(a) nesta data e hora. Deseja agendar mesmo assim?')) return;
+  }
+  const base = {
+    paciente, medico,
     motivo:document.getElementById('ag-motivo').value.trim(),
     email, whatsapp,
+    valor: valor?Number(valor):null, pagamento: pagamento||null, pago:false,
     status:'agendado', criadoPor:document.getElementById('meuNome').value||'—'
-  });
-  ['ag-paciente','ag-medico','ag-motivo','ag-email','ag-whatsapp'].forEach(id=>document.getElementById(id).value='');
+  };
+  const datasRepeticao = repetir ? Array.from({length:vezes}, (_,i)=>somarPeriodo(data, repetir, i)) : [data];
+  for(const dataOcorrencia of datasRepeticao){
+    if(existeConflito(medico, dataOcorrencia, hora) && dataOcorrencia!==data){ continue; }
+    await db.collection('agenda').add(Object.assign({}, base, {data:dataOcorrencia, hora}));
+  }
+  registrarAuditoria('agenda', `Agendamento criado para ${paciente} (${datasRepeticao.length>1?datasRepeticao.length+' datas':data})`);
+  ['ag-paciente','ag-medico','ag-motivo','ag-email','ag-whatsapp','ag-valor'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ag-hora').value='';
+  document.getElementById('ag-pagamento').value='';
+  document.getElementById('ag-repetir').value='';
+  document.getElementById('ag-repetir-vezes-wrap').style.display='none';
   carregarCadastroComDados(paciente, whatsapp, email);
 }
 function calcularIdadeCadastro(){
@@ -1253,6 +1413,156 @@ function watchUsuarios(){
     renderUsuariosList();
   }, e=>{ console.error(e); });
 }
+
+// ---------- AUDITORIA (log básico de atividade) ----------
+async function registrarAuditoria(categoria, detalhe){
+  if(!db) return;
+  try{
+    await db.collection('auditlog').add({
+      categoria, detalhe,
+      autor: (document.getElementById('meuNome')||{}).value || '—',
+      em: new Date().toISOString()
+    });
+  }catch(e){ console.error('Falha ao registrar auditoria', e); }
+}
+function watchAuditoria(){
+  const el = document.getElementById('auditoria-list');
+  if(!el || !db) return;
+  db.collection('auditlog').orderBy('em','desc').limit(20).onSnapshot(snap=>{
+    const itens = snap.docs.map(d=>d.data());
+    el.innerHTML = itens.length ? itens.map(i=>{
+      const dataFmt = i.em ? new Date(i.em).toLocaleString('pt-BR') : '—';
+      return `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${esc(dataFmt)} — <b>${esc(i.autor||'—')}</b>: ${esc(i.detalhe||'')}</div>`;
+    }).join('') : 'Nenhuma atividade registrada ainda.';
+  }, e=>{ console.error(e); });
+}
+
+// ---------- DASHBOARD (Início) ----------
+function renderDashboard(){
+  const painel = document.getElementById('panel-inicio');
+  if(!painel) return;
+  const hojeISO = new Date().toISOString().slice(0,10);
+  const mesAtualNum = hojeISO.slice(5,7);
+  const agendadosHoje = agendaTodos.filter(a=> a.data===hojeISO && a.status!=='cancelado');
+  const mesAtual = hojeISO.slice(0,7);
+  const comValorMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mesAtual && a.status!=='cancelado' && a.valor!=null);
+  const pendentesMes = comValorMes.filter(a=>!a.pago);
+  const totalPendente = pendentesMes.reduce((s,a)=>s+Number(a.valor||0),0);
+  const fmt = n => 'G$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const aniversariantes = Object.values(patients||{}).filter(p=> p.nascimento && p.nascimento.length>=7 && p.nascimento.slice(5,7)===mesAtualNum);
+
+  document.getElementById('dash-resumo').innerHTML = `
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Agendados hoje</div><div style="font-size:1.3rem;font-weight:700;">${agendadosHoje.length}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pendências financeiras (mês)</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger);">${fmt(totalPendente)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Aniversariantes do mês</div><div style="font-size:1.3rem;font-weight:700;">${aniversariantes.length}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pacientes cadastrados</div><div style="font-size:1.3rem;font-weight:700;">${Object.keys(patients||{}).length}</div></div>
+  `;
+  document.getElementById('dash-hoje').innerHTML = agendadosHoje.length ? agendadosHoje.slice().sort((x,y)=>(x.hora||'').localeCompare(y.hora||'')).map(a=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);">${esc(a.hora||'—')} — <b>${esc(a.paciente)}</b>${a.motivo?' · '+esc(a.motivo):''}</div>`
+  ).join('') : 'Nenhum agendamento para hoje.';
+  document.getElementById('dash-pendencias').innerHTML = pendentesMes.length ? pendentesMes.map(a=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span><b>${esc(a.paciente)}</b> — ${esc(a.data)}</span><span style="color:var(--danger);font-weight:600;">${fmt(a.valor)}</span></div>`
+  ).join('') : 'Nenhuma pendência neste mês.';
+  document.getElementById('dash-aniversarios').innerHTML = aniversariantes.length ? aniversariantes.map(p=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);">${esc(p.nome)} — ${esc(p.nascimento?p.nascimento.slice(8,10)+'/'+p.nascimento.slice(5,7):'—')}</div>`
+  ).join('') : 'Nenhum aniversariante este mês.';
+}
+
+// ---------- FINANCEIRO ----------
+function renderFinanceiro(){
+  const mesEl = document.getElementById('fin-mes');
+  if(!mesEl) return;
+  if(!mesEl.value) mesEl.value = new Date().toISOString().slice(0,7);
+  const mes = mesEl.value;
+  const doMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mes && a.status!=='cancelado');
+  const comValor = doMes.filter(a=> a.valor!=null);
+  const totalGeral = comValor.reduce((s,a)=>s+Number(a.valor||0),0);
+  const totalPago = comValor.filter(a=>a.pago).reduce((s,a)=>s+Number(a.valor||0),0);
+  const totalPendente = totalGeral - totalPago;
+  const pendencias = comValor.filter(a=>!a.pago);
+  const fmt = n => 'G$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('fin-resumo').innerHTML = `
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Total do mês</div><div style="font-size:1.3rem;font-weight:700;">${fmt(totalGeral)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Recebido</div><div style="font-size:1.3rem;font-weight:700;color:var(--primary);">${fmt(totalPago)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pendente</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger);">${fmt(totalPendente)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Consultas no mês</div><div style="font-size:1.3rem;font-weight:700;">${doMes.length}</div></div>
+  `;
+  document.getElementById('fin-pendencias').innerHTML = pendencias.length ? pendencias.map(a=>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span><b>${esc(a.paciente)}</b> — ${esc(a.data)} ${esc(a.hora||'')}</span>
+      <span style="color:var(--danger);font-weight:600;">${fmt(a.valor)}</span>
+    </div>`).join('') : 'Nenhuma pendência neste mês.';
+  const ordenado = doMes.slice().sort((x,y)=> (x.data+x.hora).localeCompare(y.data+y.hora));
+  document.getElementById('fin-lista').innerHTML = ordenado.length ? ordenado.map(a=>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>${esc(a.data)} ${esc(a.hora||'')} — <b>${esc(a.paciente)}</b>${a.pagamento?' · '+esc(a.pagamento):''}</span>
+      <span>${a.valor!=null?fmt(a.valor):'—'} ${a.valor!=null?(a.pago?'<span style="color:var(--primary);">(pago)</span>':'<span style="color:var(--danger);">(pendente)</span>'):''}</span>
+    </div>`).join('') : 'Nenhuma consulta registrada neste mês.';
+}
+
+// ---------- BACKUP MANUAL (exportação em JSON) ----------
+async function exportarBackupJSON(){
+  if(!db) return;
+  try{
+    const [pacSnap, agSnap, usrSnap] = await Promise.all([
+      db.collection('pacientes').get(),
+      db.collection('agenda').get(),
+      db.collection('usuarios').get()
+    ]);
+    const dados = {
+      geradoEm: new Date().toISOString(),
+      pacientes: pacSnap.docs.map(d=>Object.assign({id:d.id}, d.data())),
+      agenda: agSnap.docs.map(d=>Object.assign({id:d.id}, d.data())),
+      usuarios: usrSnap.docs.map(d=>Object.assign({id:d.id}, d.data()))
+    };
+    const blob = new Blob([JSON.stringify(dados, null, 2)], {type:'application/json'});
+    salvarArquivoLocal('backup-menthora-'+new Date().toISOString().slice(0,10)+'.json', blob);
+    registrarAuditoria('backup', 'Backup manual exportado');
+  }catch(e){
+    alert('Não foi possível gerar o backup agora. Tente novamente em instantes.');
+    console.error(e);
+  }
+}
+
+// ---------- CONFIGURAÇÕES DE DOCUMENTO (rodapé e assinatura) ----------
+let configDocumentos = { rodape:'', assinaturaUrl:'', assinaturaPath:'' };
+function watchConfigDocumentos(){
+  if(!db) return;
+  db.doc('config/documentos').onSnapshot(snap=>{
+    if(snap && snap.exists){
+      configDocumentos = Object.assign({ rodape:'', assinaturaUrl:'', assinaturaPath:'' }, snap.data());
+      const rodapeEl=document.getElementById('cfg-rodape'); if(rodapeEl) rodapeEl.value = configDocumentos.rodape||'';
+      const prevEl=document.getElementById('cfg-assinatura-preview');
+      if(prevEl) prevEl.innerHTML = configDocumentos.assinaturaUrl ? `<img src="${esc(configDocumentos.assinaturaUrl)}" style="max-height:60px;max-width:200px;">` : '<span class="meta">Nenhuma assinatura cadastrada.</span>';
+    }
+  }, e=>{ console.error(e); });
+}
+async function salvarConfigDocumentos(){
+  const okEl=document.getElementById('cfg-ok'); const erroEl=document.getElementById('cfg-erro');
+  okEl.style.display='none'; erroEl.style.display='none';
+  const rodape = document.getElementById('cfg-rodape').value.trim();
+  const arquivo = document.getElementById('cfg-assinatura-file').files[0];
+  const dados = { rodape };
+  try{
+    if(arquivo){
+      if(!storage){ erroEl.textContent='Armazenamento de arquivos (Firebase Storage) não está disponível. Verifique se foi ativado no Firebase Console.'; erroEl.style.display='block'; return; }
+      const path = 'assinaturas/assinatura_'+Date.now()+'_'+sanitizeNomeArquivo(arquivo.name);
+      const ref = storage.ref().child(path);
+      await ref.put(arquivo);
+      dados.assinaturaUrl = await ref.getDownloadURL();
+      dados.assinaturaPath = path;
+    }
+    await db.doc('config/documentos').set(dados, {merge:true});
+    document.getElementById('cfg-assinatura-file').value='';
+    okEl.textContent='Configurações salvas com sucesso.';
+    okEl.style.display='block';
+    registrarAuditoria('config', 'Configurações de documento atualizadas');
+  }catch(e){
+    erroEl.textContent='Não foi possível salvar. Tente novamente.';
+    erroEl.style.display='block';
+    console.error(e);
+  }
+}
 function renderUsuariosList(){
   const el = document.getElementById('usuarios-list');
   if(!el) return;
@@ -1409,6 +1719,7 @@ function watchPacientes(){
         renderPacDetail();
       }
     }
+    if(document.getElementById('panel-inicio') && document.getElementById('panel-inicio').style.display!=='none') renderDashboard();
   });
 }
 function autoPreencherDoc(){
@@ -1444,8 +1755,10 @@ async function addPaciente(){
   };
   if(pacienteCadastroExistenteId && patients[pacienteCadastroExistenteId]){
     await db.doc('pacientes/'+pacienteCadastroExistenteId).update(dados);
+    registrarAuditoria('paciente', `Cadastro de ${nome} atualizado`);
   } else {
     await db.collection('pacientes').add(Object.assign({evolucoes:[]}, dados));
+    registrarAuditoria('paciente', `Paciente ${nome} cadastrado`);
   }
   pacienteCadastroExistenteId=null;
   const aviso=document.getElementById('cadastro-aviso-preenchido'); if(aviso) aviso.style.display='none';
@@ -1455,6 +1768,7 @@ async function addPaciente(){
 }
 function selectPaciente(){
   selectedPacId = document.getElementById('pac-select').value;
+  anexosPendentes=[]; const anexoStatus=document.getElementById('anexo-status'); if(anexoStatus) anexoStatus.style.display='none';
   const box=document.getElementById('pac-detail');
   if(!selectedPacId){ box.style.display='none'; return; }
   box.style.display='block';
@@ -1462,6 +1776,7 @@ function selectPaciente(){
   renderPacDetail();
   renderLabList();
   renderCidList(); renderCidSelecionados();
+  renderAnexosPendentes();
 }
 const EXAMES=[['Hemácias (eritrócitos)','Hemograma','milhões/mm³','Série Vermelha'],['Hemoglobina','Hemograma','g/dL','Série Vermelha'],['Hematócrito','Hemograma','%','Série Vermelha'],['VCM','Hemograma','fL','Série Vermelha'],['HCM','Hemograma','pg','Série Vermelha'],['CHCM','Hemograma','g/dL','Série Vermelha'],['RDW','Hemograma','%','Série Vermelha'],['Leucócitos totais','Hemograma','/mm³','Série Branca'],['Neutrófilos segmentados','Hemograma','% ou /mm³','Série Branca'],['Bastões','Hemograma','%','Série Branca'],['Eosinófilos','Hemograma','%','Série Branca'],['Basófilos','Hemograma','%','Série Branca'],['Linfócitos','Hemograma','%','Série Branca'],['Monócitos','Hemograma','%','Série Branca'],['Plaquetas','Hemograma','/mm³','Plaquetas'],['VPM (Volume Plaquetário Médio)','Hemograma','fL','Plaquetas'],['Reticulócitos','Sangue','% e contagem absoluta'],['VHS','Sangue','mm/h'],['Proteína C reativa (PCR)','Sangue','mg/L ou mg/dL'],['Procalcitonina','Sangue','ng/mL'],['Ferritina','Sangue','ng/mL ou µg/L'],['Ferro sérico','Sangue','µg/dL ou µmol/L'],['Transferrina','Sangue','mg/dL'],['Capacidade total de ligação do ferro (TIBC)','Sangue','µg/dL'],['Índice de saturação da transferrina','Sangue','%'],['TP (Tempo de Protrombina)','TP/INR','segundos'],['INR','TP/INR','razão'],['TTPa','Sangue','segundos'],['Fibrinogênio','Sangue','mg/dL ou g/L'],['D-dímero','Sangue','ng/mL FEU ou DDU'],['Glicose em jejum','Sangue','mg/dL ou mmol/L'],['Hemoglobina glicada (HbA1c)','Sangue','% ou mmol/mol'],['Insulina','Sangue','µUI/mL ou pmol/L'],['Peptídeo C','Sangue','ng/mL ou nmol/L'],['Ureia','Sangue','mg/dL ou mmol/L'],['Creatinina','Sangue','mg/dL ou µmol/L'],['eTFG (CKD-EPI)','Sangue/dado calculado','mL/min/1,73 m²'],['Ácido úrico','Sangue','mg/dL ou µmol/L'],['Colesterol total','Sangue','mg/dL ou mmol/L'],['HDL-colesterol','Sangue','mg/dL ou mmol/L'],['LDL-colesterol','Sangue','mg/dL ou mmol/L'],['Triglicerídeos','Sangue','mg/dL ou mmol/L'],['Sódio','Sangue','mmol/L ou mEq/L'],['Potássio','Sangue','mmol/L ou mEq/L'],['Cloro','Sangue','mmol/L ou mEq/L'],['Cálcio total','Sangue','mg/dL ou mmol/L'],['Cálcio ionizado','Sangue','mmol/L'],['Magnésio','Sangue','mg/dL ou mmol/L'],['Fósforo','Sangue','mg/dL ou mmol/L'],['Albumina','Sangue','g/dL ou g/L'],['Proteínas totais','Sangue','g/dL ou g/L'],['AST/TGO','Sangue','U/L'],['ALT/TGP','Sangue','U/L'],['GGT','Sangue','U/L'],['Fosfatase alcalina','Sangue','U/L'],['Bilirrubina total','Bilirrubina — Frações','mg/dL'],['Bilirrubina direta','Bilirrubina — Frações','mg/dL'],['Bilirrubina indireta','Bilirrubina — Frações','mg/dL'],['LDH','Sangue','U/L'],['CK total','Sangue','U/L'],['CK-MB','Sangue','ng/mL ou U/L'],['Troponina I ou T de alta sensibilidade','Sangue','ng/L ou unidade do ensaio'],['BNP/NT-proBNP','Sangue','pg/mL ou ng/L'],['HIV 1/2 Ag/Ac','Sangue','Índice/qualitativo'],['HBsAg','Sangue','Qualitativo'],['Anti-HBs','Sangue','mUI/mL'],['Anti-HBc total','Sangue','Qualitativo'],['Anti-HCV','Sangue','Qualitativo'],['VDRL/RPR','Sangue','Título'],['Dengue NS1','Sangue','Qualitativo'],['Dengue IgM/IgG','Sangue','Qualitativo/índice'],['COVID-19 PCR/NAAT','Swab respiratório','Qualitativo'],['Influenza A/B','Swab respiratório','Qualitativo'],['Densidade urinária','EAS — Urina tipo I','—'],['pH urinário','EAS — Urina tipo I','—'],['Proteínas (urina)','EAS — Urina tipo I','mg/dL'],['Glicose (urina)','EAS — Urina tipo I','mg/dL'],['Cetonas (urina)','EAS — Urina tipo I','—'],['Sangue/Hemoglobina (urina)','EAS — Urina tipo I','—'],['Nitrito','EAS — Urina tipo I','—'],['Leucócitos (urina)','EAS — Urina tipo I','/campo'],['Hemácias (urina)','EAS — Urina tipo I','/campo'],['Sedimento (cilindros, cristais, células)','EAS — Urina tipo I','descrição'],['Contagem de colônias (UFC/mL)','Urocultura','UFC/mL'],['Agente identificado / Antibiograma','Urocultura','descrição'],['Relação albumina/creatinina urinária (RAC)','Urina','mg/g ou mg/mmol'],['Proteinúria de 24 horas','Urina','mg/24 h ou g/24 h'],['Creatinina urinária','Urina','mg/dL ou mg/24 h'],['Clearance de creatinina','Sangue e urina','mL/min'],['Beta-hCG urinário','Urina','Qualitativo'],['Osmolalidade urinária','Urina','mOsm/kg'],['TSH','Sangue','µUI/mL ou mUI/L'],['T4 livre','Sangue','ng/dL ou pmol/L'],['T4 total','Sangue','µg/dL ou nmol/L'],['T3 livre','Sangue','pg/mL ou pmol/L'],['Anti-TPO','Sangue','UI/mL'],['Anti-tireoglobulina','Sangue','UI/mL'],['Cortisol','Sangue','µg/dL ou nmol/L'],['ACTH','Sangue','pg/mL ou pmol/L'],['Testosterona total','Sangue','ng/dL ou nmol/L'],['Testosterona livre','Sangue','pg/mL ou pmol/L'],['SHBG','Sangue','nmol/L'],['Estradiol (E2)','Sangue','pg/mL ou pmol/L'],['Progesterona','Sangue','ng/mL ou nmol/L'],['FSH','Sangue','mUI/mL ou UI/L'],['LH','Sangue','mUI/mL ou UI/L'],['Prolactina','Sangue','ng/mL ou mUI/L'],['PTH intacto','Sangue','pg/mL ou pmol/L'],['Aldosterona','Sangue','ng/dL ou pmol/L'],['Renina','Sangue','ng/mL/h ou mUI/L'],['IGF-1','Sangue','ng/mL'],['GH','Sangue','ng/mL'],['AMH','Sangue','ng/mL ou pmol/L'],['17-OH-progesterona','Sangue','ng/dL ou nmol/L'],['25-OH vitamina D','Sangue','ng/mL ou nmol/L'],['Vitamina B12','Sangue','pg/mL ou pmol/L'],['Ácido fólico (folato)','Sangue','ng/mL ou nmol/L'],['Vitamina B1 (tiamina)','Sangue','unidade do laboratório'],['Vitamina B6 (PLP)','Sangue','ng/mL ou nmol/L'],['Vitamina A (retinol)','Sangue','µg/dL ou µmol/L'],['Vitamina E (alfa-tocoferol)','Sangue','mg/L ou µmol/L'],['Vitamina C','Sangue','mg/dL ou µmol/L'],['Zinco','Sangue','µg/dL ou µmol/L'],['Cobre','Sangue','µg/dL ou µmol/L'],['Selênio','Sangue','µg/L'],['Homocisteína','Sangue','µmol/L']];
 let labValues={};
@@ -1614,6 +1929,45 @@ function problemasAtivos(p){
   (p.evolucoes||[]).forEach(e=>(e.diagnosticos||[]).forEach(d=>{ if(!seen[d.codigo]){ seen[d.codigo]=true; out.push(d); } }));
   return out;
 }
+function renderGraficoEvolucao(evolucoes){
+  const el=document.getElementById('pac-grafico');
+  if(!el) return;
+  const pontos = (evolucoes||[]).filter(e=>e.vitaisNum && (e.vitaisNum.peso!=null||e.vitaisNum.imc!=null||e.vitaisNum.pas!=null||e.vitaisNum.pad!=null));
+  if(pontos.length<2){ el.innerHTML=''; return; }
+  const W=560,H=160,padL=34,padR=10,padT=10,padB=22;
+  const inner=(f)=>pontos.map(e=>e.vitaisNum[f]).filter(v=>v!=null);
+  function serieSVG(campo, cor){
+    const vals = pontos.map(e=>e.vitaisNum[campo]);
+    const presentes = vals.map((v,i)=>({v,i})).filter(o=>o.v!=null);
+    if(presentes.length<2) return '';
+    const min=Math.min(...presentes.map(o=>o.v)), max=Math.max(...presentes.map(o=>o.v));
+    const range = (max-min)||1;
+    const x = i => padL + (pontos.length>1 ? i*(W-padL-padR)/(pontos.length-1) : 0);
+    const y = v => H-padB - ((v-min)/range)*(H-padT-padB);
+    const pathD = presentes.map((o,idx)=> (idx===0?'M':'L')+x(o.i).toFixed(1)+','+y(o.v).toFixed(1)).join(' ');
+    const pontosSVG = presentes.map(o=>`<circle cx="${x(o.i).toFixed(1)}" cy="${y(o.v).toFixed(1)}" r="3" fill="${cor}"></circle>`).join('');
+    return `<path d="${pathD}" fill="none" stroke="${cor}" stroke-width="2"></path>${pontosSVG}`;
+  }
+  const legendas = [
+    {campo:'peso', cor:'#2563eb', label:'Peso (kg)'},
+    {campo:'imc', cor:'#16a34a', label:'IMC'},
+    {campo:'pas', cor:'#dc2626', label:'PA sist.'},
+    {campo:'pad', cor:'#ea580c', label:'PA diast.'}
+  ].filter(l=>inner(l.campo).length>=2);
+  if(!legendas.length){ el.innerHTML=''; return; }
+  const linhas = legendas.map(l=>serieSVG(l.campo,l.cor)).join('');
+  const legendaHtml = legendas.map(l=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:.78rem;"><span style="width:10px;height:10px;border-radius:50%;background:${l.cor};display:inline-block;"></span>${esc(l.label)}</span>`).join('');
+  const datasHtml = pontos.map((e,i)=>{
+    const x = padL + (pontos.length>1 ? i*(W-padL-padR)/(pontos.length-1) : 0);
+    return `<text x="${x.toFixed(1)}" y="${H-5}" font-size="9" fill="var(--muted)" text-anchor="middle">${esc((e.data||'').slice(5,10))}</text>`;
+  }).join('');
+  el.innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;" data-i18n>Gráfico de evolução</h3>
+    <div style="margin-bottom:4px;">${legendaHtml}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;">
+      ${linhas}
+      ${datasHtml}
+    </svg>`;
+}
 function renderPacDetail(){
   const p=patients[selectedPacId];
   if(!p) return;
@@ -1653,6 +2007,9 @@ function renderPacDetail(){
   document.getElementById('alergias-list').innerHTML = alergias.length ? alergias.map((a,i)=>`<span class="badge badge-alerta" style="margin:2px 4px 2px 0;">${esc(a.substancia)}${a.reacao?' — '+esc(a.reacao):''}${a.gravidade?' ('+esc(a.gravidade)+')':''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeAlergia(${i}); });" style="color:#fff;text-decoration:underline;">✕</a></span>`).join('') : '<span class="meta">Nenhuma alergia registrada.</span>';
   const medicamentos=p.medicamentosAtuais||[];
   document.getElementById('medicamentos-list').innerHTML = medicamentos.length ? medicamentos.map((m,i)=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m.nome)}${m.dose?' — '+esc(m.dose):''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeMedicamento(${i}); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '<span class="meta">Nenhum medicamento em uso registrado.</span>';
+  renderAvisoInteracoes(medicamentos);
+  document.getElementById('pac-retorno').value = p.proximoRetorno || '';
+  renderGraficoEvolucao(p.evolucoes||[]);
   const encaminhamentos=p.encaminhamentos||[];
   document.getElementById('encaminhamentos-list').innerHTML = encaminhamentos.length ? encaminhamentos.map((en,i)=>`<div class="list-item"><b>${esc(en.destino)}</b> <span class="badge">${esc(en.prioridade)}</span><div class="meta">${esc(en.motivo||'')} · ${esc(en.data||'')}</div><div class="actions"><button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ removeEncaminhamento(${i}); });">Excluir</button></div></div>`).join('') : '<div class="empty">Nenhum encaminhamento registrado.</div>';
   document.getElementById('pac-evolucoes').innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;">Consultas anteriores (${evosOrd.length})</h3>` + (evosOrd.length ? evosOrd.map((e,idx)=>{
@@ -1662,6 +2019,7 @@ function renderPacDetail(){
     if(e.imagem) tags.push('Imagem');
     if(e.diagnosticos&&e.diagnosticos.length) tags.push('CID-10');
     if(e.escalas&&e.escalas.length) tags.push('Escalas');
+    if(e.anexos&&e.anexos.length) tags.push('Anexos');
     const tagsHtml = tags.length ? ` <span class="meta">— ${tags.map(esc).join(' · ')}</span>` : '';
     return `<details class="lab-group evo-details"${idx===0?' open':''}>
     <summary>${esc(e.data)} — ${esc(e.autor||'—')}${tagsHtml}</summary>
@@ -1672,7 +2030,8 @@ function renderPacDetail(){
       ${e.imagem?`<div><b>Exames de imagem:</b> ${esc(e.imagem)}</div>`:''}
       ${e.diagnosticos&&e.diagnosticos.length?`<div><b>CID-10:</b> ${e.diagnosticos.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
       ${e.escalas&&e.escalas.length?`<div><b>Escalas:</b> ${e.escalas.map(s=>esc(s.escala+': '+s.pontuacao+' ('+s.interpretacao+')')).join('; ')}</div>`:''}
-      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
+      ${e.anexos&&e.anexos.length?`<div><b>Anexos:</b> ${e.anexos.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(' · ')}</div>`:''}
+      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
     </div>
   </details>`;
   }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
@@ -1705,6 +2064,39 @@ async function removeAlergia(i){
   const alergias=(snap.data().alergias||[]);
   alergias.splice(i,1);
   await ref.update({alergias});
+}
+// ---------- ALERTA DE INTERAÇÃO MEDICAMENTOSA (checagem simples) ----------
+const INTERACOES_CONHECIDAS = [
+  [['varfarina','marevan'],['aas','aspirina','ibuprofeno','diclofenaco'],'Risco aumentado de sangramento.'],
+  [['varfarina','marevan'],['amiodarona'],'Amiodarona pode potencializar o efeito da varfarina — risco de sangramento.'],
+  [['ieca','captopril','enalapril','losartana','losartan'],['espironolactona','losartana potássica'],'Risco de hipercalemia com uso combinado.'],
+  [['sertralina','fluoxetina','paroxetina','citalopram','escitalopram','isrs'],['tramadol'],'Risco de síndrome serotoninérgica.'],
+  [['sertralina','fluoxetina','paroxetina','citalopram','escitalopram','isrs'],['imao','tranilcipromina','selegilina'],'Combinação contraindicada — risco de síndrome serotoninérgica grave.'],
+  [['benzodiazepínico','diazepam','clonazepam','alprazolam','lorazepam'],['opioide','tramadol','codeína','morfina','oxicodona'],'Risco aumentado de depressão respiratória e sedação excessiva.'],
+  [['metformina'],['contraste iodado','contraste endovenoso'],'Suspender metformina antes de exame com contraste — risco de acidose lática.'],
+  [['sildenafila','tadalafila','viagra','cialis'],['nitrato','nitroglicerina','isossorbida'],'Combinação contraindicada — risco de hipotensão grave.']
+];
+function checarInteracoes(medicamentos){
+  const nomes = (medicamentos||[]).map(m=>(m.nome||'').toLowerCase());
+  const achados=[];
+  INTERACOES_CONHECIDAS.forEach(([grupoA, grupoB, aviso])=>{
+    const temA = nomes.some(n=> grupoA.some(g=>n.includes(g)));
+    const temB = nomes.some(n=> grupoB.some(g=>n.includes(g)));
+    if(temA && temB) achados.push(aviso);
+  });
+  return achados;
+}
+function renderAvisoInteracoes(medicamentos){
+  const el=document.getElementById('interacoes-aviso');
+  if(!el) return;
+  const achados = checarInteracoes(medicamentos);
+  if(achados.length){
+    el.style.display='block';
+    el.innerHTML = `<div class="alerta-alergia-banner" style="margin-top:8px;">⚠️ Possível interação medicamentosa:<br>${achados.map(esc).join('<br>')}<div class="meta" style="font-weight:400;margin-top:4px;">Checagem automática simplificada — não substitui avaliação clínica e consulta a uma referência farmacológica completa.</div></div>`;
+  } else {
+    el.style.display='none';
+    el.innerHTML='';
+  }
 }
 async function addMedicamento(){
   const nome=document.getElementById('med-nome').value.trim();
@@ -1793,6 +2185,42 @@ function calcEscala(key){
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
   agendarSalvarRascunho();
 }
+let anexosPendentes=[];
+function renderAnexosPendentes(){
+  const el=document.getElementById('anexos-list');
+  if(!el) return;
+  el.innerHTML = anexosPendentes.length ? anexosPendentes.map((a,i)=>`<span class="badge" style="margin:2px 4px 2px 0;"><a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:inherit;">${esc(a.nome)}</a> <a href="#" onclick="removeAnexoPendente(${i});return false;" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '';
+}
+function removeAnexoPendente(i){ anexosPendentes.splice(i,1); renderAnexosPendentes(); }
+async function anexarArquivo(){
+  const input=document.getElementById('anexo-file');
+  const statusEl=document.getElementById('anexo-status');
+  const arquivo = input.files[0];
+  if(!arquivo) return;
+  if(!storage){
+    statusEl.textContent='Armazenamento de arquivos (Firebase Storage) não está disponível. Verifique se foi ativado no Firebase Console.';
+    statusEl.style.display='block';
+    input.value='';
+    return;
+  }
+  if(!selectedPacId){ statusEl.textContent='Selecione um paciente antes de anexar arquivos.'; statusEl.style.display='block'; input.value=''; return; }
+  statusEl.textContent='Enviando arquivo...';
+  statusEl.style.display='block';
+  try{
+    const path = 'prontuario/'+selectedPacId+'/'+Date.now()+'_'+sanitizeNomeArquivo(arquivo.name);
+    const ref = storage.ref().child(path);
+    await ref.put(arquivo);
+    const url = await ref.getDownloadURL();
+    anexosPendentes.push({ nome: arquivo.name, url, path });
+    renderAnexosPendentes();
+    statusEl.style.display='none';
+  }catch(e){
+    console.error(e);
+    statusEl.textContent='Falha ao enviar o arquivo. Tente novamente.';
+    statusEl.style.display='block';
+  }
+  input.value='';
+}
 async function addEvolucao(){
   if(rascunhoBloqueado){ alert('Esta consulta está sendo editada por outro profissional. Você não pode salvar aqui.'); return; }
   const meuNome=(document.getElementById('meuNome').value||'').trim();
@@ -1803,18 +2231,29 @@ async function addEvolucao(){
   const diagnosticos=cidSelecionados.slice();
   const sinaisVitais=sinaisVitaisTexto();
   const escalas=escalasColetadas.slice();
-  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length) return;
+  const retornoSugerido=document.getElementById('pac-retorno').value;
+  const vitaisNum = {
+    peso: parseFloat(document.getElementById('vs-peso').value)||null,
+    imc: parseFloat(document.getElementById('vs-imc').value)||null,
+    pas: parseFloat(document.getElementById('vs-pa-sist').value)||null,
+    pad: parseFloat(document.getElementById('vs-pa-diast').value)||null,
+    fc: parseFloat(document.getElementById('vs-fc').value)||null
+  };
+  const anexos=anexosPendentes.slice();
+  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length) return;
   if(!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const evolucoes=(snap.data().evolucoes||[]);
-  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, escalas, autor:meuNome});
-  await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null});
-  ['pac-anamnese','pac-imagem'].forEach(id=>document.getElementById(id).value='');
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, autor:meuNome});
+  await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null, proximoRetorno: retornoSugerido||null});
+  registrarAuditoria('prontuario', `Evolução adicionada para ${patients[selectedPacId]?patients[selectedPacId].nome:selectedPacId}`);
+  ['pac-anamnese','pac-imagem','pac-retorno'].forEach(id=>document.getElementById(id).value='');
   labValues={}; document.getElementById('lab-search').value=''; renderLabList();
   cidSelecionados=[]; document.getElementById('cid-search').value=''; renderCidList(); renderCidSelecionados();
   limparSinaisVitais();
   escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
+  anexosPendentes=[]; renderAnexosPendentes();
 }
 let rascunhoBloqueado=false, rascunhoTimer=null;
 function coletarRascunho(){
@@ -1899,6 +2338,19 @@ function montarTextoSolicitacao(lista, paciente, idade, ci, dataAtend, dx, conte
   const listaExames = lista.length ? lista.map(n=>'- '+n).join('\n') : '(nenhum exame selecionado)';
   return `SOLICITAÇÃO DE EXAMES\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I./CPF: ${ci||'—'}\nData: ${dataAtend}\n\nExame(s) solicitado(s):\n${listaExames}${dx?'\n\nHipótese diagnóstica / CID-10: '+dx:''}${conteudo?'\n\nObservações: '+conteudo:''}`;
 }
+let contadoresDocs = {};
+function watchContadores(){
+  if(!db) return;
+  db.doc('contadores/documentos').onSnapshot(snap=>{
+    contadoresDocs = (snap && snap.exists) ? snap.data() : {};
+  }, e=>{ console.error(e); });
+}
+function proximoNumeroDoc(tipo){
+  const numero = (contadoresDocs[tipo]||0) + 1;
+  contadoresDocs[tipo] = numero;
+  if(db) db.doc('contadores/documentos').set({[tipo]: numero}, {merge:true}).catch(e=>console.error(e));
+  return String(numero).padStart(6,'0');
+}
 let ultimosDocs=[];
 function gerarDoc(){
   const tipo=document.getElementById('doc-tipo').value;
@@ -1929,9 +2381,12 @@ function gerarDoc(){
   } else {
     textos.push(`DECLARAÇÃO DE COMPARECIMENTO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nDeclaro para os devidos fins que o(a) paciente acima compareceu a esta unidade em ${dataAtend}.${dx?'\n\nCID-10: '+dx:''}\n\n${conteudo||''}`);
   }
-  const assinaturaTexto = `_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
-  const assinaturaHtml = esc(assinaturaTexto).replace(/\n/g,'<br>');
+  const numeroFormatado = proximoNumeroDoc(tipo);
+  const assinaturaTexto = `N° ${numeroFormatado}\n_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
+  const assinaturaImgHtml = configDocumentos.assinaturaUrl ? `<img src="${esc(configDocumentos.assinaturaUrl)}" style="max-height:40px;max-width:160px;display:block;margin:0 0 4px auto;">` : '';
+  const assinaturaHtml = assinaturaImgHtml + esc(assinaturaTexto).replace(/\n/g,'<br>');
   const watermark = '<div class="doc-watermark"><img src="logo-lc.png"></div>';
+  if(configDocumentos.rodape){ textos = textos.map(t=> t+'\n\n'+configDocumentos.rodape); }
   ultimosDocs = textos.map(texto=>({ tipo, paciente, texto, assinaturaTexto }));
   const box=document.getElementById('doc-preview-box');
   box.style.display='block';
@@ -2017,6 +2472,13 @@ async function montarPdfDoc(doc){
   const linhasAssin = doc.assinaturaTexto.split('\n');
   pdf.setFontSize(10);
   let yAssin = pageH-margin-6*linhasAssin.length;
+  if(configDocumentos.assinaturaUrl){
+    try{
+      const imgAssin = await loadImageDataURL(configDocumentos.assinaturaUrl);
+      const imgW=40, imgH=14;
+      pdf.addImage(imgAssin,'PNG', pageW-margin-imgW, yAssin-imgH-2, imgW, imgH);
+    }catch(e){ /* assinatura indisponível — segue sem imagem */ }
+  }
   linhasAssin.forEach(linha=>{
     pdf.text(linha, pageW-margin, yAssin, {align:'right'});
     yAssin+=5.5;
