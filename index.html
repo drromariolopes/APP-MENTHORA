@@ -571,7 +571,16 @@ const firebaseConfig = {
   messagingSenderId: "527636576046",
   appId: "1:527636576046:web:0fe97ab16fd5d5929d2cbf"
 };
-let db=null, patients={}, selectedPacId=null;
+let db=null, patients={}, selectedPacId=null, pacInfoAberto=true;
+function togglePacInfoDetalhes(){
+  pacInfoAberto = !pacInfoAberto;
+  const body=document.getElementById('pac-info-detalhes');
+  const btn=document.getElementById('pac-info-toggle-btn');
+  if(body) body.style.display = pacInfoAberto ? 'block' : 'none';
+  if(btn) btn.innerHTML = pacInfoAberto
+    ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+    : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir';
+}
 let usuariosTodos=[];
 let usuarioEditando=null;
 let auth=null;
@@ -2049,18 +2058,25 @@ function renderPacDetail(){
   const evosOrd = (p.evolucoes||[]).slice().reverse();
   const ultima = evosOrd[0];
   const temAlergia = (p.alergias||[]).length>0;
-  document.getElementById('pac-info').innerHTML = `<b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span>
-    <button type="button" class="btn small secondary" style="margin-left:8px;" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
-    <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
-    <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
-    <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
-    <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
-    ${temAlergia?`<div class="alerta-alergia-banner clinico-only">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
-    <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
-    ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
-    ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
-    ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
-    ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}`;
+  document.getElementById('pac-info').innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span></div>
+      <button type="button" class="btn small secondary" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
+      <button type="button" class="btn small secondary" id="pac-info-toggle-btn" onclick="togglePacInfoDetalhes()">${pacInfoAberto
+        ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+        : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir'}</button>
+    </div>
+    ${temAlergia?`<div class="alerta-alergia-banner clinico-only" style="margin-top:8px;">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
+    <div id="pac-info-detalhes" style="margin-top:6px;${pacInfoAberto?'':'display:none;'}">
+      <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
+      <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
+      <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
+      <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
+      <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
+      ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
+      ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
+      ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
+      ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}
+    </div>`;
   document.getElementById('pac-antpat').value = p.antecedentesPatologicos||'';
   document.getElementById('pac-antfam').value = p.antecedentesFamiliares||'';
   document.getElementById('pac-tabaco').value = p.tabaco||'';
