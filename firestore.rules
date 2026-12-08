@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Só considera "da equipe" quem tem um perfil cadastrado em /usuarios/{uid}.
+    // Isso também faz o Excluir acesso (no app) revogar o acesso na hora:
+    // ao apagar o doc do usuário, essa função passa a retornar false para ele.
+    function temPerfil() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    match /pacientes/{id} {
+      allow read, write: if temPerfil();
+    }
+
+    match /agenda/{id} {
+      allow read, write: if temPerfil();
+    }
+
+    match /usuarios/{uid} {
+      // qualquer pessoa autenticada pode ler a lista de acessos (aba "Usuários"
+      // e a checagem de "sou o primeiro a entrar?" no primeiro login) —
+      // são só nome/email/perfil, não dado clínico.
+      allow read: if request.auth != null;
+      // só pode escrever quem já tem perfil (admin cadastrando outra pessoa),
+      // ou a própria pessoa criando/mantendo seu primeiro doc (uid == o seu,
+      // usado no bootstrap do primeiro administrador)
+      allow write: if temPerfil() || (request.auth != null && request.auth.uid == uid);
+    }
+  }
+}

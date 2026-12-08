@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menthora</title>
+<style>
+:root{--bg:#f6f7f5;--surface:#fff;--text:#1f2a24;--muted:#5c6b63;--primary:#2f6f5e;--ptext:#fff;--border:#dde3e0;--accent:#e8f2ee;--danger:#b3443a;color-scheme:light;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;color-scheme:dark;}
+*{box-sizing:border-box;}html,body{height:100%;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px;}
+h1{font-size:1.2rem;margin:4px 0 2px;}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:14px;}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.who input{width:140px;max-width:40vw;font-size:.8rem;padding:6px 8px;}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:14px 0;}
+.tab{flex:0 0 auto;padding:9px 12px;border:none;background:none;color:var(--muted);font-size:.88rem;cursor:pointer;border-bottom:2px solid transparent;}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.95rem;font-family:inherit;}
+textarea{min-height:90px;resize:vertical;}
+.field{margin-bottom:12px;}
+.row{display:flex;gap:8px;}.row>*{flex:1;}
+button.btn{padding:10px 16px;border:none;border-radius:9px;background:var(--primary);color:var(--ptext);font-weight:600;font-size:.9rem;cursor:pointer;}
+button.btn.secondary{background:var(--accent);color:var(--text);}
+button.btn.small{padding:6px 10px;font-size:.78rem;}
+a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
+.list-item{border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:9px;background:var(--surface);}
+.list-item .meta{color:var(--muted);font-size:.78rem;margin-top:3px;}
+.list-item .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.list-item .actions>*{flex:0 0 auto;max-width:100%;}
+.wrap,body{overflow-x:hidden;}
+.empty{color:var(--muted);font-size:.88rem;text-align:center;padding:20px 0;}
+.pac-select{margin-bottom:10px;}
+.evo{border-top:1px solid var(--border);padding:8px 0;font-size:.85rem;}
+.evo .d{color:var(--muted);font-size:.75rem;}
+.badge{display:inline-block;background:var(--accent);color:var(--primary);font-size:.72rem;padding:2px 8px;border-radius:999px;margin-left:6px;}
+.badge-alerta{background:var(--danger);color:#fff;}
+#alergias-field.tem-alergia{border-color:var(--danger);background:color-mix(in srgb, var(--danger) 10%, transparent);}
+.alerta-alergia-banner{background:color-mix(in srgb, var(--danger) 14%, transparent);border:1px solid var(--danger);color:var(--danger);border-radius:9px;padding:8px 11px;font-size:.82rem;font-weight:700;margin-top:8px;}
+.status-sel{width:auto;display:inline-block;padding:4px 8px;font-size:.75rem;}
+@media print{
+  @page{ size: A4; margin: 12mm; }
+  body *{visibility:hidden;}
+  #doc-print,#doc-print *{visibility:visible;}
+  #doc-print{position:absolute;top:0;left:0;width:100%;min-height:273mm;padding:30px;background:#fff !important;color:#000 !important;}
+}
+#doc-print{display:none;}
+.doc-preview{border:1px dashed var(--border);border-radius:10px;padding:18px;margin-top:12px;background:var(--bg);font-size:.9rem;white-space:pre-wrap;line-height:1.6;}
+.note{color:var(--muted);font-size:.76rem;margin-top:10px;line-height:1.4;}
+.lab-list{max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:9px;padding:6px;background:var(--bg);}
+.lab-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid var(--border);}
+.lab-row:last-child{border-bottom:none;}
+.lab-name{flex:1.3;font-size:.8rem;}
+.lab-input{flex:1;padding:6px 8px;font-size:.8rem;}
+.lab-empty{color:var(--muted);font-size:.8rem;text-align:center;padding:10px 0;}
+.lab-group{border-bottom:1px solid var(--border);}
+.lab-group:last-child{border-bottom:none;}
+.lab-group summary{cursor:pointer;font-size:.82rem;font-weight:600;padding:7px 4px;color:var(--primary);}
+.lab-group .lab-row{padding-left:6px;border-bottom:1px solid var(--border);}
+.lab-subgroup{margin-left:10px;border-left:2px solid var(--accent);}
+.lab-subgroup summary{font-size:.78rem;font-weight:600;padding:5px 4px;color:var(--text);}
+.doc-footer-box{border:1px dashed var(--border);border-radius:8px;padding:10px;margin-top:4px;color:var(--muted);font-size:.78rem;text-align:center;}
+.doc-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.07;pointer-events:none;z-index:0;overflow:hidden;}
+.doc-watermark img{width:55%;max-width:340px;object-fit:contain;}
+.doc-body{position:relative;z-index:1;}
+.evo-details summary{color:var(--text);font-weight:600;}
+.evo-details .evo{padding:8px 4px 4px;font-size:.85rem;}
+.evo-details .evo div{margin-bottom:5px;}
+.role-recepcionista .clinico-only{display:none !important;}
+.nao-craveiro .craveiro-only{display:none !important;}
+.perfil-aviso{font-size:.72rem;color:var(--muted);margin-top:4px;}
+.doc-signature{margin-top:36px;margin-left:auto;width:260px;text-align:center;font-size:.9rem;line-height:1.55;}
+.doc-signature-print{position:absolute;bottom:40px;right:30px;width:260px;text-align:center;font-size:13px;line-height:1.55;color:#000;}
+.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;max-width:380px;width:100%;}
+.login-box h2{margin:0 0 2px;font-size:1.15rem;}
+.login-box .sub{margin-bottom:18px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-head{font-size:.68rem;color:var(--muted);text-align:center;padding:4px 0;}
+.cal-day{border:1px solid var(--border);border-radius:8px;padding:5px 3px;min-height:50px;font-size:.76rem;cursor:pointer;background:var(--bg);text-align:center;}
+.cal-day.outside{visibility:hidden;cursor:default;}
+.cal-day.selected{border-color:var(--primary);background:var(--accent);}
+.cal-day .n{font-weight:600;}
+.cal-day .cnt{display:inline-block;margin-top:3px;background:var(--primary);color:var(--ptext);border-radius:999px;font-size:.66rem;padding:1px 6px;}
+.edit-row input, .edit-row select{margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <h2>Dra. Luciana Craveiro</h2>
+    <div class="sub" data-i18n>Acesso da equipe</div>
+    <div id="login-form">
+      <div class="field"><label data-i18n>Email</label><input id="login-email" type="email" placeholder="seu@email.com" autocomplete="username"></div>
+      <div class="field"><label data-i18n>Senha</label><input id="login-senha" type="password" autocomplete="current-password"></div>
+      <button class="btn" data-i18n onclick="fazerLogin()">Entrar</button>
+      <div id="login-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
+      <div data-i18n style="display:block;margin-top:14px;font-size:.82rem;color:var(--meta,#667);">Não tem acesso? Peça para o(a) administrador(a) da clínica criar seu login.</div>
+      <a href="#" data-i18n onclick="mostrarRedefinirSenha();return false;" style="display:block;margin-top:6px;font-size:.82rem;color:var(--primary);">Esqueci minha senha</a>
+    </div>
+    <div id="redefinir-senha-form" style="display:none;">
+      <div class="field"><label data-i18n>Email cadastrado</label><input id="redef-email" type="email" placeholder="seu@email.com" data-i18n-ph></div>
+      <button class="btn" data-i18n onclick="enviarResetSenha()">Enviar email de redefinição</button>
+      <div id="redef-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
+      <div id="redef-ok" class="meta" style="color:var(--primary);margin-top:8px;display:none;"></div>
+      <a href="#" data-i18n onclick="mostrarLoginForm();return false;" style="display:block;margin-top:14px;font-size:.82rem;color:var(--primary);">Voltar para o login</a>
+    </div>
+    <div class="perfil-aviso" data-i18n style="margin-top:16px;">Acesso protegido por autenticação real (Firebase): cada pessoa tem seu próprio email e senha, verificados no servidor — não apenas escondidos na tela.</div>
+  </div>
+</div>
+
+<div class="wrap" id="app-wrap" style="display:none;">
+  <div class="topbar">
+    <div>
+      <h1>Dra. Luciana Craveiro</h1>
+      <div class="sub" data-i18n>Agenda · Prontuários · Documentos</div>
+    </div>
+    <div class="who">
+      <select id="idiomaApp" style="width:100px;font-size:.8rem;padding:6px 8px;">
+        <option value="pt">Português</option>
+        <option value="es">Español</option>
+      </select>
+      <select id="meuPerfil" style="width:150px;font-size:.8rem;padding:6px 8px;">
+        <option value="" data-i18n>Perfil —</option>
+        <option value="medico" data-i18n>Médico(a)</option>
+        <option value="recepcionista" data-i18n>Recepcionista</option>
+      </select>
+      <input id="meuNome" placeholder="Seu nome" data-i18n-ph />
+      <button class="btn small secondary" data-i18n onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="perfil-aviso" id="perfil-aviso" data-i18n style="display:none;">Perfil Recepcionista: acesso à Agenda e aos dados cadastrais do paciente. Dados clínicos ficam visíveis apenas para o perfil Médico(a).</div>
+
+  <div class="tabs">
+    <button class="tab active" data-i18n data-tab="agenda">Agenda</button>
+    <button class="tab" data-i18n data-tab="agendados">Agendados</button>
+    <button class="tab clinico-only" data-i18n data-tab="prontuario">Prontuários</button>
+    <button class="tab clinico-only" data-i18n data-tab="doc">Documentos</button>
+    <button class="tab clinico-only" data-i18n data-tab="usuarios">Usuários</button>
+  </div>
+
+  <!-- AGENDA -->
+  <div class="panel" id="panel-agenda">
+    <div class="card">
+      <div class="row">
+        <div class="field"><label data-i18n>Paciente</label><input id="ag-paciente"></div>
+        <div class="field"><label data-i18n>Médico(a)</label><input id="ag-medico"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Data</label><input type="date" id="ag-data"></div>
+        <div class="field"><label data-i18n>Hora</label><input type="time" id="ag-hora"></div>
+      </div>
+      <div class="field"><label data-i18n>Motivo</label><input id="ag-motivo"></div>
+      <div class="row">
+        <div class="field"><label data-i18n>Email do paciente</label><input type="email" id="ag-email" placeholder="para confirmação/lembrete" data-i18n-ph></div>
+        <div class="field"><label data-i18n>WhatsApp do paciente</label><input id="ag-whatsapp" placeholder="ex: 595981234567"></div>
+      </div>
+      <button class="btn" data-i18n onclick="addAgenda()">Agendar</button>
+    </div>
+    <details class="card" style="margin-top:14px;" id="cadastro-paciente-details">
+      <summary data-i18n style="font-size:.95rem;font-weight:600;color:var(--text);cursor:pointer;">Cadastro de paciente</summary>
+      <div class="perfil-aviso" id="cadastro-aviso-preenchido" style="display:none;"></div>
+      <div style="margin-top:12px;">
+      <div class="row">
+        <div class="field"><label data-i18n>Nome do paciente</label><input id="pac-nome"></div>
+        <div class="field"><label data-i18n>Idade</label><input type="number" id="pac-idade"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Nascimento</label><input type="date" id="pac-nasc" oninput="calcularIdadeCadastro()"></div>
+        <div class="field"><label data-i18n>Estado civil</label><select id="pac-civil"><option value="">—</option><option data-i18n>Solteiro(a)</option><option data-i18n>Casado(a)</option><option data-i18n>União estável</option><option data-i18n>Divorciado(a)</option><option data-i18n>Viúvo(a)</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Telefone</label><input id="pac-tel"></div>
+        <div class="field"><label data-i18n>Email</label><input type="email" id="pac-email"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>CPF</label><input id="pac-cpf" placeholder="Para pacientes no Brasil" data-i18n-ph></div>
+        <div class="field"><label data-i18n>C.I. (Cédula de Identidad)</label><input id="pac-ci" placeholder="Para pacientes no Paraguai" data-i18n-ph></div>
+      </div>
+      <div class="field"><label data-i18n>Contato familiar (nome e telefone)</label><input id="pac-contato"></div>
+      <div class="field">
+        <label><span data-i18n>CEP (Brasil)</span> <span class="meta" style="font-weight:400;" data-i18n>— clique em "Consultar CEP" para ver o endereço e complete os campos abaixo</span></label>
+        <div class="row">
+          <input id="pac-cep" placeholder="Ex: 01310-100" oninput="formatarCep()">
+          <a class="btn small secondary" data-i18n id="pac-cep-link" style="flex:.6;text-align:center;" href="https://www.google.com/search?q=cep" target="_blank" rel="noopener">Consultar CEP</a>
+        </div>
+      </div>
+      <div class="field"><label data-i18n>Endereço</label><input id="pac-endereco"></div>
+      <div class="row">
+        <div class="field"><label data-i18n>Cidade</label><input id="pac-cidade"></div>
+        <div class="field"><label data-i18n>Estado/Departamento</label><input id="pac-estado"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Nome do pai</label><input id="pac-pai"></div>
+        <div class="field"><label data-i18n>Nome da mãe</label><input id="pac-mae"></div>
+      </div>
+      <div class="field"><label data-i18n>Religião</label><input id="pac-religiao"></div>
+      <button class="btn" data-i18n onclick="addPaciente()">Cadastrar paciente</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- AGENDADOS (calendário) -->
+  <div class="panel" id="panel-agendados" style="display:none;">
+    <div class="card">
+      <div class="row" style="align-items:center;">
+        <button type="button" class="btn small secondary" style="flex:0 0 auto;" onclick="mudarMes(-1)">◀</button>
+        <div style="flex:1;text-align:center;font-weight:600;" id="cal-titulo"></div>
+        <button type="button" class="btn small secondary" style="flex:0 0 auto;" onclick="mudarMes(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center;">
+        <label data-i18n style="margin:0;flex:2;" id="cal-dia-label">Todos os agendamentos</label>
+        <button type="button" class="btn small secondary" data-i18n style="flex:0 0 auto;" onclick="limparFiltroDia()">Ver todos</button>
+      </div>
+      <div id="agendados-list" style="margin-top:10px;"></div>
+    </div>
+    <div class="card craveiro-only">
+      <div class="row" style="align-items:center;flex-wrap:wrap;row-gap:8px;">
+        <label data-i18n style="margin:0;flex:1 1 200px;">Questionário pré-consulta (Dra. Luciana Craveiro)</label>
+        <select style="flex:0 0 auto;width:auto;" onchange="mudarIdiomaQuestionario(this.value)">
+          <option value="pt">Português</option>
+          <option value="es">Español</option>
+        </select>
+        <button type="button" class="btn small secondary" data-i18n style="flex:0 0 auto;" onclick="alternarPreviewQuestionario()">Ver questionário completo</button>
+      </div>
+      <pre id="quest-preview" style="display:none;white-space:pre-wrap;margin-top:12px;font-size:.78rem;color:var(--muted);max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:9px;padding:10px;"></pre>
+      <div class="perfil-aviso" style="margin-top:10px;"><span data-i18n>Envie o questionário direto de cada agendamento abaixo, usando o email/WhatsApp já cadastrado. A mensagem traz o link do Google Forms (</span><span id="quest-form-link"></span><span data-i18n>) — confira nas configurações de compartilhamento do Forms que está acessível a "qualquer pessoa com o link", sem exigir login Google.</span></div>
+    </div>
+  </div>
+
+
+  <!-- PRONTUARIO -->
+  <div class="panel" id="panel-prontuario" style="display:none;">
+    <div class="card pac-select">
+      <label data-i18n>Selecionar paciente</label>
+      <select id="pac-select" onchange="selectPaciente()"><option value="" data-i18n>— escolha —</option></select>
+      <div id="pac-nao-cadastrado-aviso" style="display:none;margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
+    </div>
+    <div class="card" id="pac-detail" style="display:none;">
+      <div id="pac-info"></div>
+
+      <div class="clinico-only">
+      <div class="field" id="alergias-field" style="margin-top:10px;border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
+        <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
+        <div class="row">
+          <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
+          <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
+          <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
+          <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+        </div>
+        <div id="alergias-list" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="field">
+        <label data-i18n>Medicamentos em uso</label>
+        <div class="row">
+          <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
+          <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
+          <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+        </div>
+        <div id="medicamentos-list" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
+      <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
+      <div class="row">
+        <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
+        <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
+        <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
+      </div>
+      <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
+
+      <div class="field" style="margin-top:14px;">
+        <label data-i18n>Encaminhamentos</label>
+        <div class="row">
+          <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
+          <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
+          <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
+          <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+        </div>
+        <div id="encaminhamentos-list" style="margin-top:6px;"></div>
+      </div>
+
+      <div id="rascunho-aviso" style="display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
+      <div class="field" style="margin-top:12px;"><label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
+      <div class="field"><label data-i18n>Valores de laboratório</label>
+        <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
+        <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
+        <div class="lab-list" id="lab-list"></div>
+      </div>
+      <div class="field"><label data-i18n>Sinais vitais</label>
+        <div class="row">
+          <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
+          <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
+          <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+        </div>
+        <div class="row">
+          <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
+        </div>
+        <div class="row">
+          <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+          <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+          <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+        </div>
+      </div>
+      <details class="lab-group">
+        <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7)</summary>
+        <div style="padding:8px 4px;">
+          <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
+          <button type="button" class="btn small secondary" id="btn-escala-gad7" onclick="toggleEscala('gad7')">GAD-7</button>
+          <div id="escala-phq9" style="display:none;margin-top:10px;"></div>
+          <div id="escala-gad7" style="display:none;margin-top:10px;"></div>
+          <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
+        </div>
+      </details>
+      <div class="field"><label data-i18n>Exames de imagem — resultado</label><textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
+      <div class="field"><label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
+        <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
+        <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
+        <div id="cid-selecionados" style="margin-top:6px;"></div>
+      </div>
+      <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
+      <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
+      <div id="historico-pdf-wrap" style="margin-top:14px;">
+        <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
+        <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
+        <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
+        <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
+        <div id="historico-print" style="display:none;"></div>
+      </div>
+      <div id="pac-evolucoes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENTOS -->
+  <div class="panel clinico-only" id="panel-doc" style="display:none;">
+    <div class="card">
+      <div class="field">
+        <label data-i18n>Tipo de documento</label>
+        <select id="doc-tipo"><option value="receita" data-i18n>Receita</option><option value="atestado" data-i18n>Atestado</option><option value="declaracao" data-i18n>Declaração de comparecimento</option><option value="solicitacao" data-i18n>Solicitação de exames</option></select>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:2 1 100%;"><label data-i18n>Selecionar paciente do prontuário (preenche idade e CID-10)</label><select id="doc-paciente-sel" onchange="autoPreencherDoc()"><option value="" data-i18n>— digitar manualmente —</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Paciente</label><input id="doc-paciente"></div>
+        <div class="field"><label data-i18n>Idade</label><input type="number" id="doc-idade"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>CPF / C.I.</label><input id="doc-ci"></div>
+        <div class="field"><label data-i18n>Data do atendimento</label><input type="date" id="doc-data-atend"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Médico(a)</label><input id="doc-medico" placeholder="Dra. Luciana Marília"></div>
+        <div class="field"><label data-i18n>Reg. Prof. N°</label><input id="doc-registro" placeholder="44912"></div>
+      </div>
+      <div class="field" id="doc-dias-wrap" style="display:none;"><label data-i18n>Dias de afastamento</label><input type="number" id="doc-dias" value="1"></div>
+      <div class="field" id="doc-dx-wrap"><label data-i18n>CID-10 / Diagnóstico</label><input id="doc-dx" placeholder="Preenchido automaticamente ao selecionar o paciente" data-i18n-ph></div>
+      <div class="field" id="doc-exames-wrap" style="display:none;">
+        <label data-i18n>Selecionar exames a solicitar</label>
+        <input id="exame-search" placeholder="Buscar exame (ex: hemograma, urina, raio-x)" data-i18n-ph oninput="renderExamesSolicitar()" style="margin-bottom:6px;">
+        <div class="lab-list" id="exames-solicitar-list"></div>
+        <div class="row" style="margin-top:8px;">
+          <input id="exame-personalizado" placeholder="Digitar outro exame não listado" data-i18n-ph onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarExamePersonalizado();}">
+          <button type="button" class="btn small" style="flex:.4;" onclick="adicionarExamePersonalizado()">+</button>
+        </div>
+        <div id="exames-selecionados-list" style="margin-top:8px;"></div>
+      </div>
+      <div class="field"><label id="doc-conteudo-label" data-i18n>Indicación (medicamentos)</label><textarea id="doc-conteudo" placeholder="Ex: Amoxicilina 500mg — 1 cp 8/8h por 7 dias" data-i18n-ph></textarea></div>
+      <button class="btn" data-i18n onclick="gerarDoc()">Gerar</button>
+      <button class="btn secondary" data-i18n onclick="salvarPDF()">Salvar PDF</button>
+      <a class="btn secondary" id="doc-imprimir-link" data-i18n href="#" target="_blank" rel="noopener" onclick="return prepararImpressao();">Imprimir</a>
+      <div class="doc-preview" id="doc-preview-box" style="display:none;"></div>
+    </div>
+    <div class="note" data-i18n>Documento gerado localmente, sem assinatura digital — confira os dados antes de entregar ao paciente.</div>
+  </div>
+
+  <!-- USUÁRIOS (gerenciar acessos) -->
+  <div class="panel clinico-only" id="panel-usuarios" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n id="ger-titulo">Criar novo acesso</h3>
+      <div class="perfil-aviso" data-i18n style="margin-bottom:10px;">1) Crie o login da pessoa no Firebase Console → Authentication → Add user (email + senha provisória). 2) Copie o UID gerado e cole aqui.</div>
+      <div id="ger-editando-aviso" class="perfil-aviso" style="display:none;margin-bottom:10px;"></div>
+      <div class="row">
+        <div class="field"><label data-i18n>Nome completo</label><input id="ger-nome" placeholder="Ex: Dra. Luciana Marília" data-i18n-ph></div>
+        <div class="field"><label data-i18n>UID do Firebase</label><input id="ger-uid" placeholder="copie do Firebase Console → Authentication" data-i18n-ph></div>
+      </div>
+      <div class="field"><label data-i18n>Email</label><input id="ger-email" type="email" placeholder="o mesmo email usado no Firebase" data-i18n-ph></div>
+      <div class="field"><label data-i18n>Perfil</label><select id="ger-perfil"><option value="medico" data-i18n>Médico(a)</option><option value="recepcionista" data-i18n>Recepcionista</option></select></div>
+      <button class="btn" id="ger-salvar-btn" onclick="salvarUsuarioGerenciar()">Criar acesso</button>
+      <button type="button" class="btn secondary" data-i18n id="ger-cancelar-btn" style="display:none;" onclick="cancelarEdicaoUsuario()">Cancelar edição</button>
+      <div id="ger-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
+      <div id="ger-ok" class="meta" style="color:var(--primary);margin-top:8px;display:none;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Acessos cadastrados</h3>
+      <div id="usuarios-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="doc-print"></div>
+
+<script src="cid10.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDhO6oLa0YoF3hnsb067Z9oeyHQqiTMG9g",
+  authDomain: "app-menthora.firebaseapp.com",
+  projectId: "app-menthora",
+  storageBucket: "app-menthora.firebasestorage.app",
+  messagingSenderId: "527636576046",
+  appId: "1:527636576046:web:0fe97ab16fd5d5929d2cbf"
+};
+let db=null, patients={}, selectedPacId=null;
+let usuariosTodos=[];
+let usuarioEditando=null;
+let auth=null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+}catch(e){
+  console.error('Falha ao inicializar o Firebase', e);
+}
+let logoDataUrlCache=null;
+loadImageDataURL('logo-lc.png').then(u=>{ logoDataUrlCache=u; }).catch(()=>{});
+
+document.getElementById('meuNome').value = localStorage.getItem('meuNome')||'';
+document.getElementById('meuNome').addEventListener('change', e=>{
+  localStorage.setItem('meuNome', e.target.value);
+  aplicarPerfil();
+  if(selectedPacId && patients[selectedPacId]) renderPacDetail();
+});
+
+document.getElementById('meuPerfil').value = localStorage.getItem('meuPerfil')||'';
+document.getElementById('meuPerfil').addEventListener('change', e=>{
+  localStorage.setItem('meuPerfil', e.target.value);
+  aplicarPerfil();
+});
+
+// ===== Idioma do app (Português / Español) =====
+const DICIONARIO_ES = {
+  "(salva automaticamente)": "(se guarda automáticamente)",
+  ") — confira nas configurações de compartilhamento do Forms que está acessível a \"qualquer pessoa com o link\", sem exigir login Google.": ") — verifique en la configuración para compartir de Forms que esté accesible para \"cualquier persona con el enlace\", sin requerir inicio de sesión de Google.",
+  "Acesso da equipe": "Acceso del equipo",
+  "Acesso protegido por autenticação real (Firebase): cada pessoa tem seu próprio email e senha, verificados no servidor — não apenas escondidos na tela.": "Acceso protegido por autenticación real (Firebase): cada persona tiene su propio email y contraseña, verificados en el servidor — no solo ocultos en la pantalla.",
+  "Adicionar ao prontuário": "Agregar a la historia clínica",
+  "Agenda": "Agenda",
+  "Agenda · Prontuários · Documentos": "Agenda · Historias clínicas · Documentos",
+  "Agendados": "Citas",
+  "Agendar": "Agendar",
+  "Não tem acesso? Peça para o(a) administrador(a) da clínica criar seu login.": "¿No tiene acceso? Pida al/a la administrador/a de la clínica que cree su acceso.",
+  "Enviar email de redefinição": "Enviar email de restablecimiento",
+  "UID do Firebase": "UID de Firebase",
+  "1) Crie o login da pessoa no Firebase Console → Authentication → Add user (email + senha provisória). 2) Copie o UID gerado e cole aqui.": "1) Cree el acceso de la persona en Firebase Console → Authentication → Add user (email + contraseña provisoria). 2) Copie el UID generado y péguelo aquí.",
+  "Alergias": "Alergias",
+  "Anamnese / Exame físico": "Anamnesis / Examen físico",
+  "Antecedentes familiares": "Antecedentes familiares",
+  "Antecedentes patológicos (pessoais)": "Antecedentes patológicos (personales)",
+  "Assumir este atendimento": "Asumir esta atención",
+  "Atestado": "Certificado médico",
+  "Atividade física": "Actividad física",
+  "C.I. (Cédula de Identidad)": "C.I. (Cédula de Identidad)",
+  "CEP (Brasil)": "CEP (Brasil)",
+  "CID-10 / Diagnóstico": "CIE-10 / Diagnóstico",
+  "CPF": "CPF",
+  "CPF / C.I.": "CPF / C.I.",
+  "Cadastrar paciente": "Registrar paciente",
+  "Cadastro de paciente": "Registro de paciente",
+  "Casado(a)": "Casado(a)",
+  "Cidade": "Ciudad",
+  "Consultar CEP": "Consultar CEP",
+  "Contato familiar (nome e telefone)": "Contacto familiar (nombre y teléfono)",
+  "Criar acesso e entrar": "Crear acceso e ingresar",
+  "Criar acesso": "Crear acceso",
+  "Criar novo acesso": "Crear nuevo acceso",
+  "Acessos cadastrados": "Accesos registrados",
+  "Nome completo": "Nombre completo",
+  "Senha provisória": "Contraseña provisoria",
+  "Usuários": "Usuarios",
+  "Cancelar edição": "Cancelar edición",
+  "Data": "Fecha",
+  "Data do atendimento": "Fecha de la atención",
+  "Declaração de comparecimento": "Constancia de asistencia",
+  "Diagnóstico (CID-10 / CIE-10)": "Diagnóstico (CIE-10)",
+  "Dias de afastamento": "Días de reposo",
+  "Divorciado(a)": "Divorciado(a)",
+  "Documento gerado localmente, sem assinatura digital — confira os dados antes de entregar ao paciente.": "Documento generado localmente, sin firma digital — verifique los datos antes de entregarlo al paciente.",
+  "Documentos": "Documentos",
+  "Em breve": "Pronto",
+  "Email": "Email",
+  "Email cadastrado": "Email registrado",
+  "Email do paciente": "Email del paciente",
+  "Encaminhamentos": "Derivaciones",
+  "Endereço": "Dirección",
+  "Entrar": "Ingresar",
+  "Envie o questionário direto de cada agendamento abaixo, usando o email/WhatsApp já cadastrado. A mensagem traz o link do Google Forms (": "Envíe el cuestionario directamente desde cada cita a continuación, usando el email/WhatsApp ya registrado. El mensaje incluye el enlace de Google Forms (",
+  "Escalas clínicas (PHQ-9 / GAD-7)": "Escalas clínicas (PHQ-9 / GAD-7)",
+  "Esqueci minha senha": "Olvidé mi contraseña",
+  "Estado civil": "Estado civil",
+  "Estado/Departamento": "Estado/Departamento",
+  "Ex-fumante": "Ex-fumador",
+  "Exames de imagem — resultado": "Exámenes de imagen — resultado",
+  "Frequente": "Frecuente",
+  "Fumante": "Fumador",
+  "Gerar": "Generar",
+  "Grave": "Grave",
+  "Gravid.": "Gravedad",
+  "Lembrar meu usuário neste dispositivo (a senha nunca é salva)": "Recordar mi usuario en este dispositivo (la contraseña nunca se guarda)",
+  "Histórico em PDF": "Historial en PDF",
+  "Hora": "Hora",
+  "Idade": "Edad",
+  "Imprimir": "Imprimir",
+  "Indicación (medicamentos)": "Indicación (medicamentos)",
+  "Já tenho acesso — entrar": "Ya tengo acceso — ingresar",
+  "Leve": "Leve",
+  "Medicamentos em uso": "Medicamentos en uso",
+  "Moderada": "Moderada",
+  "Motivo": "Motivo",
+  "Médico(a)": "Médico(a)",
+  "Nascimento": "Fecha de nacimiento",
+  "Nome da mãe": "Nombre de la madre",
+  "Nome do paciente": "Nombre del paciente",
+  "Nome do pai": "Nombre del padre",
+  "Nova senha": "Nueva contraseña",
+  "Não consome": "No consume",
+  "Não fumante": "No fumador",
+  "Paciente": "Paciente",
+  "Perfil": "Perfil",
+  "Perfil Recepcionista: acesso à Agenda e aos dados cadastrais do paciente. Dados clínicos ficam visíveis apenas para o perfil Médico(a).": "Perfil Recepcionista: acceso a la Agenda y a los datos de registro del paciente. Los datos clínicos solo son visibles para el perfil Médico(a).",
+  "Perfil —": "Perfil —",
+  "Prontuários": "Historias clínicas",
+  "Questionário pré-consulta (Dra. Luciana Craveiro)": "Cuestionario previo a la consulta (Dra. Luciana Craveiro)",
+  "Receita": "Receta",
+  "Recepcionista": "Recepcionista",
+  "Redefinir senha": "Restablecer contraseña",
+  "Reg. Prof. N°": "N.° de matrícula",
+  "Religião": "Religión",
+  "Rotina": "Rutina",
+  "Sair": "Salir",
+  "Salvar PDF": "Guardar PDF",
+  "Salvar antecedentes / hábitos": "Guardar antecedentes / hábitos",
+  "Selecionar exames a solicitar": "Seleccionar exámenes a solicitar",
+  "Selecionar paciente": "Seleccionar paciente",
+  "Selecionar paciente do prontuário (preenche idade e CID-10)": "Seleccionar paciente de la historia clínica (completa edad y CIE-10)",
+  "Senha": "Contraseña",
+  "Seu nome completo": "Su nombre completo",
+  "Sinais vitais": "Signos vitales",
+  "Social": "Social",
+  "Solicitação de exames": "Solicitud de exámenes",
+  "Solteiro(a)": "Soltero(a)",
+  "Sono": "Sueño",
+  "Tabagismo": "Tabaquismo",
+  "Telefone": "Teléfono",
+  "Tipo de documento": "Tipo de documento",
+  "Todos os agendamentos": "Todas las citas",
+  "União estável": "Unión libre",
+  "Urgente": "Urgente",
+  "Usuário": "Usuario",
+  "Usuário (sem espaços)": "Usuario (sin espacios)",
+  "Valores de laboratório": "Valores de laboratorio",
+  "Ver hemograma completo (todos os campos)": "Ver hemograma completo (todos los campos)",
+  "Ver questionário completo": "Ver cuestionario completo",
+  "Ver todos": "Ver todos",
+  "Viúvo(a)": "Viudo(a)",
+  "Voltar para o login": "Volver al inicio de sesión",
+  "WhatsApp do paciente": "WhatsApp del paciente",
+  "Álcool": "Alcohol",
+  "— clique em \"Consultar CEP\" para ver o endereço e complete os campos abaixo": "— haga clic en \"Consultar CEP\" para ver la dirección y complete los campos abajo",
+  "— digitar manualmente —": "— escribir manualmente —",
+  "— escolha —": "— elegir —"
+};
+const DICIONARIO_ES_PH = {
+  "Altura (cm)": "Altura (cm)",
+  "copie do Firebase Console → Authentication": "copie desde Firebase Console → Authentication",
+  "o mesmo email usado no Firebase": "el mismo email usado en Firebase",
+  "Buscar exame (ex: glicose, TSH, hemograma)": "Buscar examen (ej: glucosa, TSH, hemograma)",
+  "Buscar exame (ex: hemograma, urina, raio-x)": "Buscar examen (ej: hemograma, orina, radiografía)",
+  "Buscar por código ou nome (ex: F32, J00, diabetes)": "Buscar por código o nombre (ej: F32, J00, diabetes)",
+  "Digitar outro exame não listado": "Escribir otro examen no listado",
+  "Dose / frequência": "Dosis / frecuencia",
+  "Especialidade / destino": "Especialidad / destino",
+  "Ex: 3x/semana": "Ej: 3x/semana",
+  "Ex: 6h/noite, insônia": "Ej: 6h/noche, insomnio",
+  "Ex: Amoxicilina 500mg — 1 cp 8/8h por 7 dias": "Ej: Amoxicilina 500mg — 1 comp. c/8h por 7 días",
+  "Ex: HAS, DM2, cirurgias prévias, internações...": "Ej: HTA, DM2, cirugías previas, hospitalizaciones...",
+  "Ex: RX, US, TC, RM...": "Ej: RX, eco, TC, RM...",
+  "Ex: pai com HAS, mãe com DM2...": "Ej: padre con HTA, madre con DM2...",
+  "FC (bpm)": "FC (lpm)",
+  "FR (irpm)": "FR (rpm)",
+  "IMC": "IMC",
+  "Medicamento": "Medicamento",
+  "Motivo": "Motivo",
+  "PA diast.": "PA diast.",
+  "PA sist.": "PA sist.",
+  "Para pacientes no Brasil": "Para pacientes en Brasil",
+  "Para pacientes no Paraguai": "Para pacientes en Paraguay",
+  "Peso (kg)": "Peso (kg)",
+  "Preenchido automaticamente ao selecionar o paciente": "Se completa automáticamente al seleccionar el paciente",
+  "Reação": "Reacción",
+  "Seu nome": "Su nombre",
+  "SpO2 (%)": "SpO2 (%)",
+  "Substância/medicamento": "Sustancia/medicamento",
+  "Temp (°C)": "Temp (°C)",
+  "o email usado no cadastro": "el email usado en el registro",
+  "para confirmação/lembrete": "para confirmación/recordatorio",
+  "para redefinir senha": "para restablecer contraseña"
+};
+let i18nOriginais = null;
+function capturarOriginaisIdioma(){
+  if(i18nOriginais) return;
+  i18nOriginais = { texto: new Map(), ph: new Map() };
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    i18nOriginais.texto.set(el, el.textContent);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    i18nOriginais.ph.set(el, el.getAttribute('placeholder')||'');
+  });
+}
+function aplicarIdiomaApp(){
+  capturarOriginaisIdioma();
+  const idioma = (document.getElementById('idiomaApp')||{}).value || localStorage.getItem('idiomaApp') || 'pt';
+  i18nOriginais.texto.forEach((original, el)=>{
+    if(idioma==='es'){
+      const trad = DICIONARIO_ES[original.trim()];
+      el.textContent = trad!==undefined ? trad : original;
+    } else {
+      el.textContent = original;
+    }
+  });
+  i18nOriginais.ph.forEach((original, el)=>{
+    if(idioma==='es'){
+      const trad = DICIONARIO_ES_PH[original];
+      el.setAttribute('placeholder', trad!==undefined ? trad : original);
+    } else {
+      el.setAttribute('placeholder', original);
+    }
+  });
+  atualizarBotaoGerSalvar();
+}
+(function(){
+  const sel = document.getElementById('idiomaApp');
+  const salvo = localStorage.getItem('idiomaApp') || 'pt';
+  if(sel){
+    sel.value = salvo;
+    sel.addEventListener('change', e=>{
+      localStorage.setItem('idiomaApp', e.target.value);
+      aplicarIdiomaApp();
+    });
+  }
+  aplicarIdiomaApp();
+})();
+function ehDraCraveiro(){
+  return (document.getElementById('meuNome').value||'').toLowerCase().includes('craveiro');
+}
+function aplicarPerfil(){
+  const perfil=document.getElementById('meuPerfil').value;
+  const isRecepcionista = perfil==='recepcionista';
+  document.body.classList.toggle('role-recepcionista', isRecepcionista);
+  document.body.classList.toggle('nao-craveiro', !ehDraCraveiro());
+  document.getElementById('perfil-aviso').style.display = isRecepcionista ? 'block' : 'none';
+  const activeTab=document.querySelector('.tab.active');
+  if(activeTab && isRecepcionista && activeTab.classList.contains('clinico-only')) irParaAba('agenda');
+  if(activeTab && !ehDraCraveiro() && activeTab.classList.contains('craveiro-only')) irParaAba('agenda');
+  if(selectedPacId && patients[selectedPacId]) renderPacDetail();
+}
+aplicarPerfil();
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  if(t.classList.contains('clinico-only') && document.body.classList.contains('role-recepcionista')){
+    alert('Este conteúdo é restrito ao perfil Médico(a). Troque o perfil no topo da página se você for o(a) profissional responsável.');
+    return;
+  }
+  if(t.classList.contains('craveiro-only') && document.body.classList.contains('nao-craveiro')){
+    alert('Este questionário é específico da Dra. Luciana Craveiro.');
+    return;
+  }
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
+  t.classList.add('active');
+  document.getElementById('panel-'+t.dataset.tab).style.display='block';
+}));
+
+document.getElementById('doc-tipo').addEventListener('change', e=>{
+  document.getElementById('doc-dias-wrap').style.display = e.target.value==='atestado' ? 'block':'none';
+  const ehSolicitacao = e.target.value==='solicitacao';
+  document.getElementById('doc-exames-wrap').style.display = ehSolicitacao ? 'block' : 'none';
+  if(ehSolicitacao) renderExamesSolicitar();
+  const labels = {receita:'Indicación (medicamentos)', atestado:'Observações', declaracao:'Texto da declaração', solicitacao:'Observações (ex.: em jejum, urgência)'};
+  document.getElementById('doc-conteudo-label').textContent = labels[e.target.value] || 'Conteúdo';
+});
+
+if(!auth){
+  const erroEl = document.getElementById('login-erro');
+  if(erroEl){ erroEl.textContent='Não foi possível carregar o sistema de login (verifique sua conexão com a internet e recarregue a página).'; erroEl.style.display='block'; }
+}
+if(auth) auth.onAuthStateChanged(async (fbUser)=>{
+  const erroEl = document.getElementById('login-erro');
+  if(fbUser){
+    db = firebase.firestore();
+    watchAgenda();
+    watchPacientes();
+    watchUsuarios();
+    try{
+      const snap = await db.doc('usuarios/'+fbUser.uid).get();
+      if(snap && snap.exists){
+        entrarComoUsuario(Object.assign({uid: fbUser.uid}, snap.data()));
+      } else {
+        // Primeiro acesso de todos: ninguém tem perfil ainda — esta pessoa
+        // vira automaticamente o primeiro administrador (perfil médico).
+        const algumPerfil = await db.collection('usuarios').limit(1).get();
+        if(algumPerfil.docs.length===0){
+          const dadosBootstrap = { nome: fbUser.email, email: fbUser.email, perfil: 'medico' };
+          await db.doc('usuarios/'+fbUser.uid).set(dadosBootstrap);
+          entrarComoUsuario(Object.assign({uid: fbUser.uid}, dadosBootstrap));
+        } else {
+          erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
+          erroEl.style.display='block';
+          await auth.signOut();
+        }
+      }
+    }catch(e){
+      erroEl.textContent = 'Não foi possível carregar seu perfil. Tente novamente em instantes.';
+      erroEl.style.display='block';
+    }
+  } else {
+    document.getElementById('app-wrap').style.display='none';
+    document.getElementById('login-overlay').style.display='flex';
+  }
+});
+
+// ---------- LOGIN ----------
+function mostrarLoginForm(){
+  document.getElementById('redefinir-senha-form').style.display='none';
+  document.getElementById('login-form').style.display='block';
+}
+function mostrarRedefinirSenha(){
+  document.getElementById('login-form').style.display='none';
+  document.getElementById('redefinir-senha-form').style.display='block';
+  document.getElementById('redef-erro').style.display='none';
+  document.getElementById('redef-ok').style.display='none';
+}
+function mensagemErroAuth(e){
+  const c = (e && e.code) || '';
+  if(c==='auth/invalid-email') return 'Email inválido.';
+  if(c==='auth/user-not-found'||c==='auth/invalid-credential'||c==='auth/wrong-password') return 'Email ou senha incorretos.';
+  if(c==='auth/too-many-requests') return 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+  return 'Não foi possível entrar. Verifique email e senha.';
+}
+async function enviarResetSenha(){
+  const email=document.getElementById('redef-email').value.trim();
+  const erroEl=document.getElementById('redef-erro');
+  const okEl=document.getElementById('redef-ok');
+  erroEl.style.display='none'; okEl.style.display='none';
+  if(!auth){ erroEl.textContent='Não foi possível carregar o sistema de login. Recarregue a página.'; erroEl.style.display='block'; return; }
+  if(!email){ erroEl.textContent='Informe o email cadastrado.'; erroEl.style.display='block'; return; }
+  try{
+    await auth.sendPasswordResetEmail(email);
+    okEl.textContent='Email enviado! Verifique sua caixa de entrada (e o spam) para criar uma nova senha.';
+    okEl.style.display='block';
+  }catch(e){
+    erroEl.textContent='Não foi possível enviar o email. Verifique se o endereço está correto.';
+    erroEl.style.display='block';
+  }
+  document.getElementById('redef-email').value='';
+}
+async function fazerLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const senha=document.getElementById('login-senha').value;
+  const erroEl=document.getElementById('login-erro');
+  erroEl.style.display='none';
+  if(!auth){ erroEl.textContent='Não foi possível carregar o sistema de login. Recarregue a página.'; erroEl.style.display='block'; return; }
+  if(!email||!senha){ erroEl.textContent='Informe email e senha.'; erroEl.style.display='block'; return; }
+  try{
+    await auth.signInWithEmailAndPassword(email, senha);
+    // o restante do login é tratado pelo listener onAuthStateChanged
+  }catch(e){
+    erroEl.textContent = mensagemErroAuth(e);
+    erroEl.style.display='block';
+  }
+}
+function entrarComoUsuario(dados){
+  localStorage.setItem('meuNome', dados.nome);
+  localStorage.setItem('meuPerfil', dados.perfil);
+  document.getElementById('meuNome').value = dados.nome;
+  document.getElementById('meuNome').disabled = true;
+  document.getElementById('meuPerfil').value = dados.perfil;
+  document.getElementById('meuPerfil').disabled = true;
+  aplicarPerfil();
+  document.getElementById('login-overlay').style.display='none';
+  document.getElementById('app-wrap').style.display='block';
+}
+async function logout(){
+  await auth.signOut();
+  document.getElementById('meuNome').disabled=false;
+  document.getElementById('meuNome').value='';
+  document.getElementById('meuPerfil').disabled=false;
+  document.getElementById('meuPerfil').value='';
+  document.getElementById('login-email').value='';
+  document.getElementById('login-senha').value='';
+  selectedPacId=null;
+  const pacSel=document.getElementById('pac-select'); if(pacSel) pacSel.value='';
+  const pacDetail=document.getElementById('pac-detail'); if(pacDetail) pacDetail.style.display='none';
+  mostrarLoginForm();
+  irParaAba('agenda');
+}
+
+// ---------- AGENDA ----------
+let agendaTodos=[];
+function watchAgenda(){
+  db.collection('agenda').orderBy('data','asc').onSnapshot(snap=>{
+    agendaTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    renderCalendario();
+    renderAgendadosList();
+  }, e=>{ console.error(e); });
+}
+
+// ---------- AGENDADOS (calendário + edição) ----------
+let calMesAtual=new Date(); calMesAtual.setDate(1);
+let calDiaSelecionado=null;
+let agendadoEditando=null;
+function renderCalendario(){
+  const titEl=document.getElementById('cal-titulo');
+  if(!titEl) return;
+  const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  titEl.textContent = `${meses[calMesAtual.getMonth()]} ${calMesAtual.getFullYear()}`;
+  const contagem={};
+  agendaTodos.forEach(a=>{ if(a.data) contagem[a.data]=(contagem[a.data]||0)+1; });
+  const primeiroDiaSemana = new Date(calMesAtual.getFullYear(), calMesAtual.getMonth(), 1).getDay();
+  const diasNoMes = new Date(calMesAtual.getFullYear(), calMesAtual.getMonth()+1, 0).getDate();
+  let html = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="cal-head">${d}</div>`).join('');
+  for(let i=0;i<primeiroDiaSemana;i++) html += `<div class="cal-day outside"></div>`;
+  for(let dia=1; dia<=diasNoMes; dia++){
+    const mm=String(calMesAtual.getMonth()+1).padStart(2,'0');
+    const dd=String(dia).padStart(2,'0');
+    const iso=`${calMesAtual.getFullYear()}-${mm}-${dd}`;
+    const cnt=contagem[iso]||0;
+    html += `<div class="cal-day${iso===calDiaSelecionado?' selected':''}" data-iso="${iso}"><div class="n">${dia}</div>${cnt?`<span class="cnt">${cnt}</span>`:''}</div>`;
+  }
+  const grid=document.getElementById('cal-grid');
+  grid.innerHTML=html;
+  grid.querySelectorAll('.cal-day[data-iso]').forEach(el=>el.addEventListener('click', ()=>selecionarDia(el.dataset.iso)));
+}
+function mudarMes(delta){ calMesAtual.setMonth(calMesAtual.getMonth()+delta); renderCalendario(); }
+function selecionarDia(iso){ calDiaSelecionado=iso; renderCalendario(); renderAgendadosList(); }
+function limparFiltroDia(){ calDiaSelecionado=null; renderCalendario(); renderAgendadosList(); }
+function editarAgendado(id){ agendadoEditando=id; renderAgendadosList(); }
+function cancelarEdicaoAgendado(){ agendadoEditando=null; renderAgendadosList(); }
+async function salvarEdicaoAgendado(id, container){
+  const paciente=container.querySelector('.edit-paciente').value.trim();
+  const medico=container.querySelector('.edit-medico').value.trim();
+  const data=container.querySelector('.edit-data').value;
+  const hora=container.querySelector('.edit-hora').value;
+  const motivo=container.querySelector('.edit-motivo').value.trim();
+  const email=container.querySelector('.edit-email').value.trim();
+  const whatsapp=container.querySelector('.edit-whatsapp').value.trim();
+  const status=container.querySelector('.edit-status').value;
+  if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
+  await db.doc('agenda/'+id).update({ paciente, medico, data, hora, motivo, email, whatsapp, status });
+  agendadoEditando=null;
+}
+function renderAgendadosList(){
+  const label=document.getElementById('cal-dia-label');
+  const el=document.getElementById('agendados-list');
+  if(!el) return;
+  let lista = agendaTodos.slice();
+  if(calDiaSelecionado){
+    label.textContent = 'Agendamentos em ' + calDiaSelecionado.split('-').reverse().join('/');
+    lista = lista.filter(a=>a.data===calDiaSelecionado);
+  } else {
+    label.textContent = 'Todos os agendamentos';
+  }
+  lista.sort((a,b)=> ((a.data||'')+(a.hora||'')).localeCompare((b.data||'')+(b.hora||'')));
+  if(!lista.length){ el.innerHTML='<div class="empty">Nenhum agendamento encontrado.</div>'; return; }
+  el.innerHTML = lista.map(a=>{
+    if(a.id===agendadoEditando){
+      return `<div class="list-item edit-row" data-id="${a.id}">
+        <div class="row"><input class="edit-paciente" value="${esc(a.paciente||'')}" placeholder="Paciente"><input class="edit-medico" value="${esc(a.medico||'')}" placeholder="Médico(a)"></div>
+        <div class="row"><input type="date" class="edit-data" value="${esc(a.data||'')}"><input type="time" class="edit-hora" value="${esc(a.hora||'')}"></div>
+        <input class="edit-motivo" value="${esc(a.motivo||'')}" placeholder="Motivo">
+        <div class="row"><input type="email" class="edit-email" value="${esc(a.email||'')}" placeholder="Email do paciente"><input class="edit-whatsapp" value="${esc(a.whatsapp||'')}" placeholder="WhatsApp do paciente"></div>
+        <select class="edit-status">
+          <option value="agendado" ${a.status==='agendado'?'selected':''}>Agendado</option>
+          <option value="concluido" ${a.status==='concluido'?'selected':''}>Concluído</option>
+          <option value="cancelado" ${a.status==='cancelado'?'selected':''}>Cancelado</option>
+        </select>
+        <div class="actions" style="margin-top:8px;">
+          <button type="button" class="btn small" data-act="salvar" data-id="${a.id}">Salvar</button>
+          <button type="button" class="btn small secondary" data-act="cancelar" data-id="${a.id}">Cancelar</button>
+          <button type="button" class="btn small secondary" data-act="completar-cadastro" data-id="${a.id}">Completar cadastro</button>
+        </div>
+      </div>`;
+    }
+    const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : 'var(--primary)';
+    const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
+    const amanhaIso = amanha.toISOString().slice(0,10);
+    const precisaLembrete = a.data===amanhaIso && a.status==='agendado' && !a.lembreteEnviado;
+    const hrefConfEmail = hrefEmail(a,'confirmacao');
+    const hrefConfWhats = hrefWhatsapp(a,'confirmacao');
+    const hrefLembEmail = hrefEmail(a,'lembrete');
+    const hrefLembWhats = hrefWhatsapp(a,'lembrete');
+    const hrefQuestEmail = hrefQuestionarioEmail(a);
+    const hrefQuestWhats = hrefQuestionarioWhatsapp(a);
+    return `<div class="list-item" data-id="${a.id}">
+      <b>${esc(a.paciente)}</b> <span class="badge" style="color:${statusColor}">${esc(a.status||'agendado')}</span>
+      <div class="meta"><b>Médico(a):</b> ${esc(a.medico||'—')}</div>
+      <div class="meta">${esc(a.data?a.data.split('-').reverse().join('/'):'')} ${esc(a.hora||'')} · ${esc(a.motivo||'')}</div>
+      ${precisaLembrete?'<div class="meta" style="color:var(--primary);font-weight:600;">Consulta amanhã — enviar lembrete</div>':''}
+      <div class="actions">
+        <button type="button" class="btn small clinico-only" data-act="atender" data-id="${a.id}">Atender</button>
+        ${hrefConfEmail?`<a class="btn small secondary" href="${esc(hrefConfEmail)}" target="_blank" rel="noopener">Confirmar por email</a>`:`<button type="button" class="btn small secondary" disabled title="Sem email cadastrado">Confirmar por email</button>`}
+        ${hrefConfWhats?`<a class="btn small secondary" href="${esc(hrefConfWhats)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>`:`<button type="button" class="btn small secondary" disabled title="Sem WhatsApp cadastrado">Confirmar por WhatsApp</button>`}
+        ${precisaLembrete&&hrefLembEmail?`<a class="btn small" data-act="lembrete-click" data-id="${a.id}" href="${esc(hrefLembEmail)}" target="_blank" rel="noopener">Lembrete por email</a>`:''}
+        ${precisaLembrete&&hrefLembWhats?`<a class="btn small" data-act="lembrete-click" data-id="${a.id}" href="${esc(hrefLembWhats)}" target="_blank" rel="noopener">Lembrete por WhatsApp</a>`:''}
+        ${hrefQuestEmail?`<a class="btn small secondary craveiro-only" href="${esc(hrefQuestEmail)}" target="_blank" rel="noopener">Questionário por email</a>`:`<button type="button" class="btn small secondary craveiro-only" disabled title="Sem email cadastrado">Questionário por email</button>`}
+        ${hrefQuestWhats?`<a class="btn small secondary craveiro-only" href="${esc(hrefQuestWhats)}" target="_blank" rel="noopener">Questionário por WhatsApp</a>`:`<button type="button" class="btn small secondary craveiro-only" disabled title="Sem WhatsApp cadastrado">Questionário por WhatsApp</button>`}
+        <button type="button" class="btn small secondary" data-act="editar" data-id="${a.id}">Editar</button>
+        <button type="button" class="btn small secondary" data-act="excluir" data-id="${a.id}">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-act]').forEach(btn=>{
+    const id=btn.dataset.id;
+    const item=agendaTodos.find(a=>a.id===id);
+    btn.addEventListener('click', ()=>{
+      if(btn.dataset.act==='atender') atenderPaciente(item.paciente, id);
+      else if(btn.dataset.act==='editar') editarAgendado(id);
+      else if(btn.dataset.act==='excluir') cliqueConfirmar(btn,'Confirmar exclusão?',function(){ delAgenda(id); });
+      else if(btn.dataset.act==='salvar') salvarEdicaoAgendado(id, btn.closest('.list-item'));
+      else if(btn.dataset.act==='cancelar') cancelarEdicaoAgendado();
+      else if(btn.dataset.act==='completar-cadastro'){
+        const container = btn.closest('.list-item');
+        const nome = container.querySelector('.edit-paciente').value.trim();
+        const whatsapp = container.querySelector('.edit-whatsapp').value.trim();
+        const email = container.querySelector('.edit-email').value.trim();
+        carregarCadastroComDados(nome, whatsapp, email);
+      }
+      else if(btn.dataset.act==='lembrete-click') marcarLembreteEnviado(id);
+    });
+  });
+}
+async function addAgenda(){
+  const paciente=document.getElementById('ag-paciente').value.trim();
+  const data=document.getElementById('ag-data').value;
+  const email=document.getElementById('ag-email').value.trim();
+  const whatsapp=document.getElementById('ag-whatsapp').value.trim();
+  if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
+  await db.collection('agenda').add({
+    paciente, medico:document.getElementById('ag-medico').value.trim(),
+    data, hora:document.getElementById('ag-hora').value,
+    motivo:document.getElementById('ag-motivo').value.trim(),
+    email, whatsapp,
+    status:'agendado', criadoPor:document.getElementById('meuNome').value||'—'
+  });
+  ['ag-paciente','ag-medico','ag-motivo','ag-email','ag-whatsapp'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ag-hora').value='';
+  carregarCadastroComDados(paciente, whatsapp, email);
+}
+function calcularIdadeCadastro(){
+  const nasc=document.getElementById('pac-nasc').value;
+  if(!nasc) return;
+  const d=new Date(nasc+'T00:00:00');
+  if(isNaN(d.getTime())) return;
+  const hoje=new Date();
+  let idade=hoje.getFullYear()-d.getFullYear();
+  const m=hoje.getMonth()-d.getMonth();
+  if(m<0 || (m===0 && hoje.getDate()<d.getDate())) idade--;
+  if(idade>=0 && idade<130) document.getElementById('pac-idade').value=idade;
+}
+function formatarCep(){
+  const el=document.getElementById('pac-cep');
+  let v=el.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>5) v=v.slice(0,5)+'-'+v.slice(5);
+  el.value=v;
+  const link=document.getElementById('pac-cep-link');
+  if(link){
+    const limpo=v.replace(/\D/g,'');
+    link.href = limpo ? ('https://www.google.com/search?q=cep+'+limpo) : 'https://www.google.com/search?q=cep';
+  }
+}
+let pacienteCadastroExistenteId=null;
+function editarCadastroPaciente(id){
+  const p = patients[id];
+  if(!p) return;
+  carregarCadastroComDados(p.nome, p.telefone, p.email, true);
+}
+function carregarCadastroComDados(nome, whatsapp, email, forcarAbertura){
+  nome=(nome||'').trim();
+  if(!nome) return;
+  irParaAba('agenda');
+  const alvo=nome.toLowerCase();
+  const id=Object.keys(patients).find(k=> (patients[k].nome||'').trim().toLowerCase()===alvo );
+  pacienteCadastroExistenteId = id || null;
+  const campos=[
+    ['pac-idade','idade'],['pac-nasc','nascimento'],['pac-civil','estadoCivil'],
+    ['pac-contato','contatoFamiliar'],['pac-endereco','endereco'],['pac-cidade','cidade'],['pac-estado','estado'],
+    ['pac-pai','nomePai'],['pac-mae','nomeMae'],['pac-religiao','religiao']
+  ];
+  document.getElementById('pac-cep').value = '';
+  document.getElementById('pac-nome').value = nome;
+  const details = document.getElementById('cadastro-paciente-details');
+  const aviso = document.getElementById('cadastro-aviso-preenchido');
+  const p = id ? patients[id] : {};
+  // Telefone e email: usa o que já está no cadastro; se faltar, puxa do que foi digitado no agendamento.
+  document.getElementById('pac-tel').value = p.telefone || whatsapp || '';
+  document.getElementById('pac-email').value = p.email || email || '';
+  document.getElementById('pac-cpf').value = p.cpf || '';
+  document.getElementById('pac-ci').value = p.ci || '';
+  let faltando=[];
+  campos.forEach(([elId,chave])=>{
+    const el=document.getElementById(elId);
+    const valor = p[chave]||'';
+    el.value = valor;
+    if(!valor){
+      const label = el.closest('.field')?.querySelector('label')?.textContent || elId;
+      faltando.push(label);
+    }
+  });
+  if(!document.getElementById('pac-email').value){ faltando.unshift('Email'); }
+  if(!document.getElementById('pac-tel').value){ faltando.unshift('Telefone'); }
+  if(id && faltando.length){
+    details.open = true;
+    aviso.textContent = 'Paciente já cadastrado — dados carregados automaticamente. Falta completar: '+faltando.join(', ')+'.';
+    aviso.style.display='block';
+  } else if(id){
+    details.open = !!forcarAbertura;
+    if(forcarAbertura){
+      aviso.textContent = 'Editando cadastro de '+nome+'. Altere os dados e clique em "Cadastrar paciente" para salvar.';
+      aviso.style.display='block';
+    } else {
+      aviso.style.display='none';
+    }
+  } else {
+    details.open = true;
+    aviso.textContent = 'Paciente ainda não cadastrado. Complete os dados de cadastro abaixo e clique em "Cadastrar paciente".';
+    aviso.style.display='block';
+  }
+  details.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ---------- CONFIRMAÇÃO / LEMBRETE (email e WhatsApp) ----------
+const CONTATO_WHATSAPP = '+595 994 368283';
+const CONTATO_EMAIL = 'dralucianacraveiro@gmail.com';
+function rodapeContato(idioma){
+  return idioma==='es'
+    ? `\n\nCualquier duda, contáctenos: WhatsApp ${CONTATO_WHATSAPP} | correo ${CONTATO_EMAIL}`
+    : `\n\nQualquer dúvida, fale conosco: WhatsApp ${CONTATO_WHATSAPP} | email ${CONTATO_EMAIL}`;
+}
+function textoConfirmacao(a, tipo){
+  const dataFmt = a.data ? a.data.split('-').reverse().join('/') : '';
+  if(tipo==='lembrete'){
+    return `Olá, ${a.paciente}! Lembrete da Dra. Luciana Craveiro: sua consulta é amanhã, ${dataFmt} às ${a.hora||'—'}${a.motivo?` (${a.motivo})`:''}. Em caso de imprevisto, favor avisar com antecedência.` + rodapeContato('pt');
+  }
+  return `Olá, ${a.paciente}! Sua consulta com a Dra. Luciana Craveiro foi agendada para ${dataFmt} às ${a.hora||'—'}${a.motivo?` (${a.motivo})`:''}. Qualquer dúvida, estamos à disposição.` + rodapeContato('pt');
+}
+function hrefWhatsapp(a, tipo){
+  if(!a || !a.whatsapp) return null;
+  const numero = a.whatsapp.replace(/\D/g,'');
+  const texto = encodeURIComponent(textoConfirmacao(a, tipo));
+  return `https://wa.me/${numero}?text=${texto}`;
+}
+function hrefEmail(a, tipo){
+  if(!a || !a.email) return null;
+  const assunto = encodeURIComponent(tipo==='lembrete' ? 'Lembrete de consulta — Dra. Luciana Craveiro' : 'Confirmação de consulta — Dra. Luciana Craveiro');
+  const corpo = encodeURIComponent(textoConfirmacao(a, tipo));
+  return `mailto:${a.email}?subject=${assunto}&body=${corpo}`;
+}
+function marcarLembreteEnviado(id){ db.doc('agenda/'+id).update({ lembreteEnviado:true }); }
+
+// ---------- QUESTIONÁRIO PRÉ-CONSULTA ----------
+const GOOGLE_FORM_LINK_PT = 'https://docs.google.com/forms/d/e/1FAIpQLSf-ghyp9CIRYOEDqURMBcJYWDNoL9SCMTUdODNWwteYEzC3Vg/viewform';
+const GOOGLE_FORM_LINK_ES = 'https://docs.google.com/forms/d/e/1FAIpQLScSlEULDCmwgARXSOsw0Z3KJ5hQnRgeqP9Xy-xyj2CsTzmuuw/viewform';
+const QUESTIONARIO_TEXTO = `Dra. Luciana Craveiro | Anamnese Clínica e Histórico de Saúde
+
+Este formulário reúne informações importantes para preparar seu atendimento. Responda com sinceridade e preencha apenas o que se sentir confortável em informar. Se não souber uma resposta, escreva "não sei".
+Privacidade: as informações fornecidas são dados pessoais, incluindo dados sensíveis de saúde. Somente a Dra. Luciana Craveiro terá acesso às suas respostas, tratadas conforme a política de privacidade e a legislação aplicável. Em caso de dúvida, converse com a equipe.
+
+01 | Identificação e contato
+1. Nome completo
+2. CPF/CI
+3. Data de nascimento
+4. Como prefere ser chamado(a)? (nome social ou nome cadastrado)
+5. Nome de preferência (se diferente)
+6. Telefone / WhatsApp
+7. E-mail
+8. Profissão / ocupação
+9. Endereço completo com CEP
+10. Modalidade de atendimento (presencial ou telemedicina)
+11. Contato de emergência (telefone com DDD, nome e grau de parentesco)
+
+02 | Histórico médico geral
+12. Quais medicamentos, suplementos ou hormônios você usa atualmente? (inclua os psiquiátricos; informe nome, dose e frequência)
+13. Quais problemas de saúde já foram diagnosticados por médicos?
+14. Quais cirurgias você já realizou? (procedimento, ano e resultado, se souber)
+15. Já ficou internado(a) por algum motivo clínico? (motivo e ano)
+16. A quais medicamentos, alimentos ou outras substâncias você tem alergia? (descreva também a reação, se souber)
+17. Há alguma informação importante sobre sua saúde que não foi perguntada acima?
+
+03 | Sintomas e condições clínicas
+18. Você já teve convulsão ou traumatismo craniano com perda de consciência?
+19. Você apresenta ou já apresentou algum dos seguintes problemas: dor de cabeça intensa/frequente, tontura/vertigem, crise convulsiva, problemas de visão, problemas de audição, alteração de olfato ou paladar, problema de tireoide, tosse persistente/asma, dor no peito, falta de ar, dor abdominal, constipação, problemas urinários, artrite/doença articular, diabetes, dificuldade para andar, nenhum dos itens, outro?
+20. Se marcou algum item acima, descreva qual, quando começou e se está em acompanhamento.
+21. Você está passando por algum sintoma físico agudo que precisa de atenção imediata? (em caso de emergência, procure atendimento de urgência)
+
+04 | Histórico psiquiátrico e tratamentos
+22. Você já fez tratamento com psiquiatra ou psicólogo?
+23. Você já precisou de internação por motivos emocionais ou psiquiátricos?
+24. Você já usou alguma medicação psiquiátrica?
+25. Quais medicamentos psiquiátricos já utilizou e não utiliza mais? (nome, se ajudou, efeitos adversos)
+26. Quais medicamentos psiquiátricos utiliza atualmente? (nome, dose e frequência)
+27. Atualmente, você está pensando em se machucar ou tirar a própria vida? (se houver risco imediato, procure um serviço de emergência e peça ajuda a alguém de confiança)
+28. Em algum momento da vida, você já tentou se machucar ou tirar a própria vida?
+29. Se desejar, há algo sobre seu histórico emocional ou tratamentos anteriores que gostaria de compartilhar antes da consulta?
+
+05 | Histórico familiar
+30. Algum familiar apresentou alguma das condições abaixo: depressão, transtorno bipolar, ansiedade, esquizofrenia ou outro transtorno psicótico, suicídio ou tentativa de suicídio, problemas relacionados ao uso de álcool ou outras drogas, outros problemas emocionais ou psiquiátricos, nenhuma condição conhecida, não sei, outro?
+31. Se desejar, descreva o parentesco e a condição de saúde mental ou emocional.
+32. Se seus pais faleceram e você souber, informe causa e ano do óbito.
+
+06 | Histórico social e rede de apoio
+33. Qual é sua escolaridade?
+34. Você teve atraso no desenvolvimento (por exemplo, engatinhar, andar ou falar)?
+35. Qual foi uma das melhores fases da sua vida? O que a tornou importante?
+36. Atualmente, você está desempregado(a)?
+37. Você está passando por dificuldades de relacionamento ou familiares?
+38. Você está passando por dificuldades no trabalho ou nos estudos?
+39. Você já teve problemas com a Justiça ou processos judiciais que considere relevantes para seu cuidado?
+40. Você já sofreu algum tipo de abuso (físico, verbal, sexual ou outro)?
+41. Você considera que tem amigos ou fontes de apoio suficientes?
+42. Quem ou o que costuma ajudar você em momentos difíceis? (opcional)
+
+07 | História reprodutiva (quando aplicável)
+43. Você está grávida?
+44. Você está amamentando?
+45. Data da última menstruação (se aplicável)
+46. Número de gestações e número de filhos vivos (se aplicável)
+47. Você percebeu alterações emocionais relacionadas ao ciclo menstrual ou ao uso de anticoncepcionais hormonais? Se sim, descreva.
+48. Você utiliza algum método contraceptivo?
+49. Se sim, qual método contraceptivo?
+
+08 | Hábitos de vida: sono, atividade física e alimentação
+50. Você tem alguma queixa em relação ao sono? Qual?
+51. A que horas costuma deitar para dormir?
+52. A que horas costuma acordar?
+53. Você costuma usar celular, televisão ou computador na última hora antes de dormir ou já na cama?
+54. Você pratica atividade física?
+55. Se sim, qual atividade e quantas vezes por semana?
+56. O que você considera positivo na sua alimentação atual?
+57. Quanta água você costuma beber por dia?
+58. Quais alimentos fazem parte da sua alimentação habitual (mais de 3 vezes por semana)?
+59. Você inclui alguma fonte de proteína nas principais refeições (por exemplo, carne, peixe, ovos ou alternativas vegetais)?
+60. Com que frequência você evacua?
+61. Você percebe desconforto até 24 horas após consumir determinados alimentos (por exemplo, fadiga ou dor muscular)? Se sim, quais alimentos e sintomas?
+
+09 | Cafeína, álcool, tabaco e outras substâncias
+62. Quantas porções de bebidas com cafeína consome por dia? (ex.: café, chá preto, energético)
+63. Em uma semana habitual, quantas doses de bebida alcoólica consome? Se não consome, escreva "zero".
+64. Qual opção descreve melhor seu uso de tabaco? (nunca fumei / fumei, mas parei / fumo ocasionalmente / fumo diariamente / uso outro produto com nicotina / prefiro não responder)
+65. Você já usou ou usa atualmente outras substâncias (por exemplo, cannabis, cocaína, ecstasy ou outras)? Se desejar, informe quais e se o uso é atual ou passado.
+
+10 | Expectativas e objetivos do atendimento
+66. O que você espera de um bom atendimento médico?
+67. Quais são suas principais preocupações ou objetivos neste momento?
+68. Existe alguma informação que gostaria que o profissional soubesse antes da consulta?
+
+11 | Privacidade e envio
+69. Você confirma que leu as informações sobre a finalidade do formulário e compreende que suas respostas serão utilizadas para preparar e apoiar seu atendimento, com acesso restrito a pessoas autorizadas?
+70. Você autoriza a Dra. Luciana Craveiro a entrar em contato pelos dados informados para assuntos administrativos relacionados ao atendimento? (contato administrativo, não publicidade — o consentimento pode ser revogado)`;
+
+let questionarioIdioma = 'pt';
+function textoQuestionarioCompleto(nome, idioma){
+  idioma = idioma || questionarioIdioma;
+  const link = idioma==='es' ? GOOGLE_FORM_LINK_ES : GOOGLE_FORM_LINK_PT;
+  if(idioma==='es'){
+    const saudacao = nome ? `¡Hola, ${nome}! ` : '¡Hola! ';
+    return saudacao + `Aquí tiene el cuestionario previo a la consulta de la Dra. Luciana Craveiro — Anamnesis Clínica e Historial de Salud. Puede responder en el siguiente enlace antes de su consulta:\n${link}\n\nSolo la Dra. Luciana Craveiro tendrá acceso a sus respuestas. ¡Gracias!` + rodapeContato('es');
+  }
+  const saudacao = nome ? `Olá, ${nome}! ` : 'Olá! ';
+  return saudacao + `Segue o questionário pré-consulta da Dra. Luciana Craveiro — Anamnese Clínica e Histórico de Saúde. Pode responder pelo link abaixo antes da sua consulta:\n${link}\n\nSomente a Dra. Luciana Craveiro terá acesso às suas respostas. Obrigado!` + rodapeContato('pt');
+}
+function hrefQuestionarioWhatsapp(a, idioma){
+  idioma = idioma || questionarioIdioma;
+  if(!a || !a.whatsapp) return null;
+  if(idioma==='es' && !GOOGLE_FORM_LINK_ES) return null;
+  const numero = a.whatsapp.replace(/\D/g,'');
+  return `https://wa.me/${numero}?text=${encodeURIComponent(textoQuestionarioCompleto(a.paciente, idioma))}`;
+}
+function hrefQuestionarioEmail(a, idioma){
+  idioma = idioma || questionarioIdioma;
+  if(!a || !a.email) return null;
+  if(idioma==='es' && !GOOGLE_FORM_LINK_ES) return null;
+  const assunto = encodeURIComponent(idioma==='es' ? 'Cuestionario previo a la consulta — Dra. Luciana Craveiro' : 'Questionário pré-consulta — Dra. Luciana Craveiro');
+  return `mailto:${a.email}?subject=${assunto}&body=${encodeURIComponent(textoQuestionarioCompleto(a.paciente, idioma))}`;
+}
+function mudarIdiomaQuestionario(idioma){
+  questionarioIdioma = idioma;
+  if(idioma==='es' && !GOOGLE_FORM_LINK_ES){ alert('O formulário em espanhol ainda não foi gerado/cadastrado. Enquanto isso, os links continuarão em português.'); }
+  const el=document.getElementById('quest-form-link'); if(el) el.textContent = (idioma==='es' ? (GOOGLE_FORM_LINK_ES||'(ainda não cadastrado)') : GOOGLE_FORM_LINK_PT);
+  renderAgendadosList();
+}
+(function(){ const el=document.getElementById('quest-form-link'); if(el) el.textContent = GOOGLE_FORM_LINK_PT; })();
+function alternarPreviewQuestionario(){
+  const pre = document.getElementById('quest-preview');
+  if(pre.style.display==='block'){ pre.style.display='none'; return; }
+  pre.textContent = textoQuestionarioCompleto('');
+  pre.style.display='block';
+}
+function setStatus(id,status){ db.doc('agenda/'+id).update({status}); }
+function delAgenda(id){ db.doc('agenda/'+id).delete(); }
+// Confirmação de exclusão sem depender de window.confirm (bloqueado no sandbox do artifact):
+// primeiro clique "arma" o elemento (muda o texto por alguns segundos), segundo clique dentro
+// desse intervalo executa a ação. Evita exclusões acidentais com um único clique.
+function cliqueConfirmar(el, textoArmado, acaoFn){
+  if(el.dataset.armado==='1'){
+    clearTimeout(Number(el.dataset.timer||0));
+    delete el.dataset.armado;
+    acaoFn();
+    return false;
+  }
+  if(el.dataset.textoOriginal===undefined) el.dataset.textoOriginal = el.textContent;
+  el.dataset.armado='1';
+  el.textContent = textoArmado;
+  const t = setTimeout(()=>{
+    if(el.dataset.armado==='1'){ delete el.dataset.armado; el.textContent = el.dataset.textoOriginal; }
+  }, 4000);
+  el.dataset.timer = String(t);
+  return false;
+}
+
+// ---------- GERENCIAR USUÁRIOS (acessos do app) ----------
+function watchUsuarios(){
+  db.collection('usuarios').orderBy('nome','asc').onSnapshot(snap=>{
+    usuariosTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    renderUsuariosList();
+  }, e=>{ console.error(e); });
+}
+function renderUsuariosList(){
+  const el = document.getElementById('usuarios-list');
+  if(!el) return;
+  const sessaoAtual = auth.currentUser ? auth.currentUser.uid : null;
+  el.innerHTML = usuariosTodos.length ? usuariosTodos.map(u=>{
+    const souEu = u.id===sessaoAtual;
+    const perfilLabel = u.perfil==='medico' ? 'Médico(a)' : u.perfil==='recepcionista' ? 'Recepcionista' : (u.perfil||'—');
+    return `<div class="list-item">
+      <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}
+      <div class="meta">Email: ${esc(u.email||'—')} · UID: ${esc(u.id)}</div>
+      <div class="actions">
+        <button type="button" class="btn small secondary" onclick="iniciarEdicaoUsuario('${esc(u.id)}')">Editar</button>
+        <button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ excluirUsuario('${esc(u.id)}'); });">Excluir</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">Nenhum acesso cadastrado.</div>';
+}
+async function excluirUsuario(id){
+  await db.doc('usuarios/'+id).delete();
+  if(usuarioEditando===id) cancelarEdicaoUsuario();
+  if(auth.currentUser && auth.currentUser.uid===id){ logout(); }
+}
+function iniciarEdicaoUsuario(id){
+  const u = usuariosTodos.find(x=>x.id===id);
+  if(!u) return;
+  usuarioEditando = id;
+  document.getElementById('ger-nome').value = u.nome||'';
+  document.getElementById('ger-uid').value = u.id;
+  document.getElementById('ger-uid').disabled = true;
+  document.getElementById('ger-email').value = u.email||'';
+  document.getElementById('ger-perfil').value = u.perfil||'medico';
+  document.getElementById('ger-erro').style.display='none';
+  document.getElementById('ger-ok').style.display='none';
+  const idioma = (document.getElementById('idiomaApp')||{}).value || localStorage.getItem('idiomaApp') || 'pt';
+  const aviso = document.getElementById('ger-editando-aviso');
+  aviso.textContent = idioma==='es'
+    ? 'Editando el acceso de "'+(u.nome||u.id)+'".'
+    : 'Editando o acesso de "'+(u.nome||u.id)+'".';
+  aviso.style.display='block';
+  document.getElementById('ger-cancelar-btn').style.display='inline-block';
+  atualizarBotaoGerSalvar();
+  document.getElementById('panel-usuarios').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function cancelarEdicaoUsuario(){
+  usuarioEditando=null;
+  document.getElementById('ger-uid').disabled = false;
+  document.getElementById('ger-editando-aviso').style.display='none';
+  document.getElementById('ger-cancelar-btn').style.display='none';
+  document.getElementById('ger-erro').style.display='none';
+  document.getElementById('ger-ok').style.display='none';
+  ['ger-nome','ger-uid','ger-email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ger-perfil').value='medico';
+  atualizarBotaoGerSalvar();
+}
+function atualizarBotaoGerSalvar(){
+  const btn = document.getElementById('ger-salvar-btn');
+  if(!btn) return;
+  const idioma = (document.getElementById('idiomaApp')||{}).value || localStorage.getItem('idiomaApp') || 'pt';
+  if(usuarioEditando){
+    btn.textContent = idioma==='es' ? 'Guardar cambios' : 'Salvar alterações';
+  } else {
+    btn.textContent = idioma==='es' ? 'Crear acceso' : 'Criar acesso';
+  }
+}
+async function salvarUsuarioGerenciar(){
+  if(!db){ alert('Aguarde a conexão com o armazenamento compartilhado e tente novamente.'); return; }
+  const nome=document.getElementById('ger-nome').value.trim();
+  const uid=document.getElementById('ger-uid').value.trim();
+  const email=document.getElementById('ger-email').value.trim().toLowerCase();
+  const perfil=document.getElementById('ger-perfil').value;
+  const erroEl=document.getElementById('ger-erro');
+  const okEl=document.getElementById('ger-ok');
+  erroEl.style.display='none'; okEl.style.display='none';
+  if(!nome||!uid){ erroEl.textContent='Preencha nome e UID do Firebase.'; erroEl.style.display='block'; return; }
+  if(!email){ erroEl.textContent='Informe o email cadastrado no Firebase para essa pessoa.'; erroEl.style.display='block'; return; }
+
+  if(usuarioEditando){
+    const dados = { nome, email, perfil };
+    await db.doc('usuarios/'+usuarioEditando).update(dados);
+    if(auth.currentUser && auth.currentUser.uid===usuarioEditando){
+      localStorage.setItem('meuNome', nome);
+      localStorage.setItem('meuPerfil', perfil);
+      document.getElementById('meuNome').value = nome;
+      document.getElementById('meuPerfil').value = perfil;
+      aplicarPerfil();
+    }
+    okEl.textContent='Acesso de "'+nome+'" atualizado com sucesso.';
+    okEl.style.display='block';
+    cancelarEdicaoUsuario();
+    return;
+  }
+
+  const existente = await db.doc('usuarios/'+uid).get();
+  if(existente && existente.exists){ erroEl.textContent='Já existe um acesso cadastrado com esse UID.'; erroEl.style.display='block'; return; }
+  await db.doc('usuarios/'+uid).set({ nome, email, perfil });
+  okEl.textContent='Acesso criado com sucesso para "'+nome+'". A pessoa já pode entrar com o email e a senha criados no Firebase Console.';
+  okEl.style.display='block';
+  ['ger-nome','ger-uid','ger-email'].forEach(id=>document.getElementById(id).value='');
+}
+function irParaAba(nome){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
+  const tab=document.querySelector(`.tab[data-tab="${nome}"]`);
+  if(tab) tab.classList.add('active');
+  document.getElementById('panel-'+nome).style.display='block';
+}
+function atenderPaciente(nomePaciente, agendaId){
+  irParaAba('prontuario');
+  const alvo=(nomePaciente||'').trim().toLowerCase();
+  const id = Object.keys(patients).find(k=> (patients[k].nome||'').trim().toLowerCase()===alvo );
+  if(!id){
+    const aviso = document.getElementById('pac-nao-cadastrado-aviso');
+    if(aviso){
+      aviso.textContent = 'Paciente "'+nomePaciente+'" ainda não está cadastrado. Vá até a aba Agenda, abra "Cadastro de paciente" e cadastre-o usando exatamente este nome: "'+nomePaciente+'".';
+      aviso.style.display='block';
+    }
+    document.getElementById('pac-select').value = '';
+    document.getElementById('pac-detail').style.display='none';
+    return;
+  }
+  const aviso = document.getElementById('pac-nao-cadastrado-aviso');
+  if(aviso) aviso.style.display='none';
+  document.getElementById('pac-select').value = id;
+  selectPaciente();
+  document.getElementById('pac-detail').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ---------- PACIENTES / PRONTUARIO ----------
+function watchPacientes(){
+  db.collection('pacientes').orderBy('nome','asc').onSnapshot(snap=>{
+    patients={};
+    const sel=document.getElementById('pac-select');
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— escolha —</option>';
+    const docSel=document.getElementById('doc-paciente-sel');
+    const docCur=docSel.value;
+    docSel.innerHTML='<option value="">— digitar manualmente —</option>';
+    snap.docs.forEach(d=>{
+      patients[d.id]=d.data();
+      const o=document.createElement('option'); o.value=d.id; o.textContent=d.data().nome; sel.appendChild(o);
+      const o2=document.createElement('option'); o2.value=d.id; o2.textContent=d.data().nome; docSel.appendChild(o2);
+    });
+    if(cur && patients[cur]){ sel.value=cur; }
+    if(docCur && patients[docCur]){ docSel.value=docCur; }
+    if(selectedPacId && patients[selectedPacId]){
+      const p=patients[selectedPacId];
+      const meuNome=(document.getElementById('meuNome').value||'').trim();
+      if(p.rascunhoAutor && p.rascunhoAutor!==meuNome){
+        carregarRascunho(p);
+        renderPacDetail();
+        renderLabList();
+        renderCidList(); renderCidSelecionados();
+      } else {
+        renderPacDetail();
+      }
+    }
+  });
+}
+function autoPreencherDoc(){
+  const id=document.getElementById('doc-paciente-sel').value;
+  if(!id) return;
+  const p=patients[id];
+  if(!p) return;
+  document.getElementById('doc-paciente').value=p.nome;
+  document.getElementById('doc-idade').value=p.idade||'';
+  document.getElementById('doc-ci').value = p.ci || p.cpf || '';
+  const evos=(p.evolucoes||[]).slice().reverse();
+  const withDiag=evos.find(e=>e.diagnosticos && e.diagnosticos.length);
+  document.getElementById('doc-dx').value = withDiag ? withDiag.diagnosticos.map(d=>`${d.codigo} - ${d.descricao}`).join('; ') : '';
+}
+async function addPaciente(){
+  const nome=document.getElementById('pac-nome').value.trim();
+  if(!nome){ alert('Informe o nome do paciente.'); return; }
+  const dados={
+    nome, idade:document.getElementById('pac-idade').value,
+    nascimento:document.getElementById('pac-nasc').value,
+    estadoCivil:document.getElementById('pac-civil').value,
+    telefone:document.getElementById('pac-tel').value.trim(),
+    email:document.getElementById('pac-email').value.trim(),
+    cpf:document.getElementById('pac-cpf').value.trim(),
+    ci:document.getElementById('pac-ci').value.trim(),
+    contatoFamiliar:document.getElementById('pac-contato').value.trim(),
+    endereco:document.getElementById('pac-endereco').value.trim(),
+    cidade:document.getElementById('pac-cidade').value.trim(),
+    estado:document.getElementById('pac-estado').value.trim(),
+    nomePai:document.getElementById('pac-pai').value.trim(),
+    nomeMae:document.getElementById('pac-mae').value.trim(),
+    religiao:document.getElementById('pac-religiao').value.trim()
+  };
+  if(pacienteCadastroExistenteId && patients[pacienteCadastroExistenteId]){
+    await db.doc('pacientes/'+pacienteCadastroExistenteId).update(dados);
+  } else {
+    await db.collection('pacientes').add(Object.assign({evolucoes:[]}, dados));
+  }
+  pacienteCadastroExistenteId=null;
+  const aviso=document.getElementById('cadastro-aviso-preenchido'); if(aviso) aviso.style.display='none';
+  const details=document.getElementById('cadastro-paciente-details'); if(details) details.open=false;
+  ['pac-nome','pac-idade','pac-nasc','pac-tel','pac-email','pac-cpf','pac-ci','pac-contato','pac-endereco','pac-cidade','pac-estado','pac-pai','pac-mae','pac-religiao','pac-cep'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pac-civil').value='';
+}
+function selectPaciente(){
+  selectedPacId = document.getElementById('pac-select').value;
+  const box=document.getElementById('pac-detail');
+  if(!selectedPacId){ box.style.display='none'; return; }
+  box.style.display='block';
+  carregarRascunho(patients[selectedPacId]);
+  renderPacDetail();
+  renderLabList();
+  renderCidList(); renderCidSelecionados();
+}
+const EXAMES=[['Hemácias (eritrócitos)','Hemograma','milhões/mm³','Série Vermelha'],['Hemoglobina','Hemograma','g/dL','Série Vermelha'],['Hematócrito','Hemograma','%','Série Vermelha'],['VCM','Hemograma','fL','Série Vermelha'],['HCM','Hemograma','pg','Série Vermelha'],['CHCM','Hemograma','g/dL','Série Vermelha'],['RDW','Hemograma','%','Série Vermelha'],['Leucócitos totais','Hemograma','/mm³','Série Branca'],['Neutrófilos segmentados','Hemograma','% ou /mm³','Série Branca'],['Bastões','Hemograma','%','Série Branca'],['Eosinófilos','Hemograma','%','Série Branca'],['Basófilos','Hemograma','%','Série Branca'],['Linfócitos','Hemograma','%','Série Branca'],['Monócitos','Hemograma','%','Série Branca'],['Plaquetas','Hemograma','/mm³','Plaquetas'],['VPM (Volume Plaquetário Médio)','Hemograma','fL','Plaquetas'],['Reticulócitos','Sangue','% e contagem absoluta'],['VHS','Sangue','mm/h'],['Proteína C reativa (PCR)','Sangue','mg/L ou mg/dL'],['Procalcitonina','Sangue','ng/mL'],['Ferritina','Sangue','ng/mL ou µg/L'],['Ferro sérico','Sangue','µg/dL ou µmol/L'],['Transferrina','Sangue','mg/dL'],['Capacidade total de ligação do ferro (TIBC)','Sangue','µg/dL'],['Índice de saturação da transferrina','Sangue','%'],['TP (Tempo de Protrombina)','TP/INR','segundos'],['INR','TP/INR','razão'],['TTPa','Sangue','segundos'],['Fibrinogênio','Sangue','mg/dL ou g/L'],['D-dímero','Sangue','ng/mL FEU ou DDU'],['Glicose em jejum','Sangue','mg/dL ou mmol/L'],['Hemoglobina glicada (HbA1c)','Sangue','% ou mmol/mol'],['Insulina','Sangue','µUI/mL ou pmol/L'],['Peptídeo C','Sangue','ng/mL ou nmol/L'],['Ureia','Sangue','mg/dL ou mmol/L'],['Creatinina','Sangue','mg/dL ou µmol/L'],['eTFG (CKD-EPI)','Sangue/dado calculado','mL/min/1,73 m²'],['Ácido úrico','Sangue','mg/dL ou µmol/L'],['Colesterol total','Sangue','mg/dL ou mmol/L'],['HDL-colesterol','Sangue','mg/dL ou mmol/L'],['LDL-colesterol','Sangue','mg/dL ou mmol/L'],['Triglicerídeos','Sangue','mg/dL ou mmol/L'],['Sódio','Sangue','mmol/L ou mEq/L'],['Potássio','Sangue','mmol/L ou mEq/L'],['Cloro','Sangue','mmol/L ou mEq/L'],['Cálcio total','Sangue','mg/dL ou mmol/L'],['Cálcio ionizado','Sangue','mmol/L'],['Magnésio','Sangue','mg/dL ou mmol/L'],['Fósforo','Sangue','mg/dL ou mmol/L'],['Albumina','Sangue','g/dL ou g/L'],['Proteínas totais','Sangue','g/dL ou g/L'],['AST/TGO','Sangue','U/L'],['ALT/TGP','Sangue','U/L'],['GGT','Sangue','U/L'],['Fosfatase alcalina','Sangue','U/L'],['Bilirrubina total','Bilirrubina — Frações','mg/dL'],['Bilirrubina direta','Bilirrubina — Frações','mg/dL'],['Bilirrubina indireta','Bilirrubina — Frações','mg/dL'],['LDH','Sangue','U/L'],['CK total','Sangue','U/L'],['CK-MB','Sangue','ng/mL ou U/L'],['Troponina I ou T de alta sensibilidade','Sangue','ng/L ou unidade do ensaio'],['BNP/NT-proBNP','Sangue','pg/mL ou ng/L'],['HIV 1/2 Ag/Ac','Sangue','Índice/qualitativo'],['HBsAg','Sangue','Qualitativo'],['Anti-HBs','Sangue','mUI/mL'],['Anti-HBc total','Sangue','Qualitativo'],['Anti-HCV','Sangue','Qualitativo'],['VDRL/RPR','Sangue','Título'],['Dengue NS1','Sangue','Qualitativo'],['Dengue IgM/IgG','Sangue','Qualitativo/índice'],['COVID-19 PCR/NAAT','Swab respiratório','Qualitativo'],['Influenza A/B','Swab respiratório','Qualitativo'],['Densidade urinária','EAS — Urina tipo I','—'],['pH urinário','EAS — Urina tipo I','—'],['Proteínas (urina)','EAS — Urina tipo I','mg/dL'],['Glicose (urina)','EAS — Urina tipo I','mg/dL'],['Cetonas (urina)','EAS — Urina tipo I','—'],['Sangue/Hemoglobina (urina)','EAS — Urina tipo I','—'],['Nitrito','EAS — Urina tipo I','—'],['Leucócitos (urina)','EAS — Urina tipo I','/campo'],['Hemácias (urina)','EAS — Urina tipo I','/campo'],['Sedimento (cilindros, cristais, células)','EAS — Urina tipo I','descrição'],['Contagem de colônias (UFC/mL)','Urocultura','UFC/mL'],['Agente identificado / Antibiograma','Urocultura','descrição'],['Relação albumina/creatinina urinária (RAC)','Urina','mg/g ou mg/mmol'],['Proteinúria de 24 horas','Urina','mg/24 h ou g/24 h'],['Creatinina urinária','Urina','mg/dL ou mg/24 h'],['Clearance de creatinina','Sangue e urina','mL/min'],['Beta-hCG urinário','Urina','Qualitativo'],['Osmolalidade urinária','Urina','mOsm/kg'],['TSH','Sangue','µUI/mL ou mUI/L'],['T4 livre','Sangue','ng/dL ou pmol/L'],['T4 total','Sangue','µg/dL ou nmol/L'],['T3 livre','Sangue','pg/mL ou pmol/L'],['Anti-TPO','Sangue','UI/mL'],['Anti-tireoglobulina','Sangue','UI/mL'],['Cortisol','Sangue','µg/dL ou nmol/L'],['ACTH','Sangue','pg/mL ou pmol/L'],['Testosterona total','Sangue','ng/dL ou nmol/L'],['Testosterona livre','Sangue','pg/mL ou pmol/L'],['SHBG','Sangue','nmol/L'],['Estradiol (E2)','Sangue','pg/mL ou pmol/L'],['Progesterona','Sangue','ng/mL ou nmol/L'],['FSH','Sangue','mUI/mL ou UI/L'],['LH','Sangue','mUI/mL ou UI/L'],['Prolactina','Sangue','ng/mL ou mUI/L'],['PTH intacto','Sangue','pg/mL ou pmol/L'],['Aldosterona','Sangue','ng/dL ou pmol/L'],['Renina','Sangue','ng/mL/h ou mUI/L'],['IGF-1','Sangue','ng/mL'],['GH','Sangue','ng/mL'],['AMH','Sangue','ng/mL ou pmol/L'],['17-OH-progesterona','Sangue','ng/dL ou nmol/L'],['25-OH vitamina D','Sangue','ng/mL ou nmol/L'],['Vitamina B12','Sangue','pg/mL ou pmol/L'],['Ácido fólico (folato)','Sangue','ng/mL ou nmol/L'],['Vitamina B1 (tiamina)','Sangue','unidade do laboratório'],['Vitamina B6 (PLP)','Sangue','ng/mL ou nmol/L'],['Vitamina A (retinol)','Sangue','µg/dL ou µmol/L'],['Vitamina E (alfa-tocoferol)','Sangue','mg/L ou µmol/L'],['Vitamina C','Sangue','mg/dL ou µmol/L'],['Zinco','Sangue','µg/dL ou µmol/L'],['Cobre','Sangue','µg/dL ou µmol/L'],['Selênio','Sangue','µg/L'],['Homocisteína','Sangue','µmol/L']];
+let labValues={};
+function labRowHtml(i){
+  const ex=EXAMES[i];
+  return `<div class="lab-row"><span class="lab-name">${esc(ex[0])}</span><input class="lab-input" value="${esc(labValues[i]||'')}" placeholder="${esc(ex[2])}" oninput="labValues[${i}]=this.value;agendarSalvarRascunho()" ${rascunhoBloqueado?'disabled':''}></div>`;
+}
+function renderLabList(){
+  const term=(document.getElementById('lab-search').value||'').toLowerCase();
+  const list=document.getElementById('lab-list');
+  const catOrder=[]; const catMap={};
+  EXAMES.forEach((ex,i)=>{
+    if(term && !ex[0].toLowerCase().includes(term) && !ex[1].toLowerCase().includes(term) && !(ex[3]&&ex[3].toLowerCase().includes(term))) return;
+    if(!catMap[ex[1]]){ catMap[ex[1]]=[]; catOrder.push(ex[1]); }
+    catMap[ex[1]].push(i);
+  });
+  let html='';
+  catOrder.forEach(cat=>{
+    const idxs=catMap[cat];
+    html += `<details class="lab-group"${term?' open':''}><summary>${esc(cat)} (${idxs.length})</summary>`;
+    const subOrder=[]; const subMap={};
+    idxs.forEach(i=>{
+      const key = EXAMES[i][3] || '';
+      if(!subMap[key]){ subMap[key]=[]; subOrder.push(key); }
+      subMap[key].push(i);
+    });
+    if(subOrder.length===1 && subOrder[0]===''){
+      idxs.forEach(i=>{ html += labRowHtml(i); });
+    } else {
+      subOrder.forEach(key=>{
+        if(key===''){ subMap[key].forEach(i=>{ html += labRowHtml(i); }); return; }
+        html += `<details class="lab-subgroup"${term?' open':''}><summary>${esc(key)} (${subMap[key].length})</summary>`;
+        subMap[key].forEach(i=>{ html += labRowHtml(i); });
+        html += '</details>';
+      });
+    }
+    html += '</details>';
+  });
+  list.innerHTML = html || '<div class="lab-empty">Nenhum exame encontrado.</div>';
+}
+const EXAMES_SOLICITACAO=[
+  ['Hemograma completo','Sangue'],['Glicemia em jejum','Sangue'],['Hemoglobina glicada (HbA1c)','Sangue'],
+  ['Colesterol total e frações','Sangue'],['Triglicerídeos','Sangue'],['Ureia','Sangue'],['Creatinina','Sangue'],
+  ['Ácido úrico','Sangue'],['TGO/AST','Sangue'],['TGP/ALT','Sangue'],['Gama GT','Sangue'],['Fosfatase alcalina','Sangue'],
+  ['Bilirrubinas totais e frações','Sangue'],['Proteína C reativa (PCR)','Sangue'],['VHS','Sangue'],
+  ['Sódio e Potássio','Sangue'],['Cálcio','Sangue'],['Magnésio','Sangue'],['Ferro sérico','Sangue'],['Ferritina','Sangue'],
+  ['TSH','Sangue'],['T4 livre','Sangue'],['T3 livre','Sangue'],['Vitamina D (25-OH)','Sangue'],['Vitamina B12','Sangue'],
+  ['Ácido fólico','Sangue'],['TP/INR','Sangue'],['TTPa','Sangue'],['Beta-hCG','Sangue'],['PSA','Sangue'],
+  ['HIV','Sangue'],['VDRL','Sangue'],['Hepatite B (HBsAg)','Sangue'],['Hepatite C (Anti-HCV)','Sangue'],
+  ['Urina simples (EAS)','Urina/Fezes'],['Urocultura','Urina/Fezes'],['Parasitológico de fezes (EPF)','Urina/Fezes'],
+  ['Raio-X de tórax','Imagem'],['Raio-X de coluna','Imagem'],['Raio-X de articulações','Imagem'],
+  ['Ultrassonografia abdominal','Imagem'],['Ultrassonografia transvaginal/pélvica','Imagem'],
+  ['Ultrassonografia de tireoide','Imagem'],['Ultrassonografia de próstata','Imagem'],
+  ['Mamografia','Imagem'],['Densitometria óssea','Imagem'],
+  ['Tomografia computadorizada de crânio','Imagem'],['Tomografia computadorizada de tórax','Imagem'],
+  ['Tomografia computadorizada de abdome e pelve','Imagem'],['Tomografia computadorizada de coluna','Imagem'],
+  ['Ressonância magnética de crânio/encéfalo','Imagem'],['Ressonância magnética de coluna','Imagem'],
+  ['Ressonância magnética de abdome','Imagem'],['Ressonância magnética de articulações','Imagem'],
+  ['Cintilografia óssea','Imagem'],['Cintilografia miocárdica (perfusão do miocárdio)','Imagem'],
+  ['Cintilografia renal','Imagem'],['Cintilografia de tireoide','Imagem'],['PET-CT','Imagem'],
+  ['Eletrocardiograma (ECG)','Cardiológico'],['Ecocardiograma','Cardiológico'],
+  ['Teste ergométrico (teste de esforço)','Cardiológico'],['Holter 24h','Cardiológico'],
+  ['MAPA (monitorização ambulatorial da pressão arterial)','Cardiológico']
+];
+let examesSolicitadosSelecionados=[];
+function exameJaSelecionado(nome){
+  return examesSolicitadosSelecionados.some(n=>n.toLowerCase()===nome.toLowerCase());
+}
+function exameSolicitarRowHtml(nome){
+  const checked = exameJaSelecionado(nome) ? 'checked' : '';
+  return `<div class="lab-row"><input type="checkbox" style="flex:0 0 auto;width:auto;" ${checked} onchange="toggleExameSolicitar('${esc(nome).replace(/'/g,"\\'")}',this.checked)"><span class="lab-name">${esc(nome)}</span></div>`;
+}
+function toggleExameSolicitar(nome, checked){
+  if(checked){ if(!exameJaSelecionado(nome)) examesSolicitadosSelecionados.push(nome); }
+  else { examesSolicitadosSelecionados = examesSolicitadosSelecionados.filter(n=>n.toLowerCase()!==nome.toLowerCase()); }
+  renderExamesSelecionadosList();
+}
+function removerExameSolicitado(nome){
+  examesSolicitadosSelecionados = examesSolicitadosSelecionados.filter(n=>n.toLowerCase()!==nome.toLowerCase());
+  renderExamesSelecionadosList();
+  renderExamesSolicitar();
+}
+function adicionarExamePersonalizado(){
+  const el=document.getElementById('exame-personalizado');
+  const nome=el.value.trim();
+  if(!nome) return;
+  if(!exameJaSelecionado(nome)) examesSolicitadosSelecionados.push(nome);
+  el.value='';
+  renderExamesSelecionadosList();
+  renderExamesSolicitar();
+}
+function renderExamesSelecionadosList(){
+  const el=document.getElementById('exames-selecionados-list');
+  if(!el) return;
+  el.innerHTML = examesSolicitadosSelecionados.length
+    ? examesSolicitadosSelecionados.map(n=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(n)} <a href="#" onclick="removerExameSolicitado('${esc(n).replace(/'/g,"\\'")}');return false;" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('')
+    : '<span class="meta">Nenhum exame selecionado ainda.</span>';
+}
+function renderExamesSolicitar(){
+  const term=(document.getElementById('exame-search').value||'').toLowerCase();
+  const list=document.getElementById('exames-solicitar-list');
+  const catOrder=[]; const catMap={};
+  EXAMES_SOLICITACAO.forEach(ex=>{
+    if(term && !ex[0].toLowerCase().includes(term) && !ex[1].toLowerCase().includes(term)) return;
+    if(!catMap[ex[1]]){ catMap[ex[1]]=[]; catOrder.push(ex[1]); }
+    catMap[ex[1]].push(ex[0]);
+  });
+  let html='';
+  catOrder.forEach(cat=>{
+    const nomes=catMap[cat];
+    html += `<details class="lab-group" open><summary>${esc(cat)} (${nomes.length})</summary>`;
+    nomes.forEach(n=>{ html += exameSolicitarRowHtml(n); });
+    html += '</details>';
+  });
+  list.innerHTML = html || '<div class="lab-empty">Nenhum exame encontrado.</div>';
+  renderExamesSelecionadosList();
+}
+let cidSelecionados=[];
+function renderCidList(){
+  const term=(document.getElementById('cid-search').value||'').trim().toLowerCase();
+  const list=document.getElementById('cid-list');
+  if(!term){ list.innerHTML=''; return; }
+  const matches=[];
+  for(let i=0;i<CID10.length && matches.length<80;i++){
+    const ex=CID10[i];
+    if(ex[0].toLowerCase().includes(term) || ex[1].toLowerCase().includes(term)) matches.push(ex);
+  }
+  list.innerHTML = matches.length ? matches.map(ex=>`<div class="lab-row"><span class="lab-name">${esc(ex[0])} — ${esc(ex[1])}</span><button type="button" class="btn small secondary" ${rascunhoBloqueado?'disabled':''} onclick="addCid('${ex[0]}')">Adicionar</button></div>`).join('') : '<div class="lab-empty">Nenhum código encontrado.</div>';
+}
+function addCid(codigo){
+  if(rascunhoBloqueado) return;
+  const ex=CID10.find(e=>e[0]===codigo);
+  if(!ex || cidSelecionados.some(s=>s.codigo===codigo)) return;
+  cidSelecionados.push({codigo:ex[0], descricao:ex[1]});
+  renderCidSelecionados();
+  agendarSalvarRascunho();
+}
+function removeCid(codigo){
+  if(rascunhoBloqueado) return;
+  cidSelecionados = cidSelecionados.filter(s=>s.codigo!==codigo);
+  renderCidSelecionados();
+  agendarSalvarRascunho();
+}
+function renderCidSelecionados(){
+  const el=document.getElementById('cid-selecionados');
+  el.innerHTML = cidSelecionados.map(s=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.codigo)} — ${esc(s.descricao)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeCid('${s.codigo}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') || '<span class="meta">Nenhum diagnóstico selecionado.</span>';
+}
+function problemasAtivos(p){
+  const seen={}; const out=[];
+  (p.evolucoes||[]).forEach(e=>(e.diagnosticos||[]).forEach(d=>{ if(!seen[d.codigo]){ seen[d.codigo]=true; out.push(d); } }));
+  return out;
+}
+function renderPacDetail(){
+  const p=patients[selectedPacId];
+  if(!p) return;
+  ultimoHistoricoDoc=null;
+  const histBox=document.getElementById('historico-preview-box');
+  if(histBox){ histBox.style.display='none'; histBox.innerHTML=''; }
+  const histSalvarBtn=document.getElementById('btn-historico-salvar');
+  if(histSalvarBtn) histSalvarBtn.style.display='none';
+  const histImprimirLink=document.getElementById('historico-imprimir-link');
+  if(histImprimirLink) histImprimirLink.style.display='none';
+  aplicarBloqueioRascunho(p);
+  const problemas=problemasAtivos(p);
+  const evosOrd = (p.evolucoes||[]).slice().reverse();
+  const ultima = evosOrd[0];
+  const temAlergia = (p.alergias||[]).length>0;
+  document.getElementById('pac-info').innerHTML = `<b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span>
+    <button type="button" class="btn small secondary" style="margin-left:8px;" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
+    <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
+    <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
+    <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
+    <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
+    ${temAlergia?`<div class="alerta-alergia-banner clinico-only">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
+    <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
+    ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
+    ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
+    ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
+    ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}`;
+  document.getElementById('pac-antpat').value = p.antecedentesPatologicos||'';
+  document.getElementById('pac-antfam').value = p.antecedentesFamiliares||'';
+  document.getElementById('pac-tabaco').value = p.tabaco||'';
+  document.getElementById('pac-alcool').value = p.alcool||'';
+  document.getElementById('pac-ativfis').value = p.ativFisica||'';
+  document.getElementById('pac-sono').value = p.sono||'';
+  const alergias=p.alergias||[];
+  const alergiasFieldEl = document.getElementById('alergias-field');
+  if(alergiasFieldEl) alergiasFieldEl.classList.toggle('tem-alergia', alergias.length>0);
+  document.getElementById('alergias-list').innerHTML = alergias.length ? alergias.map((a,i)=>`<span class="badge badge-alerta" style="margin:2px 4px 2px 0;">${esc(a.substancia)}${a.reacao?' — '+esc(a.reacao):''}${a.gravidade?' ('+esc(a.gravidade)+')':''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeAlergia(${i}); });" style="color:#fff;text-decoration:underline;">✕</a></span>`).join('') : '<span class="meta">Nenhuma alergia registrada.</span>';
+  const medicamentos=p.medicamentosAtuais||[];
+  document.getElementById('medicamentos-list').innerHTML = medicamentos.length ? medicamentos.map((m,i)=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m.nome)}${m.dose?' — '+esc(m.dose):''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeMedicamento(${i}); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '<span class="meta">Nenhum medicamento em uso registrado.</span>';
+  const encaminhamentos=p.encaminhamentos||[];
+  document.getElementById('encaminhamentos-list').innerHTML = encaminhamentos.length ? encaminhamentos.map((en,i)=>`<div class="list-item"><b>${esc(en.destino)}</b> <span class="badge">${esc(en.prioridade)}</span><div class="meta">${esc(en.motivo||'')} · ${esc(en.data||'')}</div><div class="actions"><button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ removeEncaminhamento(${i}); });">Excluir</button></div></div>`).join('') : '<div class="empty">Nenhum encaminhamento registrado.</div>';
+  document.getElementById('pac-evolucoes').innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;">Consultas anteriores (${evosOrd.length})</h3>` + (evosOrd.length ? evosOrd.map((e,idx)=>{
+    const tags=[];
+    if(e.sinaisVitais) tags.push('Sinais vitais');
+    if(e.laboratorio) tags.push('Exames');
+    if(e.imagem) tags.push('Imagem');
+    if(e.diagnosticos&&e.diagnosticos.length) tags.push('CID-10');
+    if(e.escalas&&e.escalas.length) tags.push('Escalas');
+    const tagsHtml = tags.length ? ` <span class="meta">— ${tags.map(esc).join(' · ')}</span>` : '';
+    return `<details class="lab-group evo-details"${idx===0?' open':''}>
+    <summary>${esc(e.data)} — ${esc(e.autor||'—')}${tagsHtml}</summary>
+    <div class="evo">
+      ${e.sinaisVitais?`<div><b>Sinais vitais:</b> ${esc(e.sinaisVitais)}</div>`:''}
+      ${e.anamnese?`<div><b>Anamnese/Exame físico:</b> ${esc(e.anamnese)}</div>`:''}
+      ${e.laboratorio?`<div><b>Resultado de exames:</b><div style="white-space:pre-line;">${esc(e.laboratorio)}</div></div>`:''}
+      ${e.imagem?`<div><b>Exames de imagem:</b> ${esc(e.imagem)}</div>`:''}
+      ${e.diagnosticos&&e.diagnosticos.length?`<div><b>CID-10:</b> ${e.diagnosticos.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
+      ${e.escalas&&e.escalas.length?`<div><b>Escalas:</b> ${e.escalas.map(s=>esc(s.escala+': '+s.pontuacao+' ('+s.interpretacao+')')).join('; ')}</div>`:''}
+      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
+    </div>
+  </details>`;
+  }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
+}
+async function salvarComplementares(){
+  if(!selectedPacId) return;
+  await db.doc('pacientes/'+selectedPacId).update({
+    antecedentesPatologicos: document.getElementById('pac-antpat').value.trim(),
+    antecedentesFamiliares: document.getElementById('pac-antfam').value.trim(),
+    tabaco: document.getElementById('pac-tabaco').value,
+    alcool: document.getElementById('pac-alcool').value,
+    ativFisica: document.getElementById('pac-ativfis').value.trim(),
+    sono: document.getElementById('pac-sono').value.trim()
+  });
+}
+async function addAlergia(){
+  const substancia=document.getElementById('alg-substancia').value.trim();
+  if(!substancia||!selectedPacId) return;
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const alergias=(snap.data().alergias||[]);
+  alergias.push({substancia, reacao:document.getElementById('alg-reacao').value.trim(), gravidade:document.getElementById('alg-gravidade').value});
+  await ref.update({alergias});
+  ['alg-substancia','alg-reacao'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('alg-gravidade').value='';
+}
+async function removeAlergia(i){
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const alergias=(snap.data().alergias||[]);
+  alergias.splice(i,1);
+  await ref.update({alergias});
+}
+async function addMedicamento(){
+  const nome=document.getElementById('med-nome').value.trim();
+  if(!nome||!selectedPacId) return;
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const medicamentosAtuais=(snap.data().medicamentosAtuais||[]);
+  medicamentosAtuais.push({nome, dose:document.getElementById('med-dose').value.trim()});
+  await ref.update({medicamentosAtuais});
+  ['med-nome','med-dose'].forEach(id=>document.getElementById(id).value='');
+}
+async function removeMedicamento(i){
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const medicamentosAtuais=(snap.data().medicamentosAtuais||[]);
+  medicamentosAtuais.splice(i,1);
+  await ref.update({medicamentosAtuais});
+}
+async function addEncaminhamento(){
+  const destino=document.getElementById('enc-destino').value.trim();
+  if(!destino||!selectedPacId) return;
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const encaminhamentos=(snap.data().encaminhamentos||[]);
+  encaminhamentos.push({destino, motivo:document.getElementById('enc-motivo').value.trim(), prioridade:document.getElementById('enc-prioridade').value, data:new Date().toLocaleDateString('pt-BR')});
+  await ref.update({encaminhamentos});
+  ['enc-destino','enc-motivo'].forEach(id=>document.getElementById(id).value='');
+}
+async function removeEncaminhamento(i){
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const encaminhamentos=(snap.data().encaminhamentos||[]);
+  encaminhamentos.splice(i,1);
+  await ref.update({encaminhamentos});
+}
+function calcIMCevo(){
+  const peso=parseFloat(document.getElementById('vs-peso').value);
+  const altCm=parseFloat(document.getElementById('vs-altura').value);
+  const el=document.getElementById('vs-imc');
+  if(!peso||!altCm){ el.value=''; return; }
+  const a=altCm/100;
+  el.value=(peso/(a*a)).toFixed(1);
+}
+function sinaisVitaisTexto(){
+  const vals={pas:document.getElementById('vs-pa-sist').value, pad:document.getElementById('vs-pa-diast').value, fc:document.getElementById('vs-fc').value, fr:document.getElementById('vs-fr').value, temp:document.getElementById('vs-temp').value, spo2:document.getElementById('vs-spo2').value, peso:document.getElementById('vs-peso').value, altura:document.getElementById('vs-altura').value, imc:document.getElementById('vs-imc').value};
+  const partes=[];
+  if(vals.pas||vals.pad) partes.push(`PA ${vals.pas||'—'}/${vals.pad||'—'} mmHg`);
+  if(vals.fc) partes.push(`FC ${vals.fc} bpm`);
+  if(vals.fr) partes.push(`FR ${vals.fr} irpm`);
+  if(vals.temp) partes.push(`Temp ${vals.temp}°C`);
+  if(vals.spo2) partes.push(`SpO2 ${vals.spo2}%`);
+  if(vals.peso) partes.push(`Peso ${vals.peso}kg`);
+  if(vals.altura) partes.push(`Altura ${vals.altura}cm`);
+  if(vals.imc) partes.push(`IMC ${vals.imc}`);
+  return partes.join(' · ');
+}
+function limparSinaisVitais(){
+  ['vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','vs-imc'].forEach(id=>document.getElementById(id).value='');
+}
+const ESCALAS={
+  phq9:{nome:'PHQ-9', perguntas:['Pouco interesse ou prazer em fazer as coisas','Sentir-se desanimado(a), deprimido(a) ou sem esperança','Dificuldade para dormir ou dormir demais','Sentir-se cansado(a) ou com pouca energia','Pouco apetite ou comer demais','Sentir-se mal consigo mesmo(a) ou que é um fracasso','Dificuldade de concentração','Lentidão ou agitação perceptível por outros','Pensamentos de que seria melhor estar morto(a) ou se machucar'],
+    interpretar:t=> t<=4?'mínima':t<=9?'leve':t<=14?'moderada':t<=19?'moderadamente grave':'grave'},
+  gad7:{nome:'GAD-7', perguntas:['Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)','Não ser capaz de impedir ou controlar as preocupações','Preocupar-se muito com diversas coisas','Dificuldade para relaxar','Ficar tão agitado(a) que se torna difícil permanecer parado(a)','Ficar facilmente aborrecido(a) ou irritado(a)','Sentir medo como se algo terrível pudesse acontecer'],
+    interpretar:t=> t<=4?'mínima':t<=9?'leve':t<=14?'moderada':'grave'}
+};
+const opcoesEscala=['Nenhuma vez','Vários dias','Mais da metade dos dias','Quase todos os dias'];
+function toggleEscala(key){
+  const el=document.getElementById('escala-'+key);
+  const open = el.style.display==='none' || !el.style.display;
+  document.getElementById('escala-phq9').style.display='none';
+  document.getElementById('escala-gad7').style.display='none';
+  if(!open) return;
+  const esc2=ESCALAS[key];
+  el.innerHTML = esc2.perguntas.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="${key}-q${i}">${opcoesEscala.map((o,v)=>`<option value="${v}">${o}</option>`).join('')}</select></div>`).join('') + `<button type="button" class="btn small" onclick="calcEscala('${key}')">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+let escalasColetadas=[];
+function calcEscala(key){
+  if(rascunhoBloqueado) return;
+  const esc2=ESCALAS[key];
+  let total=0;
+  esc2.perguntas.forEach((q,i)=> total += parseInt(document.getElementById(`${key}-q${i}`).value||0));
+  const interpretacao=esc2.interpretar(total);
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!==esc2.nome);
+  escalasColetadas.push({escala:esc2.nome, pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+async function addEvolucao(){
+  if(rascunhoBloqueado){ alert('Esta consulta está sendo editada por outro profissional. Você não pode salvar aqui.'); return; }
+  const meuNome=(document.getElementById('meuNome').value||'').trim();
+  if(!meuNome){ alert('Preencha "Seu nome" no topo da página antes de adicionar ao prontuário.'); return; }
+  const anamnese=document.getElementById('pac-anamnese').value.trim();
+  const laboratorio=EXAMES.map((ex,i)=> labValues[i] ? `${ex[0]}: ${labValues[i]}` : null).filter(Boolean).join('\n');
+  const imagem=document.getElementById('pac-imagem').value.trim();
+  const diagnosticos=cidSelecionados.slice();
+  const sinaisVitais=sinaisVitaisTexto();
+  const escalas=escalasColetadas.slice();
+  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length) return;
+  if(!selectedPacId) return;
+  const ref=db.doc('pacientes/'+selectedPacId);
+  const snap=await ref.get();
+  const evolucoes=(snap.data().evolucoes||[]);
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, escalas, autor:meuNome});
+  await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null});
+  ['pac-anamnese','pac-imagem'].forEach(id=>document.getElementById(id).value='');
+  labValues={}; document.getElementById('lab-search').value=''; renderLabList();
+  cidSelecionados=[]; document.getElementById('cid-search').value=''; renderCidList(); renderCidSelecionados();
+  limparSinaisVitais();
+  escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
+}
+let rascunhoBloqueado=false, rascunhoTimer=null;
+function coletarRascunho(){
+  return {
+    anamnese: document.getElementById('pac-anamnese').value,
+    imagem: document.getElementById('pac-imagem').value,
+    labValues: Object.assign({}, labValues),
+    vitais: {
+      pas: document.getElementById('vs-pa-sist').value, pad: document.getElementById('vs-pa-diast').value,
+      fc: document.getElementById('vs-fc').value, fr: document.getElementById('vs-fr').value,
+      temp: document.getElementById('vs-temp').value, spo2: document.getElementById('vs-spo2').value,
+      peso: document.getElementById('vs-peso').value, altura: document.getElementById('vs-altura').value
+    },
+    cid: cidSelecionados.slice(),
+    escalas: escalasColetadas.slice()
+  };
+}
+function agendarSalvarRascunho(){
+  if(rascunhoBloqueado) return;
+  clearTimeout(rascunhoTimer);
+  rascunhoTimer=setTimeout(salvarRascunho, 700);
+}
+async function salvarRascunho(){
+  if(!selectedPacId || rascunhoBloqueado) return;
+  const nome=(document.getElementById('meuNome').value||'').trim();
+  if(!nome) return;
+  await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: new Date().toISOString() });
+}
+async function assumirRascunho(){
+  if(!selectedPacId) return;
+  const nome=(document.getElementById('meuNome').value||'').trim();
+  if(!nome){ alert('Preencha "Seu nome" no topo antes de assumir o atendimento.'); return; }
+  if(!confirm('Assumir esta consulta em andamento? Os dados já digitados serão mantidos.')) return;
+  await db.doc('pacientes/'+selectedPacId).update({ rascunhoAutor: nome, rascunhoAt: new Date().toISOString() });
+}
+function carregarRascunho(p){
+  const r=(p&&p.rascunho)||{};
+  labValues=Object.assign({}, r.labValues||{});
+  document.getElementById('lab-search').value='';
+  cidSelecionados=(r.cid||[]).slice();
+  document.getElementById('cid-search').value='';
+  escalasColetadas=(r.escalas||[]).slice();
+  document.getElementById('escala-phq9').style.display='none';
+  document.getElementById('escala-gad7').style.display='none';
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.length ? escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ') : '';
+  document.getElementById('pac-anamnese').value = r.anamnese||'';
+  document.getElementById('pac-imagem').value = r.imagem||'';
+  const v=r.vitais||{};
+  document.getElementById('vs-pa-sist').value=v.pas||'';
+  document.getElementById('vs-pa-diast').value=v.pad||'';
+  document.getElementById('vs-fc').value=v.fc||'';
+  document.getElementById('vs-fr').value=v.fr||'';
+  document.getElementById('vs-temp').value=v.temp||'';
+  document.getElementById('vs-spo2').value=v.spo2||'';
+  document.getElementById('vs-peso').value=v.peso||'';
+  document.getElementById('vs-altura').value=v.altura||'';
+  calcIMCevo();
+}
+function aplicarBloqueioRascunho(p){
+  const meuNome=(document.getElementById('meuNome').value||'').trim();
+  const autor=(p&&p.rascunhoAutor)||'';
+  rascunhoBloqueado = !!(autor && (!meuNome || autor!==meuNome));
+  const aviso=document.getElementById('rascunho-aviso');
+  if(autor){
+    aviso.style.display='block';
+    aviso.textContent = rascunhoBloqueado
+      ? (meuNome ? `Consulta em andamento, iniciada por ${autor}. Somente este profissional pode editar até salvar ou assumir o atendimento.` : `Rascunho de ${autor} em andamento — informe "Seu nome" no topo para poder editar.`)
+      : `Consulta em andamento — salvando automaticamente conforme você digita.`;
+  } else {
+    aviso.style.display='none'; aviso.textContent='';
+  }
+  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado;
+  });
+  ['btn-escala-phq9','btn-escala-gad7','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
+  const btnAssumir=document.getElementById('btn-assumir-rascunho');
+  if(btnAssumir) btnAssumir.style.display = (autor && meuNome && autor!==meuNome) ? 'inline-block' : 'none';
+}
+
+// ---------- DOCUMENTOS ----------
+function montarTextoSolicitacao(lista, paciente, idade, ci, dataAtend, dx, conteudo){
+  const listaExames = lista.length ? lista.map(n=>'- '+n).join('\n') : '(nenhum exame selecionado)';
+  return `SOLICITAÇÃO DE EXAMES\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I./CPF: ${ci||'—'}\nData: ${dataAtend}\n\nExame(s) solicitado(s):\n${listaExames}${dx?'\n\nHipótese diagnóstica / CID-10: '+dx:''}${conteudo?'\n\nObservações: '+conteudo:''}`;
+}
+let ultimosDocs=[];
+function gerarDoc(){
+  const tipo=document.getElementById('doc-tipo').value;
+  const paciente=document.getElementById('doc-paciente').value.trim()||'_______________';
+  const idade=document.getElementById('doc-idade').value;
+  const ci=document.getElementById('doc-ci').value.trim();
+  const medico=document.getElementById('doc-medico').value.trim()||'Dra. Luciana Marília';
+  const registro=document.getElementById('doc-registro').value.trim()||'44912';
+  const dx=document.getElementById('doc-dx').value.trim();
+  const conteudo=document.getElementById('doc-conteudo').value.trim();
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const dataAtendRaw=document.getElementById('doc-data-atend').value;
+  const dataAtend = dataAtendRaw ? dataAtendRaw.split('-').reverse().join('/') : hoje;
+  let textos=[];
+  if(tipo==='receita'){
+    textos.push(`RECETA MÉDICA\nDra. Luciana Craveiro — Hernandarias, Paraguay\n\nNombre y Apellido: ${paciente}\nC.I. N°: ${ci||'—'}        Edad: ${idade||'—'}        Fecha: ${dataAtend}\n\nDX: ${dx||'—'}\n\nIndicación:\n${conteudo||'(descrever prescrição)'}`);
+  } else if(tipo==='atestado'){
+    const dias=document.getElementById('doc-dias').value||'1';
+    textos.push(`ATESTADO MÉDICO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nAtesto que o(a) paciente acima necessita de afastamento de suas atividades por ${dias} dia(s), a partir de ${dataAtend}.\n\nCID-10: ${dx||'—'}${conteudo?'\nObservações: '+conteudo:''}`);
+  } else if(tipo==='solicitacao'){
+    const catalogoPorNome={};
+    EXAMES_SOLICITACAO.forEach(ex=>{ catalogoPorNome[ex[0].toLowerCase()]=ex[1]; });
+    const exImagem = examesSolicitadosSelecionados.filter(n=>catalogoPorNome[n.toLowerCase()]==='Imagem');
+    const exResto = examesSolicitadosSelecionados.filter(n=>catalogoPorNome[n.toLowerCase()]!=='Imagem');
+    if(exResto.length) textos.push(montarTextoSolicitacao(exResto, paciente, idade, ci, dataAtend, dx, conteudo));
+    exImagem.forEach(nome=>{ textos.push(montarTextoSolicitacao([nome], paciente, idade, ci, dataAtend, dx, conteudo)); });
+    if(!textos.length) textos.push(montarTextoSolicitacao([], paciente, idade, ci, dataAtend, dx, conteudo));
+  } else {
+    textos.push(`DECLARAÇÃO DE COMPARECIMENTO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nDeclaro para os devidos fins que o(a) paciente acima compareceu a esta unidade em ${dataAtend}.${dx?'\n\nCID-10: '+dx:''}\n\n${conteudo||''}`);
+  }
+  const assinaturaTexto = `_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
+  const assinaturaHtml = esc(assinaturaTexto).replace(/\n/g,'<br>');
+  const watermark = '<div class="doc-watermark"><img src="logo-lc.png"></div>';
+  ultimosDocs = textos.map(texto=>({ tipo, paciente, texto, assinaturaTexto }));
+  const box=document.getElementById('doc-preview-box');
+  box.style.display='block';
+  box.innerHTML = ultimosDocs.map((d,idx)=>
+    (idx>0?'<div style="border-top:2px dashed var(--border);margin:18px 0;padding-top:12px;"></div><div class="meta" style="margin-bottom:6px;">Documento '+(idx+1)+' de '+ultimosDocs.length+' — gerado como arquivo separado</div>':'')
+    + '<div style="position:relative;">' + watermark
+    + '<pre class="doc-body" style="font-family:inherit;white-space:pre-wrap;margin:0;">'+esc(d.texto)+'</pre>'
+    + '<div class="doc-signature doc-body">'+assinaturaHtml+'</div></div>'
+  ).join('');
+  document.getElementById('doc-print').innerHTML = ultimosDocs.map((d,idx)=>
+    '<div class="doc-page" style="position:relative;'+(idx<ultimosDocs.length-1?'page-break-after:always;':'')+'">'
+    + watermark + '<pre class="doc-body" style="font-family:inherit;white-space:pre-wrap;">'+esc(d.texto)+'</pre>'
+    + '<div class="doc-signature-print doc-body">'+assinaturaHtml+'</div></div>'
+  ).join('');
+}
+function prepararImpressao(){
+  if(!ultimosDocs.length){ gerarDoc(); }
+  if(!ultimosDocs.length){ return false; }
+  let conteudo = document.getElementById('doc-print').innerHTML;
+  conteudo = conteudo.split('src="logo-lc.png"').join('src="'+(logoDataUrlCache||'')+'"');
+  const htmlImpressao = `<!doctype html><html><head><meta charset="utf-8"><title>Impressão</title><style>
+@page{ size: A4; margin: 12mm; }
+body{margin:0;padding:30px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;}
+.doc-page{position:relative;min-height:260mm;}
+.doc-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.07;pointer-events:none;z-index:0;overflow:hidden;}
+.doc-watermark img{width:55%;max-width:340px;object-fit:contain;}
+.doc-body{position:relative;z-index:1;}
+pre{white-space:pre-wrap;font-family:inherit;margin:0;}
+.doc-signature-print{position:absolute;bottom:40px;right:30px;width:260px;text-align:center;font-size:13px;line-height:1.55;color:#000;}
+</style></head><body>${conteudo}<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 150); };<\/script></body></html>`;
+  const blob = new Blob([htmlImpressao], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  document.getElementById('doc-imprimir-link').href = url;
+  return true;
+}
+function esc(s){ s=(s==null?'':String(s)); return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ---------- SALVAR PDF ----------
+function loadImageDataURL(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=img.naturalWidth||300; canvas.height=img.naturalHeight||300;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0);
+        resolve(canvas.toDataURL('image/png'));
+      }catch(e){ reject(e); }
+    };
+    img.onerror=reject;
+    img.src=src;
+  });
+}
+function wrapLinesPdf(doc, texto, maxWidth){
+  let out=[];
+  texto.split('\n').forEach(linha=>{
+    if(linha===''){ out.push(''); return; }
+    out = out.concat(doc.splitTextToSize(linha, maxWidth));
+  });
+  return out;
+}
+function sanitizeNomeArquivo(s){ return (s||'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60); }
+async function montarPdfDoc(doc){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit:'mm', format:'a4' });
+  const margin=20, pageW=210, pageH=297, maxWidth=pageW-margin*2;
+  try{
+    const imgData = await loadImageDataURL('logo-lc.png');
+    pdf.saveGraphicsState();
+    pdf.setGState(new pdf.GState({opacity:0.08}));
+    const w=110,h=110;
+    pdf.addImage(imgData,'PNG',(pageW-w)/2,(pageH-h)/2,w,h);
+    pdf.restoreGraphicsState();
+  }catch(e){ /* sem logo disponível — segue sem marca d'água */ }
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(11);
+  let y=margin;
+  wrapLinesPdf(pdf, doc.texto, maxWidth).forEach(linha=>{
+    if(y>pageH-margin-30){ pdf.addPage(); y=margin; }
+    pdf.text(linha, margin, y);
+    y+=6;
+  });
+  const linhasAssin = doc.assinaturaTexto.split('\n');
+  pdf.setFontSize(10);
+  let yAssin = pageH-margin-6*linhasAssin.length;
+  linhasAssin.forEach(linha=>{
+    pdf.text(linha, pageW-margin, yAssin, {align:'right'});
+    yAssin+=5.5;
+  });
+  return pdf.output('blob');
+}
+function salvarArquivoLocal(filename, blob){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+async function salvarPDF(){
+  if(!ultimosDocs.length){ gerarDoc(); }
+  if(!ultimosDocs.length){ alert('Preencha os dados do documento antes de salvar.'); return; }
+  if(typeof window.jspdf==='undefined'){ alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.'); return; }
+  const nomePac = sanitizeNomeArquivo(ultimosDocs[0].paciente||'documento');
+  const multiplos = ultimosDocs.length>1;
+  for(let i=0;i<ultimosDocs.length;i++){
+    const doc = ultimosDocs[i];
+    const blob = await montarPdfDoc(doc);
+    let sufixo='';
+    if(multiplos){
+      const linhaExame = doc.texto.split('\n').find(l=>l.startsWith('- '));
+      sufixo = '_' + sanitizeNomeArquivo(linhaExame ? linhaExame.replace(/^- /,'') : String(i+1));
+    }
+    try{
+      salvarArquivoLocal(`${doc.tipo}_${nomePac}${sufixo}.pdf`, blob);
+    }catch(e){
+      alert('Não foi possível salvar um dos PDFs agora. Tente novamente.');
+      return;
+    }
+  }
+}
+
+// ---------- HISTÓRICO DE CONSULTAS (PDF/impressão) ----------
+function montarTextoHistorico(p, evosOrd){
+  const linhas=[];
+  linhas.push('HISTÓRICO DE CONSULTAS');
+  linhas.push('Dra. Luciana Craveiro — Hernandarias, Paraguai');
+  linhas.push('');
+  linhas.push('Paciente: '+(p.nome||'—')+(p.idade?' · Idade: '+p.idade+' anos':''));
+  linhas.push('C.I./CPF: '+(p.ci||p.cpf||'—')+'   Nascimento: '+(p.nascimento||'—'));
+  if((p.alergias||[]).length){
+    linhas.push('ALERGIAS: '+p.alergias.map(a=>a.substancia+(a.reacao?' — '+a.reacao:'')+(a.gravidade?' ('+a.gravidade+')':'')).join('; '));
+  }
+  if((p.medicamentosAtuais||[]).length){
+    linhas.push('Medicamentos em uso: '+p.medicamentosAtuais.map(m=>m.nome+(m.dose?' — '+m.dose:'')).join('; '));
+  }
+  linhas.push('Emitido em: '+new Date().toLocaleDateString('pt-BR'));
+  linhas.push('');
+  linhas.push('----------------------------------------');
+  if(!evosOrd.length){
+    linhas.push('');
+    linhas.push('Nenhuma consulta registrada até o momento.');
+  } else {
+    evosOrd.forEach(e=>{
+      linhas.push('');
+      linhas.push('Consulta: '+e.data+(e.autor?' — '+e.autor:''));
+      if(e.sinaisVitais) linhas.push('Sinais vitais: '+e.sinaisVitais);
+      if(e.anamnese) linhas.push('Anamnese/Exame físico: '+e.anamnese);
+      if(e.laboratorio) linhas.push('Resultado de exames: '+e.laboratorio);
+      if(e.imagem) linhas.push('Exames de imagem: '+e.imagem);
+      if(e.diagnosticos&&e.diagnosticos.length) linhas.push('CID-10: '+e.diagnosticos.map(d=>d.codigo+' — '+d.descricao).join('; '));
+      if(e.escalas&&e.escalas.length) linhas.push('Escalas: '+e.escalas.map(s=>s.escala+': '+s.pontuacao+' ('+s.interpretacao+')').join('; '));
+      linhas.push('----------------------------------------');
+    });
+  }
+  return linhas.join('\n');
+}
+let ultimoHistoricoDoc=null;
+function gerarHistoricoPDF(){
+  const p=patients[selectedPacId];
+  if(!p) return;
+  const evosOrd=(p.evolucoes||[]).slice().reverse();
+  const texto=montarTextoHistorico(p, evosOrd);
+  ultimoHistoricoDoc={ tipo:'historico', paciente:p.nome, texto, assinaturaTexto:'' };
+  const box=document.getElementById('historico-preview-box');
+  box.style.display='block';
+  box.innerHTML = '<pre class="doc-body" style="font-family:inherit;white-space:pre-wrap;margin:0;">'+esc(texto)+'</pre>';
+  document.getElementById('historico-print').innerHTML = '<div class="doc-page" style="position:relative;"><pre class="doc-body" style="font-family:inherit;white-space:pre-wrap;">'+esc(texto)+'</pre></div>';
+  document.getElementById('btn-historico-salvar').style.display='inline-block';
+  document.getElementById('historico-imprimir-link').style.display='inline-block';
+}
+function prepararImpressaoHistorico(){
+  if(!ultimoHistoricoDoc){ gerarHistoricoPDF(); }
+  if(!ultimoHistoricoDoc){ return false; }
+  const conteudo = document.getElementById('historico-print').innerHTML;
+  const htmlImpressao = `<!doctype html><html><head><meta charset="utf-8"><title>Histórico de consultas</title><style>
+@page{ size: A4; margin: 12mm; }
+body{margin:0;padding:30px;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;}
+.doc-page{position:relative;min-height:260mm;}
+pre{white-space:pre-wrap;font-family:inherit;margin:0;}
+</style></head><body>${conteudo}<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 150); };<\/script></body></html>`;
+  const blob = new Blob([htmlImpressao], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  document.getElementById('historico-imprimir-link').href = url;
+  return true;
+}
+async function salvarHistoricoPDF(){
+  if(!ultimoHistoricoDoc){ gerarHistoricoPDF(); }
+  if(!ultimoHistoricoDoc){ return; }
+  if(typeof window.jspdf==='undefined'){ alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.'); return; }
+  const blob = await montarPdfDoc(ultimoHistoricoDoc);
+  const nomePac = sanitizeNomeArquivo(ultimoHistoricoDoc.paciente||'paciente');
+  try{
+    salvarArquivoLocal(`historico_${nomePac}.pdf`, blob);
+  }catch(e){
+    alert('Não foi possível salvar o PDF agora. Tente novamente.');
+  }
+}
+</script>
+</body>
+</html>
