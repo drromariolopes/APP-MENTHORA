@@ -1,0 +1,96 @@
+Dra. Luciana Craveiro | Anamnesis Clínica e Historial de Salud
+
+Este formulario reúne información importante para preparar su atención. Responda con sinceridad y complete solo lo que se sienta cómodo(a) en informar. Si no sabe una respuesta, escriba "no sé".
+Privacidad: la información proporcionada corresponde a datos personales, incluidos datos sensibles de salud. Solo la Dra. Luciana Craveiro tendrá acceso a sus respuestas, tratadas conforme a la política de privacidad y la legislación aplicable. En caso de duda, converse con el equipo.
+
+01 | Identificación y contacto
+1. Nombre completo
+2. CPF/C.I. (Cédula de Identidad)
+3. Fecha de nacimiento
+4. ¿Cómo prefiere que la/lo llamen? (nombre social o nombre registrado)
+5. Nombre de preferencia (si es diferente)
+6. Teléfono / WhatsApp
+7. Correo electrónico
+8. Profesión / ocupación
+9. Dirección completa con código postal
+10. Modalidad de atención (presencial o telemedicina)
+11. Contacto de emergencia (teléfono con código de área, nombre y parentesco)
+
+02 | Historial médico general
+12. ¿Qué medicamentos, suplementos u hormonas utiliza actualmente? (incluya los psiquiátricos; indique nombre, dosis y frecuencia)
+13. ¿Qué problemas de salud ya le han diagnosticado médicos?
+14. ¿Qué cirugías se ha realizado? (procedimiento, año y resultado, si lo sabe)
+15. ¿Ha estado internado(a) por algún motivo clínico? (motivo y año)
+16. ¿A qué medicamentos, alimentos u otras sustancias tiene alergia? (describa también la reacción, si la conoce)
+17. ¿Hay alguna información importante sobre su salud que no se haya preguntado anteriormente?
+
+03 | Síntomas y condiciones clínicas
+18. ¿Ha tenido alguna convulsión o traumatismo craneal con pérdida de conciencia?
+19. ¿Presenta o ha presentado alguno de los siguientes problemas: dolor de cabeza intenso/frecuente, mareo/vértigo, crisis convulsiva, problemas de visión, problemas de audición, alteración del olfato o del gusto, problema de tiroides, tos persistente/asma, dolor en el pecho, falta de aire, dolor abdominal, estreñimiento, problemas urinarios, artritis/enfermedad articular, diabetes, dificultad para caminar, ninguno de los anteriores, otro?
+20. Si marcó algún ítem anterior, describa cuál, cuándo comenzó y si está en seguimiento.
+21. ¿Está pasando por algún síntoma físico agudo que requiera atención inmediata? (en caso de emergencia, busque atención de urgencia)
+
+04 | Historial psiquiátrico y tratamientos
+22. ¿Ya ha recibido tratamiento con psiquiatra o psicólogo?
+23. ¿Ha necesitado internación por motivos emocionales o psiquiátricos?
+24. ¿Ha usado alguna medicación psiquiátrica?
+25. ¿Qué medicamentos psiquiátricos usó anteriormente y ya no usa? (nombre, si ayudó, efectos adversos)
+26. ¿Qué medicamentos psiquiátricos utiliza actualmente? (nombre, dosis y frecuencia)
+27. Actualmente, ¿está pensando en hacerse daño o quitarse la vida? (si existe riesgo inmediato, busque un servicio de emergencia y pida ayuda a alguien de confianza)
+28. En algún momento de su vida, ¿ha intentado hacerse daño o quitarse la vida?
+29. Si lo desea, ¿hay algo sobre su historial emocional o tratamientos anteriores que le gustaría compartir antes de la consulta?
+
+05 | Historial familiar
+30. ¿Algún familiar presentó alguna de las siguientes condiciones: depresión, trastorno bipolar, ansiedad, esquizofrenia u otro trastorno psicótico, suicidio o intento de suicidio, problemas relacionados con el consumo de alcohol u otras drogas, otros problemas emocionales o psiquiátricos, ninguna condición conocida, no sé, otro?
+31. Si lo desea, describa el parentesco y la condición de salud mental o emocional.
+32. Si sus padres fallecieron y usted lo sabe, indique la causa y el año del fallecimiento.
+
+06 | Historial social y red de apoyo
+33. ¿Cuál es su nivel de escolaridad?
+34. ¿Tuvo retraso en el desarrollo (por ejemplo, al gatear, caminar o hablar)?
+35. ¿Cuál fue una de las mejores etapas de su vida? ¿Qué la hizo importante?
+36. Actualmente, ¿está desempleado(a)?
+37. ¿Está pasando por dificultades de relación o familiares?
+38. ¿Está pasando por dificultades en el trabajo o en los estudios?
+39. ¿Ha tenido problemas con la Justicia o procesos judiciales que considere relevantes para su cuidado?
+40. ¿Ha sufrido algún tipo de abuso (físico, verbal, sexual u otro)?
+41. ¿Considera que tiene amigos o fuentes de apoyo suficientes?
+42. ¿Quién o qué suele ayudarla(o) en los momentos difíciles? (opcional)
+
+07 | Historia reproductiva (cuando corresponda)
+43. ¿Está embarazada?
+44. ¿Está amamantando?
+45. Fecha de la última menstruación (si corresponde)
+46. Número de embarazos y número de hijos vivos (si corresponde)
+47. ¿Ha notado alteraciones emocionales relacionadas con el ciclo menstrual o con el uso de anticonceptivos hormonales? Si es así, descríbalas.
+48. ¿Utiliza algún método anticonceptivo?
+49. Si es así, ¿cuál método anticonceptivo?
+
+08 | Hábitos de vida: sueño, actividad física y alimentación
+50. ¿Tiene alguna queja respecto al sueño? ¿Cuál?
+51. ¿A qué hora suele acostarse para dormir?
+52. ¿A qué hora suele despertarse?
+53. ¿Suele usar celular, televisión o computadora en la última hora antes de dormir o ya en la cama?
+54. ¿Practica actividad física?
+55. Si es así, ¿qué actividad y cuántas veces por semana?
+56. ¿Qué considera positivo en su alimentación actual?
+57. ¿Cuánta agua suele beber por día?
+58. ¿Qué alimentos forman parte de su alimentación habitual (más de 3 veces por semana)?
+59. ¿Incluye alguna fuente de proteína en las comidas principales (por ejemplo, carne, pescado, huevos o alternativas vegetales)?
+60. ¿Con qué frecuencia evacúa?
+61. ¿Nota malestar hasta 24 horas después de consumir determinados alimentos (por ejemplo, fatiga o dolor muscular)? Si es así, ¿qué alimentos y síntomas?
+
+09 | Cafeína, alcohol, tabaco y otras sustancias
+62. ¿Cuántas porciones de bebidas con cafeína consume por día? (ej.: café, té negro, energizante)
+63. En una semana habitual, ¿cuántas dosis de bebida alcohólica consume? Si no consume, escriba "cero".
+64. ¿Qué opción describe mejor su consumo de tabaco? (nunca fumé / fumé, pero dejé / fumo ocasionalmente / fumo a diario / uso otro producto con nicotina / prefiero no responder)
+65. ¿Ha usado o usa actualmente otras sustancias (por ejemplo, cannabis, cocaína, éxtasis u otras)? Si lo desea, indique cuáles y si el consumo es actual o pasado.
+
+10 | Expectativas y objetivos de la atención
+66. ¿Qué espera de una buena atención médica?
+67. ¿Cuáles son sus principales preocupaciones u objetivos en este momento?
+68. ¿Existe alguna información que le gustaría que el profesional supiera antes de la consulta?
+
+11 | Privacidad y envío
+69. ¿Confirma que leyó la información sobre la finalidad del formulario y comprende que sus respuestas se utilizarán para preparar y apoyar su atención, con acceso restringido a personas autorizadas?
+70. ¿Autoriza a la Dra. Luciana Craveiro a contactarla(o) a través de los datos informados para asuntos administrativos relacionados con la atención? (contacto administrativo, no publicitario — el consentimiento puede revocarse)
