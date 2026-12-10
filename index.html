@@ -144,7 +144,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 <div class="wrap" id="app-wrap" style="display:none;">
   <div class="topbar">
     <div>
-      <h1>Dra. Luciana Craveiro</h1>
+      <h1 id="topo-nome-usuario">Dra. Luciana Craveiro</h1>
       <div class="sub" data-i18n>Agenda · Prontuários · Documentos</div>
     </div>
     <div class="who">
@@ -1240,6 +1240,13 @@ function ehDraCraveiro(){
 function ehPsiquiatra(){
   return (localStorage.getItem('meuAreaAtuacao')||'').toLowerCase().startsWith('psiquiatria');
 }
+function nomeProfissionalAtual(){
+  return (document.getElementById('meuNome').value||'').trim() || '_______________';
+}
+function atualizarNomeNosImpressos(nome){
+  const topo=document.getElementById('topo-nome-usuario'); if(topo) topo.textContent = nome || 'SELAH';
+  const docMedico=document.getElementById('doc-medico'); if(docMedico) docMedico.value = nome||'';
+}
 function aplicarPerfil(){
   const perfil=document.getElementById('meuPerfil').value;
   const isRecepcionista = perfil==='recepcionista';
@@ -1392,6 +1399,7 @@ function entrarComoUsuario(dados){
   document.getElementById('meuNome').disabled = true;
   document.getElementById('meuPerfil').value = dados.perfil;
   document.getElementById('meuPerfil').disabled = true;
+  atualizarNomeNosImpressos(dados.nome);
   aplicarPerfil();
   document.getElementById('login-overlay').style.display='none';
   document.getElementById('app-wrap').style.display='block';
@@ -1435,6 +1443,7 @@ async function logout(){
   document.getElementById('meuPerfil').disabled=false;
   document.getElementById('meuPerfil').value='';
   localStorage.removeItem('meuAreaAtuacao');
+  atualizarNomeNosImpressos('');
   document.getElementById('login-email').value='';
   document.getElementById('login-senha').value='';
   selectedPacId=null;
@@ -2232,6 +2241,7 @@ async function salvarUsuarioGerenciar(){
       localStorage.setItem('meuAreaAtuacao', areaAtuacao||'');
       document.getElementById('meuNome').value = nome;
       document.getElementById('meuPerfil').value = perfil;
+      atualizarNomeNosImpressos(nome);
       aplicarPerfil();
     }
     okEl.textContent='Acesso de "'+nome+'" atualizado com sucesso.';
@@ -3473,9 +3483,10 @@ function aplicarBloqueioRascunho(p){
 }
 
 // ---------- DOCUMENTOS ----------
-function montarTextoSolicitacao(lista, paciente, idade, ci, dataAtend, dx, conteudo){
+function montarTextoSolicitacao(lista, paciente, idade, ci, dataAtend, dx, conteudo, medico){
   const listaExames = lista.length ? lista.map(n=>'- '+n).join('\n') : '(nenhum exame selecionado)';
-  return `SOLICITAÇÃO DE EXAMES\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I./CPF: ${ci||'—'}\nData: ${dataAtend}\n\nExame(s) solicitado(s):\n${listaExames}${dx?'\n\nHipótese diagnóstica / CID-10: '+dx:''}${conteudo?'\n\nObservações: '+conteudo:''}`;
+  const nomeMedico = medico || nomeProfissionalAtual();
+  return `SOLICITAÇÃO DE EXAMES\n${nomeMedico} — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I./CPF: ${ci||'—'}\nData: ${dataAtend}\n\nExame(s) solicitado(s):\n${listaExames}${dx?'\n\nHipótese diagnóstica / CID-10: '+dx:''}${conteudo?'\n\nObservações: '+conteudo:''}`;
 }
 let contadoresDocs = {};
 function watchContadores(){
@@ -3871,8 +3882,8 @@ function gerarDoc(){
   const paciente=document.getElementById('doc-paciente').value.trim()||'_______________';
   const idade=document.getElementById('doc-idade').value;
   const ci=document.getElementById('doc-ci').value.trim();
-  const medico=document.getElementById('doc-medico').value.trim()||'Dra. Luciana Marília';
-  const registro=document.getElementById('doc-registro').value.trim()||'44912';
+  const medico=document.getElementById('doc-medico').value.trim()||nomeProfissionalAtual();
+  const registro=document.getElementById('doc-registro').value.trim()||'—';
   const dx=document.getElementById('doc-dx').value.trim();
   const conteudo=document.getElementById('doc-conteudo').value.trim();
   const hoje=new Date().toLocaleDateString('pt-BR');
@@ -3880,20 +3891,20 @@ function gerarDoc(){
   const dataAtend = dataAtendRaw ? dataAtendRaw.split('-').reverse().join('/') : hoje;
   let textos=[];
   if(tipo==='receita'){
-    textos.push(`RECETA MÉDICA\nDra. Luciana Craveiro — Hernandarias, Paraguay\n\nNombre y Apellido: ${paciente}\nC.I. N°: ${ci||'—'}        Edad: ${idade||'—'}        Fecha: ${dataAtend}\n\nDX: ${dx||'—'}\n\nIndicación:\n${conteudo||'(descrever prescrição)'}`);
+    textos.push(`RECETA MÉDICA\n${medico} — Hernandarias, Paraguay\n\nNombre y Apellido: ${paciente}\nC.I. N°: ${ci||'—'}        Edad: ${idade||'—'}        Fecha: ${dataAtend}\n\nDX: ${dx||'—'}\n\nIndicación:\n${conteudo||'(descrever prescrição)'}`);
   } else if(tipo==='atestado'){
     const dias=document.getElementById('doc-dias').value||'1';
-    textos.push(`ATESTADO MÉDICO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nAtesto que o(a) paciente acima necessita de afastamento de suas atividades por ${dias} dia(s), a partir de ${dataAtend}.\n\nCID-10: ${dx||'—'}${conteudo?'\nObservações: '+conteudo:''}`);
+    textos.push(`ATESTADO MÉDICO\n${medico} — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nAtesto que o(a) paciente acima necessita de afastamento de suas atividades por ${dias} dia(s), a partir de ${dataAtend}.\n\nCID-10: ${dx||'—'}${conteudo?'\nObservações: '+conteudo:''}`);
   } else if(tipo==='solicitacao'){
     const catalogoPorNome={};
     EXAMES_SOLICITACAO.forEach(ex=>{ catalogoPorNome[ex[0].toLowerCase()]=ex[1]; });
     const exImagem = examesSolicitadosSelecionados.filter(n=>catalogoPorNome[n.toLowerCase()]==='Imagem');
     const exResto = examesSolicitadosSelecionados.filter(n=>catalogoPorNome[n.toLowerCase()]!=='Imagem');
-    if(exResto.length) textos.push(montarTextoSolicitacao(exResto, paciente, idade, ci, dataAtend, dx, conteudo));
-    exImagem.forEach(nome=>{ textos.push(montarTextoSolicitacao([nome], paciente, idade, ci, dataAtend, dx, conteudo)); });
-    if(!textos.length) textos.push(montarTextoSolicitacao([], paciente, idade, ci, dataAtend, dx, conteudo));
+    if(exResto.length) textos.push(montarTextoSolicitacao(exResto, paciente, idade, ci, dataAtend, dx, conteudo, medico));
+    exImagem.forEach(nome=>{ textos.push(montarTextoSolicitacao([nome], paciente, idade, ci, dataAtend, dx, conteudo, medico)); });
+    if(!textos.length) textos.push(montarTextoSolicitacao([], paciente, idade, ci, dataAtend, dx, conteudo, medico));
   } else {
-    textos.push(`DECLARAÇÃO DE COMPARECIMENTO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nDeclaro para os devidos fins que o(a) paciente acima compareceu a esta unidade em ${dataAtend}.${dx?'\n\nCID-10: '+dx:''}\n\n${conteudo||''}`);
+    textos.push(`DECLARAÇÃO DE COMPARECIMENTO\n${medico} — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nDeclaro para os devidos fins que o(a) paciente acima compareceu a esta unidade em ${dataAtend}.${dx?'\n\nCID-10: '+dx:''}\n\n${conteudo||''}`);
   }
   const numeroFormatado = proximoNumeroDoc(tipo);
   const assinaturaTexto = `N° ${numeroFormatado}\n_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
@@ -4036,7 +4047,7 @@ async function salvarPDF(){
 function montarTextoHistorico(p, evosOrd){
   const linhas=[];
   linhas.push('HISTÓRICO DE CONSULTAS');
-  linhas.push('Dra. Luciana Craveiro — Hernandarias, Paraguai');
+  linhas.push(nomeProfissionalAtual()+' — Hernandarias, Paraguai');
   linhas.push('');
   linhas.push('Paciente: '+(p.nome||'—')+(p.idade?' · Idade: '+p.idade+' anos':''));
   linhas.push('C.I./CPF: '+(p.ci||p.cpf||'—')+'   Nascimento: '+(p.nascimento||'—'));
