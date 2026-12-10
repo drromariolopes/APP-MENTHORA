@@ -1,284 +1,68 @@
-// ---------------------------------------------------------------------------
-// CENTRAL DE DIAGNÓSTICO POR IMAGEM — MENTHORA
-// Catálogo de modalidades e procedimentos de imagem, compilado pela própria
-// equipe do MENTHORA (documento "Catálogo Completo de Exames de Imagem
-// MENTHORA", versão dez/2026) para estruturar o módulo de busca de exames
-// de imagem dentro do prontuário.
-//
-// Campos: id, nome, modalidade, categoria, tipo
-//   tipo: 'diagnostico'        -> exame de imagem propriamente dito
-//         'procedimento_guiado'-> procedimento (biópsia/drenagem/ablação) guiado por imagem,
-//                                 mantido separado por não ser um exame diagnóstico puro
-//         'funcional'          -> teste funcional/de medida oftalmológico (não é "imagem" em si)
-//
-// Este arquivo é a base de dados do módulo "Central de Diagnóstico por
-// Imagem": pensado para expansão futura (novos exames, metadados de
-// protocolo/contraste/lateralidade) e para servir de ponto de integração
-// com DICOM/PACS quando essa infraestrutura existir.
-// ---------------------------------------------------------------------------
-const CENTRAL_IMAGEM = [
-  {id:'img001',nome:'Radiografia de tórax PA',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img002',nome:'Radiografia de tórax PA e perfil',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img003',nome:'Radiografia de tórax AP',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img004',nome:'Radiografia de tórax em decúbito',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img005',nome:'Radiografia de tórax em perfil',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img006',nome:'Radiografia de tórax com incidências especiais',modalidade:'Radiologia convencional – Raios X',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img007',nome:'Radiografia simples de abdome',modalidade:'Radiologia convencional – Raios X',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img008',nome:'Abdome em ortostase',modalidade:'Radiologia convencional – Raios X',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img009',nome:'Série de abdome agudo',modalidade:'Radiologia convencional – Raios X',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img010',nome:'Abdome em decúbito lateral',modalidade:'Radiologia convencional – Raios X',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img011',nome:'Abdome em decúbito dorsal',modalidade:'Radiologia convencional – Raios X',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img012',nome:'Radiografia de crânio',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img013',nome:'Radiografia de órbitas',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img014',nome:'Radiografia de seios da face',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img015',nome:'Radiografia de mastoides',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img016',nome:'Radiografia de ossos nasais',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img017',nome:'Radiografia de cavum',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img018',nome:'Radiografia de mandíbula',modalidade:'Radiologia convencional – Raios X',categoria:'Crânio e face',tipo:'diagnostico'},
-  {id:'img019',nome:'Coluna cervical',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img020',nome:'Coluna sacrococcígea',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img021',nome:'Coluna torácica',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img022',nome:'Coluna total panorâmica',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img023',nome:'Coluna lombar',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img024',nome:'Radiografia dinâmica da coluna',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img025',nome:'Coluna lombossacra',modalidade:'Radiologia convencional – Raios X',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img026',nome:'Ombro',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img027',nome:'Punho',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img028',nome:'Úmero',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img029',nome:'Mão',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img030',nome:'Cotovelo',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img031',nome:'Dedos (mão)',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img032',nome:'Antebraço',modalidade:'Radiologia convencional – Raios X',categoria:'Membros superiores',tipo:'diagnostico'},
-  {id:'img033',nome:'Bacia',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img034',nome:'Tornozelo',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img035',nome:'Quadril',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img036',nome:'Pé',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img037',nome:'Fêmur',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img038',nome:'Calcâneo',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img039',nome:'Joelho',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img040',nome:'Dedos dos pés',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img041',nome:'Perna',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img042',nome:'Radiografia panorâmica dos membros inferiores',modalidade:'Radiologia convencional – Raios X',categoria:'Membros inferiores',tipo:'diagnostico'},
-  {id:'img043',nome:'Ultrassonografia de abdome total',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img044',nome:'Ultrassonografia de bexiga',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img045',nome:'Ultrassonografia de abdome superior',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img046',nome:'Ultrassonografia de próstata',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img047',nome:'Ultrassonografia de abdome inferior',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img048',nome:'Ultrassonografia de parede abdominal',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img049',nome:'Ultrassonografia de fígado e vias biliares',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img050',nome:'Ultrassonografia de região inguinal',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img051',nome:'Ultrassonografia de rins e vias urinárias',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img052',nome:'Ultrassonografia de região umbilical',modalidade:'Ultrassonografia (USG)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img053',nome:'Ultrassonografia pélvica transabdominal',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img054',nome:'Ultrassonografia obstétrica com Doppler',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img055',nome:'Ultrassonografia transvaginal',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img056',nome:'Perfil biofísico fetal',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img057',nome:'Ultrassonografia obstétrica',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img058',nome:'Cervicometria',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img059',nome:'Ultrassonografia obstétrica morfológica',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img060',nome:'Histerossonografia',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img061',nome:'Ultrassonografia obstétrica com translucência nucal',modalidade:'Ultrassonografia (USG)',categoria:'Pélvica e ginecológica/obstétrica',tipo:'diagnostico'},
-  {id:'img062',nome:'Ultrassonografia de tireoide',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img063',nome:'Ultrassonografia de axilas',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img064',nome:'Ultrassonografia cervical',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img065',nome:'Ultrassonografia de partes moles',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img066',nome:'Ultrassonografia de glândulas salivares',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img067',nome:'Ultrassonografia de bolsa escrotal',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img068',nome:'Ultrassonografia de mama',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img069',nome:'Ultrassonografia testicular',modalidade:'Ultrassonografia (USG)',categoria:'Tireoide e partes moles',tipo:'diagnostico'},
-  {id:'img070',nome:'Ultrassonografia de ombro',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img071',nome:'Ultrassonografia de tornozelo',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img072',nome:'Ultrassonografia de cotovelo',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img073',nome:'Ultrassonografia de pé',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img074',nome:'Ultrassonografia de punho',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img075',nome:'Ultrassonografia de tendões',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img076',nome:'Ultrassonografia de mão',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img077',nome:'Ultrassonografia de músculos',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img078',nome:'Ultrassonografia de quadril',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img079',nome:'Ultrassonografia de articulações',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img080',nome:'Ultrassonografia de joelho',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img081',nome:'Ultrassonografia de região poplítea',modalidade:'Ultrassonografia (USG)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img082',nome:'Doppler venoso de membros inferiores',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img083',nome:'Doppler de aorta abdominal',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img084',nome:'Doppler arterial de membros inferiores',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img085',nome:'Doppler hepático',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img086',nome:'Doppler venoso de membros superiores',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img087',nome:'Doppler portal',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img088',nome:'Doppler arterial de membros superiores',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img089',nome:'Doppler obstétrico',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img090',nome:'Doppler de carótidas e vertebrais',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img091',nome:'Doppler de artérias uterinas',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img092',nome:'Doppler de artérias renais',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img093',nome:'Doppler de fístula arteriovenosa',modalidade:'Ultrassonografia (USG)',categoria:'Vascular com Doppler',tipo:'diagnostico'},
-  {id:'img094',nome:'Ecocardiograma transtorácico',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img095',nome:'Ultrassonografia FAST',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img096',nome:'Ecocardiograma transesofágico',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img097',nome:'Ultrassonografia E-FAST',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img098',nome:'Ecocardiograma fetal',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img099',nome:'Ultrassonografia point-of-care (POCUS)',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img100',nome:'Ultrassonografia pulmonar',modalidade:'Ultrassonografia (USG)',categoria:'Especializada e point-of-care',tipo:'diagnostico'},
-  {id:'img101',nome:'TC de crânio sem contraste',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img102',nome:'TC de ossos temporais',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img103',nome:'TC de crânio com contraste',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img104',nome:'TC de face',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img105',nome:'Angiotomografia cerebral',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img106',nome:'TC de coluna cervical',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img107',nome:'Angiotomografia de carótidas',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img108',nome:'TC de coluna torácica',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img109',nome:'TC de órbitas',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img110',nome:'TC de coluna lombar',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img111',nome:'TC de seios paranasais',modalidade:'Tomografia computadorizada (TC)',categoria:'Crânio e sistema nervoso',tipo:'diagnostico'},
-  {id:'img112',nome:'TC de tórax sem contraste',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img113',nome:'TC de alta resolução pulmonar',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img114',nome:'TC de tórax com contraste',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img115',nome:'TC de tórax para avaliação de nódulos',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img116',nome:'Angiotomografia de artérias pulmonares',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img117',nome:'TC de parede torácica',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img118',nome:'Angiotomografia de aorta torácica',modalidade:'Tomografia computadorizada (TC)',categoria:'Tórax',tipo:'diagnostico'},
-  {id:'img119',nome:'TC de abdome total',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img120',nome:'TC de fígado',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img121',nome:'TC de abdome superior',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img122',nome:'TC de pâncreas',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img123',nome:'TC de pelve',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img124',nome:'TC de rins e vias urinárias',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img125',nome:'TC de abdome e pelve com contraste',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img126',nome:'Angiotomografia de aorta abdominal',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img127',nome:'Urotomografia',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img128',nome:'Angiotomografia de artérias renais',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img129',nome:'Colonografia por TC',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img130',nome:'Angiotomografia mesentérica',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img131',nome:'Enterotomografia',modalidade:'Tomografia computadorizada (TC)',categoria:'Abdome e pelve',tipo:'diagnostico'},
-  {id:'img132',nome:'TC de ombro',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img133',nome:'TC de quadril',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img134',nome:'TC de cotovelo',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img135',nome:'TC de joelho',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img136',nome:'TC de punho',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img137',nome:'TC de tornozelo',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img138',nome:'TC de mão',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img139',nome:'TC de pé',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img140',nome:'TC de bacia',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img141',nome:'TC de ossos longos',modalidade:'Tomografia computadorizada (TC)',categoria:'Sistema musculoesquelético',tipo:'diagnostico'},
-  {id:'img142',nome:'RM de encéfalo',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img143',nome:'RM de ouvidos internos',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img144',nome:'RM de crânio',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img145',nome:'Angiorressonância cerebral',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img146',nome:'RM de hipófise',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img147',nome:'Venografia por RM',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img148',nome:'RM de órbitas',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img149',nome:'RM de medula espinhal',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img150',nome:'RM de sela túrcica',modalidade:'Ressonância magnética (RM)',categoria:'Neurologia',tipo:'diagnostico'},
-  {id:'img151',nome:'RM cervical',modalidade:'Ressonância magnética (RM)',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img152',nome:'RM lombossacra',modalidade:'Ressonância magnética (RM)',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img153',nome:'RM torácica',modalidade:'Ressonância magnética (RM)',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img154',nome:'RM sacrococcígea',modalidade:'Ressonância magnética (RM)',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img155',nome:'RM lombar',modalidade:'Ressonância magnética (RM)',categoria:'Coluna vertebral',tipo:'diagnostico'},
-  {id:'img156',nome:'RM de abdome superior',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img157',nome:'RM de suprarrenais',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img158',nome:'RM de fígado',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img159',nome:'RM de pelve',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img160',nome:'Colangiorressonância',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img161',nome:'Enterorressonância',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img162',nome:'RM de pâncreas',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img163',nome:'Uroressonância',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img164',nome:'RM de rins',modalidade:'Ressonância magnética (RM)',categoria:'Abdome',tipo:'diagnostico'},
-  {id:'img165',nome:'RM cardíaca',modalidade:'Ressonância magnética (RM)',categoria:'Cardiovascular',tipo:'diagnostico'},
-  {id:'img166',nome:'Angiorressonância venosa',modalidade:'Ressonância magnética (RM)',categoria:'Cardiovascular',tipo:'diagnostico'},
-  {id:'img167',nome:'Angiorressonância de aorta',modalidade:'Ressonância magnética (RM)',categoria:'Cardiovascular',tipo:'diagnostico'},
-  {id:'img168',nome:'RM vascular periférica',modalidade:'Ressonância magnética (RM)',categoria:'Cardiovascular',tipo:'diagnostico'},
-  {id:'img169',nome:'Angiorressonância arterial',modalidade:'Ressonância magnética (RM)',categoria:'Cardiovascular',tipo:'diagnostico'},
-  {id:'img170',nome:'RM de ombro',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img171',nome:'RM de pelve (musculoesquelética)',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img172',nome:'RM de cotovelo',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img173',nome:'RM de joelho',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img174',nome:'RM de punho',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img175',nome:'RM de tornozelo',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img176',nome:'RM de mão',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img177',nome:'RM de pé',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img178',nome:'RM de quadril',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img179',nome:'RM de músculos e partes moles',modalidade:'Ressonância magnética (RM)',categoria:'Musculoesquelética',tipo:'diagnostico'},
-  {id:'img180',nome:'RM de mamas',modalidade:'Ressonância magnética (RM)',categoria:'Mama e aparelho geniturinário',tipo:'diagnostico'},
-  {id:'img181',nome:'RM multiparamétrica de próstata',modalidade:'Ressonância magnética (RM)',categoria:'Mama e aparelho geniturinário',tipo:'diagnostico'},
-  {id:'img182',nome:'RM de pelve feminina',modalidade:'Ressonância magnética (RM)',categoria:'Mama e aparelho geniturinário',tipo:'diagnostico'},
-  {id:'img183',nome:'RM de escroto',modalidade:'Ressonância magnética (RM)',categoria:'Mama e aparelho geniturinário',tipo:'diagnostico'},
-  {id:'img184',nome:'RM para avaliação de endometriose',modalidade:'Ressonância magnética (RM)',categoria:'Mama e aparelho geniturinário',tipo:'diagnostico'},
-  {id:'img185',nome:'Mamografia bilateral',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img186',nome:'Mamografia de rastreamento',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img187',nome:'Mamografia unilateral',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img188',nome:'Ultrassonografia mamária',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img189',nome:'Mamografia digital',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img190',nome:'Ressonância magnética das mamas',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img191',nome:'Mamografia com tomossíntese',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img192',nome:'Ductografia mamária (galactografia)',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img193',nome:'Mamografia diagnóstica',modalidade:'Mamografia e exames da mama',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img194',nome:'Cintilografia óssea',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img195',nome:'Cintilografia de esvaziamento gástrico',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img196',nome:'Cintilografia renal',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img197',nome:'PET-CT com FDG',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img198',nome:'Cintilografia renal dinâmica',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img199',nome:'PET-CT oncológico',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img200',nome:'Cintilografia renal estática (DMSA)',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img201',nome:'PET-CT cerebral',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img202',nome:'Cintilografia miocárdica',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img203',nome:'PET-RM',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img204',nome:'Cintilografia pulmonar de ventilação e perfusão',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img205',nome:'SPECT',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img206',nome:'Cintilografia da tireoide',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img207',nome:'SPECT-CT',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img208',nome:'Cintilografia de paratireoides',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img209',nome:'Pesquisa de linfonodo sentinela',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img210',nome:'Cintilografia hepatobiliar',modalidade:'Medicina nuclear',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img211',nome:'Densitometria óssea de coluna lombar',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img212',nome:'Densitometria óssea pediátrica',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img213',nome:'Densitometria óssea de fêmur',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img214',nome:'Densitometria óssea com avaliação de composição corporal',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img215',nome:'Densitometria óssea de coluna e fêmur',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img216',nome:'Morfometria vertebral por DXA',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img217',nome:'Densitometria óssea de corpo inteiro',modalidade:'Densitometria óssea',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img218',nome:'Esofagograma',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img219',nome:'Fistulografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img220',nome:'Seriografia esofagogastroduodenal',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img221',nome:'Colangiografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img222',nome:'Trânsito intestinal',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img223',nome:'Arteriografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img224',nome:'Enema opaco',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img225',nome:'Venografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img226',nome:'Uretrocistografia retrógrada',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img227',nome:'Angiografia digital',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img228',nome:'Uretrocistografia miccional',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img229',nome:'Mielografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img230',nome:'Histerossalpingografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img231',nome:'Discografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img232',nome:'Sialografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Exames contrastados',tipo:'diagnostico'},
-  {id:'img233',nome:'Biópsia guiada por ultrassonografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Procedimentos guiados por imagem',tipo:'procedimento_guiado'},
-  {id:'img234',nome:'Punção aspirativa guiada por imagem',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Procedimentos guiados por imagem',tipo:'procedimento_guiado'},
-  {id:'img235',nome:'Biópsia guiada por tomografia',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Procedimentos guiados por imagem',tipo:'procedimento_guiado'},
-  {id:'img236',nome:'Ablação percutânea guiada por imagem',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Procedimentos guiados por imagem',tipo:'procedimento_guiado'},
-  {id:'img237',nome:'Drenagem percutânea guiada por imagem',modalidade:'Exames contrastados e radiologia intervencionista',categoria:'Procedimentos guiados por imagem',tipo:'procedimento_guiado'},
-  {id:'img238',nome:'Ecocardiograma transtorácico',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img239',nome:'Angiorressonância cardíaca',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img240',nome:'Ecocardiograma transesofágico',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img241',nome:'Arteriografia coronariana',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img242',nome:'Ecocardiograma sob estresse',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img243',nome:'Doppler de carótidas',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img244',nome:'Ecocardiograma com Doppler',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img245',nome:'Doppler arterial periférico',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img246',nome:'Ecocardiograma fetal',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img247',nome:'Doppler venoso periférico',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img248',nome:'Angiotomografia coronariana',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img249',nome:'Doppler de aorta',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img250',nome:'Escore de cálcio coronariano',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img251',nome:'Doppler de artérias renais',modalidade:'Imagem cardiológica e vascular',categoria:'Exames',tipo:'diagnostico'},
-  {id:'img252',nome:'Tomografia de coerência óptica (OCT)',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img253',nome:'OCT de mácula',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img254',nome:'OCT de nervo óptico',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img255',nome:'Retinografia',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img256',nome:'Angiofluoresceinografia',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img257',nome:'Angiografia com indocianina verde',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img258',nome:'Ultrassonografia ocular',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames de imagem',tipo:'diagnostico'},
-  {id:'img259',nome:'Biometria ocular',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'},
-  {id:'img260',nome:'Paquimetria corneana',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'},
-  {id:'img261',nome:'Topografia corneana',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'},
-  {id:'img262',nome:'Campimetria visual',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'},
-  {id:'img263',nome:'Gonioscopia',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'},
-  {id:'img264',nome:'Microscopia especular',modalidade:'Exames de imagem oftalmológicos',categoria:'Exames funcionais/complementares',tipo:'funcional'}
-];
+/**
+ * Backup automático diário — SELAH Integrated Clinical Care
+ *
+ * Roda todo dia, sozinha, mesmo que ninguém abra o app. Lê todas as
+ * coleções do Firestore, junta tudo num único arquivo JSON e salva no
+ * Firebase Storage, em backups/backup-selah-AAAA-MM-DD.json.
+ *
+ * Backups com mais de DIAS_PARA_MANTER dias são apagados automaticamente,
+ * para não acumular custo de armazenamento indefinidamente.
+ *
+ * Esta função usa o Admin SDK, que ignora firestore.rules e storage.rules
+ * (por isso consegue ler tudo e escrever em backups/ mesmo essas regras
+ * não dando acesso de escrita a ninguém pelo app).
+ */
+
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
+
+initializeApp();
+
+// Coleções que entram no backup. Se criar uma coleção nova no Firestore
+// mais pra frente, adicione o nome dela aqui também.
+const COLECOES = ["pacientes", "agenda", "usuarios", "auditlog", "config", "contadores"];
+
+const DIAS_PARA_MANTER = 30;
+
+exports.backupDiario = onSchedule(
+  {
+    schedule: "0 3 * * *", // todo dia às 3h
+    timeZone: "America/Asuncion",
+    region: "us-central1",
+    retryCount: 3,
+  },
+  async () => {
+    const db = getFirestore();
+    const bucket = getStorage().bucket();
+
+    const dados = { geradoEm: new Date().toISOString() };
+    for (const colecao of COLECOES) {
+      const snap = await db.collection(colecao).get();
+      dados[colecao] = snap.docs.map((doc) => Object.assign({ id: doc.id }, doc.data()));
+    }
+
+    const dataHoje = new Date().toISOString().slice(0, 10);
+    const caminho = `backups/backup-selah-${dataHoje}.json`;
+    const conteudo = JSON.stringify(dados, null, 2);
+
+    await bucket.file(caminho).save(conteudo, {
+      contentType: "application/json",
+      metadata: { cacheControl: "no-cache" },
+    });
+
+    console.log(`Backup automático salvo em: ${caminho}`);
+
+    // Limpeza de backups antigos (mais de DIAS_PARA_MANTER dias)
+    const [arquivos] = await bucket.getFiles({ prefix: "backups/backup-selah-" });
+    const limite = Date.now() - DIAS_PARA_MANTER * 24 * 60 * 60 * 1000;
+    for (const arquivo of arquivos) {
+      const [meta] = await arquivo.getMetadata();
+      const criadoEm = new Date(meta.timeCreated).getTime();
+      if (criadoEm < limite) {
+        await arquivo.delete().catch((e) => console.error(`Falha ao apagar ${arquivo.name}:`, e));
+      }
+    }
+  }
+);
