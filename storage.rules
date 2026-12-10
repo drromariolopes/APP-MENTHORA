@@ -9,12 +9,28 @@ service firebase.storage {
         firestore.exists(/databases/(default)/documents/usuarios/$(request.auth.uid));
     }
 
+    // Mesma restrição que o Firestore já aplica à coleção /pacientes: só
+    // médico(a) lê/grava dado clínico. Antes, a recepção (temPerfil() mas
+    // não médica) podia ler/baixar anexos do prontuário aqui, mesmo sem poder
+    // ler o documento do paciente no Firestore — inconsistência corrigida.
+    function souMedico() {
+      return temPerfil() &&
+        firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data.perfil == 'medico';
+    }
+
     match /assinaturas/{arquivo} {
       allow read, write: if temPerfil();
     }
 
     match /prontuario/{pacienteId}/{arquivo} {
-      allow read, write: if temPerfil();
+      allow read, write: if souMedico();
+    }
+
+    // Backups automáticos gerados pela Cloud Function agendada (Admin SDK,
+    // ignora estas regras ao escrever). Aqui só liberamos a LEITURA para a
+    // equipe — ninguém escreve aqui pelo app.
+    match /backups/{arquivo} {
+      allow read: if temPerfil();
     }
   }
 }

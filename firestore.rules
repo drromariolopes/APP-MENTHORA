@@ -21,12 +21,58 @@ service cloud.firestore {
       return temPerfil() && meuPerfilFirestore() == 'medico';
     }
 
+    // Admin de verdade (RBAC): campo booleano `admin` no doc de /usuarios/{uid}.
+    // Corrige falha crítica em que qualquer pessoa com perfil podia escrever
+    // no doc de QUALQUER outro usuário (inclusive se auto-promover a médico).
+    function souAdmin() {
+      return temPerfil() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('admin', false) == true;
+    }
+
+    // Campos do prontuário que só podem ser alterados por quem registrou a
+    // última evolução do paciente (espelha a trava "outro profissional" que
+    // já existe na interface — aqui ela vale de verdade, mesmo via API direta).
+    function camposRestritosProntuario() {
+      return ['alergias','medicamentosAtuais','antecedentesPatologicos',
+              'antecedentesFamiliares','tabaco','alcool','ativFisica','sono',
+              'encaminhamentos'];
+    }
+    function ultimaEvolucao() {
+      let evos = resource.data.get('evolucoes', []);
+      let n = evos.size();
+      return n > 0 ? evos.get(n-1, null) : null;
+    }
+    // Sem evolução anterior, ou evolução antiga sem autorUid (dado legado que
+    // não dá para conferir): não bloqueia, mantém o comportamento de antes.
+    // Com autorUid registrado: só quem registrou pode mexer nesses campos.
+    function podeEditarCamposRestritos() {
+      let ult = ultimaEvolucao();
+      let autorUid = ult != null ? ult.get('autorUid', null) : null;
+      return autorUid == null || autorUid == request.auth.uid;
+    }
+    function tocaCamposRestritos() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(camposRestritosProntuario());
+    }
+
     match /pacientes/{id} {
-      allow read, write: if souMedico();
+      allow read: if souMedico();
+      allow create: if souMedico();
+      allow update: if souMedico() && (!tocaCamposRestritos() || podeEditarCamposRestritos());
+      allow delete: if souMedico();
     }
 
     match /agenda/{id} {
       allow read, write: if temPerfil();
+    }
+
+    // 'admin' e 'perfil' são campos de privilégio: ninguém pode se auto-conceder
+    // nem alterar esses dois campos no próprio doc — só um admin pode mudá-los,
+    // em QUALQUER doc (inclusive o próprio, mas é o /admin de outra pessoa que
+    // normalmente vai mudar). Isso fecha uma 2ª falha: antes, mesmo o dono de
+    // um perfil comum podia se autoescrever como médico/admin via API direta.
+    function tocaCamposPrivilegiados() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin','perfil']);
     }
 
     match /usuarios/{uid} {
@@ -34,10 +80,18 @@ service cloud.firestore {
       // e a checagem de "sou o primeiro a entrar?" no primeiro login) —
       // são só nome/email/perfil, não dado clínico.
       allow read: if request.auth != null;
-      // só pode escrever quem já tem perfil (admin cadastrando outra pessoa),
-      // ou a própria pessoa criando/mantendo seu primeiro doc (uid == o seu,
-      // usado no bootstrap do primeiro administrador)
-      allow write: if temPerfil() || (request.auth != null && request.auth.uid == uid);
+      // criar um acesso NOVO (cadastrar colega) só pode quem é admin.
+      // (O antigo "bootstrap automático do primeiro login" foi removido: já
+      // existe pelo menos um acesso cadastrado neste app, então esse caminho
+      // não é mais necessário e deixava uma brecha — qualquer conta do Firebase
+      // Auth, mesmo sem nenhum acesso cadastrado ainda, podia se autocriar como
+      // médico/admin. Agora cadastro de acesso é sempre feito por um admin.)
+      allow create: if souAdmin();
+      // editar: um admin pode editar qualquer doc; a própria pessoa pode editar
+      // o seu (nome/email/área de atuação), mas não os campos de privilégio.
+      allow update: if souAdmin() || (request.auth != null && request.auth.uid == uid && !tocaCamposPrivilegiados());
+      // excluir: admin exclui qualquer acesso; a própria pessoa pode excluir o seu.
+      allow delete: if souAdmin() || (request.auth != null && request.auth.uid == uid);
     }
 
     match /auditlog/{id} {
