@@ -101,6 +101,12 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .cal-day .n{font-weight:600;}
 .cal-day .cnt{display:inline-block;margin-top:3px;background:var(--primary);color:var(--ptext);border-radius:999px;font-size:.66rem;padding:1px 6px;}
 .edit-row input, .edit-row select{margin-bottom:6px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.sec-head label{margin:0;}
+.sec-toggle{flex:0 0 auto;white-space:nowrap;}
+.sec-toggle svg{vertical-align:-2px;}
+.sec-block{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;}
+.sec-block:first-of-type{border-top:none;padding-top:0;margin-top:0;}
 </style>
 </head>
 <body>
@@ -314,108 +320,290 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div id="pac-info"></div>
 
       <div class="clinico-only">
-      <div class="field" id="alergias-field" style="margin-top:10px;border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
-        <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
-        <div class="row">
-          <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
-          <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
-          <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+      <div class="sec-block" id="alergias-field" style="border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
+        <div class="sec-head">
+          <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-alergias-toggle" onclick="toggleSecao('sec-alergias')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="alergias-list" style="margin-top:6px;"></div>
+        <div id="sec-alergias">
+          <div class="row">
+            <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
+            <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
+            <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+          </div>
+          <div id="alergias-list" style="margin-top:6px;"></div>
+        </div>
       </div>
 
-      <div class="field">
-        <label data-i18n>Medicamentos em uso</label>
-        <div class="row">
-          <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
-          <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Medicamentos em uso</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-medicamentos-toggle" onclick="toggleSecao('sec-medicamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="medicamentos-list" style="margin-top:6px;"></div>
-        <div id="interacoes-aviso" style="display:none;"></div>
+        <div id="sec-medicamentos">
+          <div class="row">
+            <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
+            <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+          </div>
+          <div id="medicamentos-list" style="margin-top:6px;"></div>
+          <div id="interacoes-aviso" style="display:none;"></div>
+        </div>
       </div>
 
-      <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
-      <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
-      <div class="row">
-        <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
-        <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
-      </div>
-      <div class="row">
-        <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
-        <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
-      </div>
-      <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
-
-      <div class="field" style="margin-top:14px;">
-        <label data-i18n>Encaminhamentos</label>
-        <div class="row">
-          <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
-          <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
-          <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Antecedentes e hábitos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-antecedentes-toggle" onclick="toggleSecao('sec-antecedentes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="encaminhamentos-list" style="margin-top:6px;"></div>
+        <div id="sec-antecedentes">
+          <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
+          <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
+          <div class="row">
+            <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
+            <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
+            <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
+          </div>
+          <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
+        </div>
       </div>
 
-      <div id="rascunho-aviso" style="display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
-      <div class="field" style="margin-top:12px;"><label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
-      <div class="field"><label data-i18n>Valores de laboratório</label>
-        <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
-        <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
-        <div class="lab-list" id="lab-list"></div>
-      </div>
-      <div class="field"><label data-i18n>Sinais vitais</label>
-        <div class="row">
-          <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Encaminhamentos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-encaminhamentos-toggle" onclick="toggleSecao('sec-encaminhamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div class="row">
-          <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
-        </div>
-        <div class="row">
-          <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+        <div id="sec-encaminhamentos">
+          <div class="row">
+            <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
+            <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
+            <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+          </div>
+          <div id="encaminhamentos-list" style="margin-top:6px;"></div>
         </div>
       </div>
-      <details class="lab-group">
-        <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7)</summary>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span> <span class="meta" id="rascunho-salvo-status" style="font-weight:400;"></span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anamnese-toggle" onclick="toggleSecao('sec-anamnese')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anamnese">
+          <div id="rascunho-aviso" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
+          <div class="field"><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Módulo de Psiquiatria</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-psiquiatria-toggle" onclick="toggleSecao('sec-psiquiatria')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-psiquiatria">
+          <div class="field"><label data-i18n>História da doença atual (psiquiátrica)</label><textarea id="psiq-hda" placeholder="Início, evolução, fatores desencadeantes/atenuantes, sintomas-guia..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>Antecedentes psiquiátricos pessoais</label><textarea id="psiq-antpessoal" placeholder="Diagnósticos prévios, internações, tratamentos, tentativas anteriores..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>História familiar psiquiátrica</label><textarea id="psiq-antfam" placeholder="Transtornos mentais, suicídio/tentativa, uso de substâncias na família..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>História psicossocial</label><textarea id="psiq-psicossocial" placeholder="Infância, relacionamentos, trabalho/estudo, rede de apoio, eventos de vida relevantes..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
+
+          <div class="meta" style="margin:10px 0 6px;font-weight:700;" data-i18n>Exame do estado mental</div>
+          <div class="row">
+            <div class="field"><label data-i18n>Aparência e atitude</label><select id="eem-aparencia" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Adequadas</option><option data-i18n>Negligenciada(o)</option><option data-i18n>Hostil/pouco cooperativo(a)</option><option data-i18n>Agitada(o)</option></select></div>
+            <div class="field"><label data-i18n>Consciência</label><select id="eem-consciencia" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Vígil</option><option data-i18n>Sonolento(a)</option><option data-i18n>Rebaixado</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Orientação</label><select id="eem-orientacao" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Orientado(a) auto e alopsiquicamente</option><option data-i18n>Desorientado(a) no tempo</option><option data-i18n>Desorientado(a) no espaço</option><option data-i18n>Desorientado(a) global</option></select></div>
+            <div class="field"><label data-i18n>Memória</label><select id="eem-memoria" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Preservada</option><option data-i18n>Déficit de memória recente</option><option data-i18n>Déficit de memória remota</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Humor</label><select id="eem-humor" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Eutímico</option><option data-i18n>Deprimido</option><option data-i18n>Eufórico/expansivo</option><option data-i18n>Irritável</option><option data-i18n>Ansioso</option></select></div>
+            <div class="field"><label data-i18n>Afeto</label><select id="eem-afeto" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Congruente com o humor</option><option data-i18n>Incongruente com o humor</option><option data-i18n>Embotado/restrito</option><option data-i18n>Lábil</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Pensamento — curso</label><select id="eem-pensamento-curso" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Normal</option><option data-i18n>Acelerado/fuga de ideias</option><option data-i18n>Lentificado</option><option data-i18n>Bloqueio de pensamento</option></select></div>
+            <div class="field"><label data-i18n>Pensamento — conteúdo</label><select id="eem-pensamento-conteudo" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Sem alterações</option><option data-i18n>Ideias delirantes</option><option data-i18n>Ideação obsessiva</option><option data-i18n>Ideias de ruína/culpa</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Sensopercepção</label><select id="eem-sensopercepcao" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Sem alterações</option><option data-i18n>Alucinações auditivas</option><option data-i18n>Alucinações visuais</option><option data-i18n>Outras alterações sensoperceptivas</option></select></div>
+            <div class="field"><label data-i18n>Psicomotricidade</label><select id="eem-psicomotricidade" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Normal</option><option data-i18n>Agitação psicomotora</option><option data-i18n>Lentificação psicomotora</option><option data-i18n>Maneirismos/estereotipias</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Insight (crítica sobre o adoecimento)</label><select id="eem-insight" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Presente</option><option data-i18n>Parcial</option><option data-i18n>Ausente</option></select></div>
+            <div class="field"><label data-i18n>Juízo de realidade</label><select id="eem-juizo" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Preservado</option><option data-i18n>Comprometido</option></select></div>
+          </div>
+          <div class="field"><label data-i18n>Outras observações do exame do estado mental</label><textarea id="eem-obs" data-i18n-ph placeholder="Linguagem, cognição, outras observações..." oninput="agendarSalvarRascunho()"></textarea></div>
+
+          <div class="meta" style="margin:10px 0 6px;font-weight:700;" data-i18n>Avaliação de risco de suicídio/autolesão</div>
+          <div class="field"><label data-i18n>Nível de risco</label><select id="risco-nivel" onchange="agendarSalvarRascunho()"><option value="">—</option><option data-i18n>Ausente</option><option data-i18n>Baixo</option><option data-i18n>Moderado</option><option data-i18n>Alto</option></select></div>
+          <div class="field"><label data-i18n>Ideação, plano, intenção, tentativas prévias, fatores de risco/proteção e conduta adotada</label><textarea id="risco-detalhes" data-i18n-ph placeholder="Descreva a avaliação clínica do risco e a conduta tomada..." oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="meta" style="font-size:.78rem;" data-i18n>Observação: esta seção registra a avaliação clínica própria do profissional. A escala C-SSRS (Columbia) é protegida e exige registro/licenciamento em cssrs.columbia.edu — não está reproduzida aqui.</div>
+
+          <div class="meta" style="margin:10px 0 6px;font-weight:700;" data-i18n>Rastreio de episódios de humor elevado</div>
+          <div id="rastreio-humor-itens">
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-0"> <span data-i18n>Período em que a energia ficou bem acima do habitual</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-1"> <span data-i18n>Necessidade de sono muito menor que o normal, sem sentir cansaço</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-2"> <span data-i18n>Falou mais rápido ou mais alto que o costume</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-3"> <span data-i18n>Pensamentos acelerados, difíceis de conter</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-4"> <span data-i18n>Ficou mais facilmente distraído(a)</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-5"> <span data-i18n>Envolveu-se em atividades ou gastos de forma exagerada/arriscada</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-6"> <span data-i18n>Autoestima ou autoconfiança muito elevada</span></label>
+            <label style="display:block;margin-bottom:3px;"><input type="checkbox" id="rh-item-7"> <span data-i18n>Aumento da atividade social ou sexual fora do habitual</span></label>
+            <div class="row" style="margin-top:6px;">
+              <div class="field"><label data-i18n>Os sintomas ocorreram ao mesmo tempo?</label><select id="rh-simultaneo"><option value="">—</option><option value="sim" data-i18n>Sim</option><option value="nao" data-i18n>Não</option></select></div>
+              <div class="field"><label data-i18n>Impacto no funcionamento (trabalho, finanças, relações)</label><select id="rh-impacto"><option value="">—</option><option value="nenhum" data-i18n>Nenhum</option><option value="leve" data-i18n>Leve</option><option value="moderado" data-i18n>Moderado</option><option value="grave" data-i18n>Grave</option></select></div>
+            </div>
+            <button type="button" class="btn small" onclick="calcRastreioHumor()">Calcular e adicionar</button>
+            <div id="rastreio-humor-resultado" style="margin-top:6px;font-size:.85rem;"></div>
+          </div>
+          <div class="meta" style="font-size:.78rem;" data-i18n>Lista de verificação própria deste aplicativo — não é o MDQ (Mood Disorder Questionnaire), que é protegido por direitos autorais e exige permissão da DBSA/University of Texas Southwestern para reprodução.</div>
+
+          <div class="field"><label data-i18n>Hipótese diagnóstica complementar (CID-11)</label><input id="pac-cid11" data-i18n-ph placeholder="Ex: 6A70 Transtorno depressivo..." oninput="agendarSalvarRascunho()"></div>
+          <div class="field"><label data-i18n>Plano terapêutico</label><textarea id="pac-plano-terapeutico" data-i18n-ph placeholder="Farmacológico, psicoterapia, encaminhamentos, orientações..." oninput="agendarSalvarRascunho()"></textarea></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Valores de laboratório</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-laboratorio-toggle" onclick="toggleSecao('sec-laboratorio')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-laboratorio">
+          <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
+          <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
+          <div class="lab-list" id="lab-list"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Sinais vitais</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-sinais-toggle" onclick="toggleSecao('sec-sinais')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-sinais">
+          <div class="row">
+            <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+          </div>
+        </div>
+      </div>
+      <details class="lab-group sec-block">
+        <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)</summary>
         <div style="padding:8px 4px;">
           <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
           <button type="button" class="btn small secondary" id="btn-escala-gad7" onclick="toggleEscala('gad7')">GAD-7</button>
+          <button type="button" class="btn small secondary" id="btn-escala-auditc" onclick="toggleAuditC()">AUDIT-C</button>
           <div id="escala-phq9" style="display:none;margin-top:10px;"></div>
           <div id="escala-gad7" style="display:none;margin-top:10px;"></div>
+          <div id="escala-auditc" style="display:none;margin-top:10px;"></div>
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
       </details>
-      <div class="field"><label data-i18n>Exames de imagem — resultado</label><textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
-        <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
-        <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
-        <div id="cid-selecionados" style="margin-top:6px;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Central de Diagnóstico por Imagem (MENTHORA)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-central-imagem-toggle" onclick="toggleSecao('sec-central-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-central-imagem">
+          <div class="meta" style="margin-bottom:6px;">Módulo independente e expansível — busca no catálogo de 264 exames/procedimentos de imagem. Integração futura com DICOM/PACS (visualização de imagens diretamente no app) está planejada, mas ainda não implementada.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <input id="img-search" style="flex:1;min-width:180px;" placeholder="Buscar por exame, modalidade ou região (ex: tórax, RM, ultrassom)" data-i18n-ph oninput="renderImgList()">
+            <select id="img-tipo-filtro" onchange="renderImgList()" style="max-width:220px;">
+              <option value="todos">Todos os tipos</option>
+              <option value="diagnostico">Exames de imagem</option>
+              <option value="procedimento_guiado">Procedimentos guiados por imagem</option>
+              <option value="funcional">Exames funcionais/complementares</option>
+            </select>
+          </div>
+          <div class="lab-list" id="img-list" style="max-height:180px;"></div>
+          <div id="img-selecionados" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <div class="field"><label data-i18n>Anexar arquivos a esta consulta</label>
-        <input type="file" id="anexo-file" onchange="anexarArquivo()">
-        <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
-        <div id="anexos-list" style="margin-top:6px;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Exames de imagem — resultado</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-imagem-toggle" onclick="toggleSecao('sec-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-imagem">
+          <textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea>
+        </div>
       </div>
-      <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
-      <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
-      <div id="historico-pdf-wrap" style="margin-top:14px;">
-        <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
-        <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
-        <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
-        <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
-        <div id="historico-print" style="display:none;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-diagnostico-toggle" onclick="toggleSecao('sec-diagnostico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-diagnostico">
+          <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
+          <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
+          <div id="cid-selecionados" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <div id="pac-grafico"></div>
-      <div id="pac-evolucoes"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Anexar arquivos a esta consulta</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anexos-toggle" onclick="toggleSecao('sec-anexos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anexos">
+          <input type="file" id="anexo-file" onchange="anexarArquivo()">
+          <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
+          <div id="anexos-list" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
+        <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Histórico em PDF</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-historico-toggle" onclick="toggleSecao('sec-historico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-historico">
+          <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
+          <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
+          <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
+          <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
+          <div id="historico-print" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Gráfico de evolução</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-grafico-toggle" onclick="toggleSecao('sec-grafico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-grafico"><div id="pac-grafico"></div></div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Consultas anteriores</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-evolucoes-toggle" onclick="toggleSecao('sec-evolucoes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-evolucoes"><div id="pac-evolucoes"></div></div>
+      </div>
       </div>
     </div>
   </div>
@@ -487,6 +675,10 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <button class="btn secondary" data-i18n onclick="salvarPDF()">Salvar PDF</button>
       <a class="btn secondary" id="doc-imprimir-link" data-i18n href="#" target="_blank" rel="noopener" onclick="return prepararImpressao();">Imprimir</a>
       <div class="doc-preview" id="doc-preview-box" style="display:none;"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+        <button class="btn" data-i18n onclick="encerrarAtendimento()">Encerrar atendimento</button>
+        <div class="note" data-i18n style="margin-top:6px;">Marca a consulta como concluída e volta para a aba Agendados, pronta para iniciar o próximo atendimento.</div>
+      </div>
     </div>
     <div class="note" data-i18n>Documento gerado localmente, sem assinatura digital — confira os dados antes de entregar ao paciente.</div>
   </div>
@@ -556,7 +748,6 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
 <div id="doc-print"></div>
 
-<script src="cid10.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -571,7 +762,38 @@ const firebaseConfig = {
   messagingSenderId: "527636576046",
   appId: "1:527636576046:web:0fe97ab16fd5d5929d2cbf"
 };
-let db=null, patients={}, selectedPacId=null;
+let db=null, patients={}, selectedPacId=null, pacInfoAberto=true;
+function togglePacInfoDetalhes(){
+  pacInfoAberto = !pacInfoAberto;
+  const body=document.getElementById('pac-info-detalhes');
+  const btn=document.getElementById('pac-info-toggle-btn');
+  if(body) body.style.display = pacInfoAberto ? 'block' : 'none';
+  if(btn) btn.innerHTML = pacInfoAberto
+    ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+    : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir';
+}
+// ---------- Minimizar/expandir seções do prontuário (genérico) ----------
+const SVG_CHEV_UP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+const SVG_CHEV_DOWN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const SECOES_MINIMIZADAS = new Set(JSON.parse(localStorage.getItem('secoesMinimizadas')||'[]'));
+function aplicarEstadoSecao(id){
+  const body=document.getElementById(id);
+  const btn=document.getElementById(id+'-toggle');
+  if(!body) return;
+  const minimizado = SECOES_MINIMIZADAS.has(id);
+  body.style.display = minimizado ? 'none' : '';
+  if(btn) btn.innerHTML = minimizado ? (SVG_CHEV_DOWN+' Expandir') : (SVG_CHEV_UP+' Minimizar');
+}
+function toggleSecao(id){
+  const body=document.getElementById(id);
+  if(!body) return;
+  if(SECOES_MINIMIZADAS.has(id)) SECOES_MINIMIZADAS.delete(id); else SECOES_MINIMIZADAS.add(id);
+  localStorage.setItem('secoesMinimizadas', JSON.stringify([...SECOES_MINIMIZADAS]));
+  aplicarEstadoSecao(id);
+}
+function aplicarEstadoTodasSecoes(){
+  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-psiquiatria','sec-laboratorio','sec-sinais','sec-central-imagem','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
+}
 let usuariosTodos=[];
 let usuarioEditando=null;
 let auth=null;
@@ -655,7 +877,91 @@ const DICIONARIO_ES = {
   "Endereço": "Dirección",
   "Entrar": "Ingresar",
   "Envie o questionário direto de cada agendamento abaixo, usando o email/WhatsApp já cadastrado. A mensagem traz o link do Google Forms (": "Envíe el cuestionario directamente desde cada cita a continuación, usando el email/WhatsApp ya registrado. El mensaje incluye el enlace de Google Forms (",
-  "Escalas clínicas (PHQ-9 / GAD-7)": "Escalas clínicas (PHQ-9 / GAD-7)",
+  "Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)": "Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)",
+  "Módulo de Psiquiatria": "Módulo de Psiquiatría",
+  "História da doença atual (psiquiátrica)": "Historia de la enfermedad actual (psiquiátrica)",
+  "Antecedentes psiquiátricos pessoais": "Antecedentes psiquiátricos personales",
+  "História familiar psiquiátrica": "Historia familiar psiquiátrica",
+  "História psicossocial": "Historia psicosocial",
+  "Exame do estado mental": "Examen del estado mental",
+  "Aparência e atitude": "Apariencia y actitud",
+  "Adequadas": "Adecuadas",
+  "Negligenciada(o)": "Descuidada(o)",
+  "Hostil/pouco cooperativo(a)": "Hostil/poco cooperativo(a)",
+  "Agitada(o)": "Agitada(o)",
+  "Consciência": "Consciencia",
+  "Vígil": "Vigil",
+  "Sonolento(a)": "Somnoliento(a)",
+  "Rebaixado": "Disminuido",
+  "Orientação": "Orientación",
+  "Orientado(a) auto e alopsiquicamente": "Orientado(a) en sí mismo(a) y en el entorno",
+  "Desorientado(a) no tempo": "Desorientado(a) en el tiempo",
+  "Desorientado(a) no espaço": "Desorientado(a) en el espacio",
+  "Desorientado(a) global": "Desorientado(a) global",
+  "Memória": "Memoria",
+  "Preservada": "Preservada",
+  "Déficit de memória recente": "Déficit de memoria reciente",
+  "Déficit de memória remota": "Déficit de memoria remota",
+  "Humor": "Estado de ánimo",
+  "Eutímico": "Eutímico",
+  "Deprimido": "Deprimido",
+  "Eufórico/expansivo": "Eufórico/expansivo",
+  "Irritável": "Irritable",
+  "Ansioso": "Ansioso",
+  "Afeto": "Afecto",
+  "Congruente com o humor": "Congruente con el estado de ánimo",
+  "Incongruente com o humor": "Incongruente con el estado de ánimo",
+  "Embotado/restrito": "Embotado/restringido",
+  "Lábil": "Lábil",
+  "Pensamento — curso": "Pensamiento — curso",
+  "Normal": "Normal",
+  "Acelerado/fuga de ideias": "Acelerado/fuga de ideas",
+  "Lentificado": "Enlentecido",
+  "Bloqueio de pensamento": "Bloqueo del pensamiento",
+  "Pensamento — conteúdo": "Pensamiento — contenido",
+  "Sem alterações": "Sin alteraciones",
+  "Ideias delirantes": "Ideas delirantes",
+  "Ideação obsessiva": "Ideación obsesiva",
+  "Ideias de ruína/culpa": "Ideas de ruina/culpa",
+  "Sensopercepção": "Sensopercepción",
+  "Alucinações auditivas": "Alucinaciones auditivas",
+  "Alucinações visuais": "Alucinaciones visuales",
+  "Outras alterações sensoperceptivas": "Otras alteraciones sensoperceptivas",
+  "Psicomotricidade": "Psicomotricidad",
+  "Agitação psicomotora": "Agitación psicomotora",
+  "Lentificação psicomotora": "Enlentecimiento psicomotor",
+  "Maneirismos/estereotipias": "Manierismos/estereotipias",
+  "Insight (crítica sobre o adoecimento)": "Insight (conciencia de enfermedad)",
+  "Presente": "Presente",
+  "Parcial": "Parcial",
+  "Ausente": "Ausente",
+  "Juízo de realidade": "Juicio de realidad",
+  "Comprometido": "Comprometido",
+  "Outras observações do exame do estado mental": "Otras observaciones del examen del estado mental",
+  "Avaliação de risco de suicídio/autolesão": "Evaluación de riesgo de suicidio/autolesión",
+  "Nível de risco": "Nivel de riesgo",
+  "Baixo": "Bajo",
+  "Moderado": "Moderado",
+  "Alto": "Alto",
+  "Ideação, plano, intenção, tentativas prévias, fatores de risco/proteção e conduta adotada": "Ideación, plan, intención, intentos previos, factores de riesgo/protección y conducta adoptada",
+  "Observação: esta seção registra a avaliação clínica própria do profissional. A escala C-SSRS (Columbia) é protegida e exige registro/licenciamento em cssrs.columbia.edu — não está reproduzida aqui.": "Observación: esta sección registra la evaluación clínica propia del profesional. La escala C-SSRS (Columbia) está protegida y requiere registro/licencia en cssrs.columbia.edu — no está reproducida aquí.",
+  "Rastreio de episódios de humor elevado": "Tamizaje de episodios de ánimo elevado",
+  "Período em que a energia ficou bem acima do habitual": "Período en que la energía estuvo muy por encima de lo habitual",
+  "Necessidade de sono muito menor que o normal, sem sentir cansaço": "Necesidad de dormir mucho menos de lo normal, sin sentir cansancio",
+  "Falou mais rápido ou mais alto que o costume": "Habló más rápido o más alto que de costumbre",
+  "Pensamentos acelerados, difíceis de conter": "Pensamientos acelerados, difíciles de contener",
+  "Ficou mais facilmente distraído(a)": "Se distrajo con más facilidad",
+  "Envolveu-se em atividades ou gastos de forma exagerada/arriscada": "Se involucró en actividades o gastos de forma exagerada/arriesgada",
+  "Autoestima ou autoconfiança muito elevada": "Autoestima o autoconfianza muy elevada",
+  "Aumento da atividade social ou sexual fora do habitual": "Aumento de la actividad social o sexual fuera de lo habitual",
+  "Os sintomas ocorreram ao mesmo tempo?": "¿Los síntomas ocurrieron al mismo tiempo?",
+  "Sim": "Sí",
+  "Não": "No",
+  "Impacto no funcionamento (trabalho, finanças, relações)": "Impacto en el funcionamiento (trabajo, finanzas, relaciones)",
+  "Nenhum": "Ninguno",
+  "Lista de verificação própria deste aplicativo — não é o MDQ (Mood Disorder Questionnaire), que é protegido por direitos autorais e exige permissão da DBSA/University of Texas Southwestern para reprodução.": "Lista de verificación propia de esta aplicación — no es el MDQ (Mood Disorder Questionnaire), que está protegido por derechos de autor y requiere permiso de la DBSA/University of Texas Southwestern para su reproducción.",
+  "Hipótese diagnóstica complementar (CID-11)": "Hipótesis diagnóstica complementaria (CIE-11)",
+  "Plano terapêutico": "Plan terapéutico",
   "Esqueci minha senha": "Olvidé mi contraseña",
   "Estado civil": "Estado civil",
   "Estado/Departamento": "Estado/Departamento",
@@ -731,6 +1037,14 @@ const DICIONARIO_ES = {
   "— escolha —": "— elegir —"
 };
 const DICIONARIO_ES_PH = {
+  "Início, evolução, fatores desencadeantes/atenuantes, sintomas-guia...": "Inicio, evolución, factores desencadenantes/atenuantes, síntomas guía...",
+  "Diagnósticos prévios, internações, tratamentos, tentativas anteriores...": "Diagnósticos previos, internaciones, tratamientos, intentos anteriores...",
+  "Transtornos mentais, suicídio/tentativa, uso de substâncias na família...": "Trastornos mentales, suicidio/intento, uso de sustancias en la familia...",
+  "Infância, relacionamentos, trabalho/estudo, rede de apoio, eventos de vida relevantes...": "Infancia, relaciones, trabajo/estudio, red de apoyo, eventos de vida relevantes...",
+  "Linguagem, cognição, outras observações...": "Lenguaje, cognición, otras observaciones...",
+  "Descreva a avaliação clínica do risco e a conduta tomada...": "Describa la evaluación clínica del riesgo y la conducta adoptada...",
+  "Ex: 6A70 Transtorno depressivo...": "Ej: 6A70 Trastorno depresivo...",
+  "Farmacológico, psicoterapia, encaminhamentos, orientações...": "Farmacológico, psicoterapia, derivaciones, orientaciones...",
   "Altura (cm)": "Altura (cm)",
   "copie do Firebase Console → Authentication": "copie desde Firebase Console → Authentication",
   "o mesmo email usado no Firebase": "el mismo email usado en Firebase",
@@ -882,7 +1196,9 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
     db = firebase.firestore();
     try{ storage = firebase.storage(); }catch(e){ console.error('Storage indisponível', e); }
     watchAgenda();
-    watchPacientes();
+    // watchPacientes() (prontuários) é chamado só depois de confirmar que o
+    // perfil é "medico" — recepcionista não deve nem baixar esses dados do
+    // Firestore para o navegador, não só deixar de vê-los na tela.
     watchUsuarios();
     watchAuditoria();
     watchConfigDocumentos();
@@ -890,7 +1206,9 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
     try{
       const snap = await db.doc('usuarios/'+fbUser.uid).get();
       if(snap && snap.exists){
-        entrarComoUsuario(Object.assign({uid: fbUser.uid}, snap.data()));
+        const dadosUsuario = Object.assign({uid: fbUser.uid}, snap.data());
+        if(dadosUsuario.perfil==='medico') watchPacientes();
+        entrarComoUsuario(dadosUsuario);
       } else {
         // Primeiro acesso de todos: ninguém tem perfil ainda — esta pessoa
         // vira automaticamente o primeiro administrador (perfil médico).
@@ -898,6 +1216,7 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
         if(algumPerfil.docs.length===0){
           const dadosBootstrap = { nome: fbUser.email, email: fbUser.email, perfil: 'medico' };
           await db.doc('usuarios/'+fbUser.uid).set(dadosBootstrap);
+          watchPacientes();
           entrarComoUsuario(Object.assign({uid: fbUser.uid}, dadosBootstrap));
         } else {
           erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
@@ -993,6 +1312,9 @@ async function logout(){
 
 // ---------- AGENDA ----------
 let agendaTodos=[];
+// Guarda qual agendamento está sendo atendido no momento, para que o botão
+// "Encerrar atendimento" (aba Documentos) saiba qual marcar como concluído.
+let agendaIdEmAtendimento=null;
 function watchAgenda(){
   db.collection('agenda').orderBy('data','asc').onSnapshot(snap=>{
     agendaTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
@@ -1082,6 +1404,7 @@ function renderAgendadosList(){
           <option value="agendado" ${a.status==='agendado'?'selected':''}>Agendado</option>
           <option value="espera" ${a.status==='espera'?'selected':''}>Em espera</option>
           <option value="atendimento" ${a.status==='atendimento'?'selected':''}>Em atendimento</option>
+          <option value="atendido" ${a.status==='atendido'?'selected':''}>Atendido</option>
           <option value="concluido" ${a.status==='concluido'?'selected':''}>Concluído</option>
           <option value="cancelado" ${a.status==='cancelado'?'selected':''}>Cancelado</option>
         </select>
@@ -1097,7 +1420,7 @@ function renderAgendadosList(){
         </div>
       </div>`;
     }
-    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', concluido:'concluído', cancelado:'cancelado'};
+    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', atendido:'atendido', concluido:'concluído', cancelado:'cancelado'};
     const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : (a.status==='espera'||a.status==='atendimento') ? '#b8860b' : 'var(--primary)';
     const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
     const amanhaIso = amanha.toISOString().slice(0,10);
@@ -1118,6 +1441,7 @@ function renderAgendadosList(){
         <button type="button" class="btn small secondary clinico-only" data-act="espera" data-id="${a.id}">Em espera</button>
         <button type="button" class="btn small secondary clinico-only" data-act="atendimento" data-id="${a.id}">Em atendimento</button>
         <button type="button" class="btn small clinico-only" data-act="atender" data-id="${a.id}">Atender</button>
+        <button type="button" class="btn small secondary clinico-only" data-act="atendido" data-id="${a.id}">Atendido</button>
         ${hrefConfEmail?`<a class="btn small secondary" href="${esc(hrefConfEmail)}" target="_blank" rel="noopener">Confirmar por email</a>`:`<button type="button" class="btn small secondary" disabled title="Sem email cadastrado">Confirmar por email</button>`}
         ${hrefConfWhats?`<a class="btn small secondary" href="${esc(hrefConfWhats)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>`:`<button type="button" class="btn small secondary" disabled title="Sem WhatsApp cadastrado">Confirmar por WhatsApp</button>`}
         ${precisaLembrete&&hrefLembEmail?`<a class="btn small" data-act="lembrete-click" data-id="${a.id}" href="${esc(hrefLembEmail)}" target="_blank" rel="noopener">Lembrete por email</a>`:''}
@@ -1136,6 +1460,7 @@ function renderAgendadosList(){
       if(btn.dataset.act==='atender') atenderPaciente(item.paciente, id);
       else if(btn.dataset.act==='espera') setStatus(id,'espera');
       else if(btn.dataset.act==='atendimento') setStatus(id,'atendimento');
+      else if(btn.dataset.act==='atendido') setStatus(id,'atendido');
       else if(btn.dataset.act==='editar') editarAgendado(id);
       else if(btn.dataset.act==='excluir') cliqueConfirmar(btn,'Confirmar exclusão?',function(){ delAgenda(id); });
       else if(btn.dataset.act==='salvar') salvarEdicaoAgendado(id, btn.closest('.list-item'));
@@ -1448,6 +1773,15 @@ function alternarPreviewQuestionario(){
   pre.style.display='block';
 }
 function setStatus(id,status){ db.doc('agenda/'+id).update({status}); }
+// Encerra o atendimento atual (aba Documentos): marca o agendamento correspondente
+// como "concluído" e volta para a aba Agendados, pronta para iniciar o próximo.
+function encerrarAtendimento(){
+  if(agendaIdEmAtendimento){
+    setStatus(agendaIdEmAtendimento, 'concluido');
+    agendaIdEmAtendimento = null;
+  }
+  irParaAba('agendados');
+}
 function delAgenda(id){ db.doc('agenda/'+id).delete(); }
 // Confirmação de exclusão sem depender de window.confirm (bloqueado no sandbox do artifact):
 // primeiro clique "arma" o elemento (muda o texto por alguns segundos), segundo clique dentro
@@ -1733,6 +2067,7 @@ function irParaAba(nome){
   document.getElementById('panel-'+nome).style.display='block';
 }
 function atenderPaciente(nomePaciente, agendaId){
+  if(agendaId){ setStatus(agendaId, 'atendido'); agendaIdEmAtendimento = agendaId; }
   irParaAba('prontuario');
   const alvo=(nomePaciente||'').trim().toLowerCase();
   const id = Object.keys(patients).find(k=> (patients[k].nome||'').trim().toLowerCase()===alvo );
@@ -1778,6 +2113,7 @@ function watchPacientes(){
         renderPacDetail();
         renderLabList();
         renderCidList(); renderCidSelecionados();
+        renderImgList(); renderImgSelecionados();
       } else {
         renderPacDetail();
       }
@@ -1836,12 +2172,13 @@ function selectPaciente(){
   selectedPacId = document.getElementById('pac-select').value;
   anexosPendentes=[]; const anexoStatus=document.getElementById('anexo-status'); if(anexoStatus) anexoStatus.style.display='none';
   const box=document.getElementById('pac-detail');
-  if(!selectedPacId){ box.style.display='none'; return; }
+  if(!selectedPacId){ box.style.display='none'; exibirStatusRascunho(''); return; }
   box.style.display='block';
   carregarRascunho(patients[selectedPacId]);
   renderPacDetail();
   renderLabList();
   renderCidList(); renderCidSelecionados();
+  renderImgList(); renderImgSelecionados();
   renderAnexosPendentes();
 }
 const EXAMES=[['Hemácias (eritrócitos)','Hemograma','milhões/mm³','Série Vermelha'],['Hemoglobina','Hemograma','g/dL','Série Vermelha'],['Hematócrito','Hemograma','%','Série Vermelha'],['VCM','Hemograma','fL','Série Vermelha'],['HCM','Hemograma','pg','Série Vermelha'],['CHCM','Hemograma','g/dL','Série Vermelha'],['RDW','Hemograma','%','Série Vermelha'],['Leucócitos totais','Hemograma','/mm³','Série Branca'],['Neutrófilos segmentados','Hemograma','% ou /mm³','Série Branca'],['Bastões','Hemograma','%','Série Branca'],['Eosinófilos','Hemograma','%','Série Branca'],['Basófilos','Hemograma','%','Série Branca'],['Linfócitos','Hemograma','%','Série Branca'],['Monócitos','Hemograma','%','Série Branca'],['Plaquetas','Hemograma','/mm³','Plaquetas'],['VPM (Volume Plaquetário Médio)','Hemograma','fL','Plaquetas'],['Reticulócitos','Sangue','% e contagem absoluta'],['VHS','Sangue','mm/h'],['Proteína C reativa (PCR)','Sangue','mg/L ou mg/dL'],['Procalcitonina','Sangue','ng/mL'],['Ferritina','Sangue','ng/mL ou µg/L'],['Ferro sérico','Sangue','µg/dL ou µmol/L'],['Transferrina','Sangue','mg/dL'],['Capacidade total de ligação do ferro (TIBC)','Sangue','µg/dL'],['Índice de saturação da transferrina','Sangue','%'],['TP (Tempo de Protrombina)','TP/INR','segundos'],['INR','TP/INR','razão'],['TTPa','Sangue','segundos'],['Fibrinogênio','Sangue','mg/dL ou g/L'],['D-dímero','Sangue','ng/mL FEU ou DDU'],['Glicose em jejum','Sangue','mg/dL ou mmol/L'],['Hemoglobina glicada (HbA1c)','Sangue','% ou mmol/mol'],['Insulina','Sangue','µUI/mL ou pmol/L'],['Peptídeo C','Sangue','ng/mL ou nmol/L'],['Ureia','Sangue','mg/dL ou mmol/L'],['Creatinina','Sangue','mg/dL ou µmol/L'],['eTFG (CKD-EPI)','Sangue/dado calculado','mL/min/1,73 m²'],['Ácido úrico','Sangue','mg/dL ou µmol/L'],['Colesterol total','Sangue','mg/dL ou mmol/L'],['HDL-colesterol','Sangue','mg/dL ou mmol/L'],['LDL-colesterol','Sangue','mg/dL ou mmol/L'],['Triglicerídeos','Sangue','mg/dL ou mmol/L'],['Sódio','Sangue','mmol/L ou mEq/L'],['Potássio','Sangue','mmol/L ou mEq/L'],['Cloro','Sangue','mmol/L ou mEq/L'],['Cálcio total','Sangue','mg/dL ou mmol/L'],['Cálcio ionizado','Sangue','mmol/L'],['Magnésio','Sangue','mg/dL ou mmol/L'],['Fósforo','Sangue','mg/dL ou mmol/L'],['Albumina','Sangue','g/dL ou g/L'],['Proteínas totais','Sangue','g/dL ou g/L'],['AST/TGO','Sangue','U/L'],['ALT/TGP','Sangue','U/L'],['GGT','Sangue','U/L'],['Fosfatase alcalina','Sangue','U/L'],['Bilirrubina total','Bilirrubina — Frações','mg/dL'],['Bilirrubina direta','Bilirrubina — Frações','mg/dL'],['Bilirrubina indireta','Bilirrubina — Frações','mg/dL'],['LDH','Sangue','U/L'],['CK total','Sangue','U/L'],['CK-MB','Sangue','ng/mL ou U/L'],['Troponina I ou T de alta sensibilidade','Sangue','ng/L ou unidade do ensaio'],['BNP/NT-proBNP','Sangue','pg/mL ou ng/L'],['HIV 1/2 Ag/Ac','Sangue','Índice/qualitativo'],['HBsAg','Sangue','Qualitativo'],['Anti-HBs','Sangue','mUI/mL'],['Anti-HBc total','Sangue','Qualitativo'],['Anti-HCV','Sangue','Qualitativo'],['VDRL/RPR','Sangue','Título'],['Dengue NS1','Sangue','Qualitativo'],['Dengue IgM/IgG','Sangue','Qualitativo/índice'],['COVID-19 PCR/NAAT','Swab respiratório','Qualitativo'],['Influenza A/B','Swab respiratório','Qualitativo'],['Densidade urinária','EAS — Urina tipo I','—'],['pH urinário','EAS — Urina tipo I','—'],['Proteínas (urina)','EAS — Urina tipo I','mg/dL'],['Glicose (urina)','EAS — Urina tipo I','mg/dL'],['Cetonas (urina)','EAS — Urina tipo I','—'],['Sangue/Hemoglobina (urina)','EAS — Urina tipo I','—'],['Nitrito','EAS — Urina tipo I','—'],['Leucócitos (urina)','EAS — Urina tipo I','/campo'],['Hemácias (urina)','EAS — Urina tipo I','/campo'],['Sedimento (cilindros, cristais, células)','EAS — Urina tipo I','descrição'],['Contagem de colônias (UFC/mL)','Urocultura','UFC/mL'],['Agente identificado / Antibiograma','Urocultura','descrição'],['Relação albumina/creatinina urinária (RAC)','Urina','mg/g ou mg/mmol'],['Proteinúria de 24 horas','Urina','mg/24 h ou g/24 h'],['Creatinina urinária','Urina','mg/dL ou mg/24 h'],['Clearance de creatinina','Sangue e urina','mL/min'],['Beta-hCG urinário','Urina','Qualitativo'],['Osmolalidade urinária','Urina','mOsm/kg'],['TSH','Sangue','µUI/mL ou mUI/L'],['T4 livre','Sangue','ng/dL ou pmol/L'],['T4 total','Sangue','µg/dL ou nmol/L'],['T3 livre','Sangue','pg/mL ou pmol/L'],['Anti-TPO','Sangue','UI/mL'],['Anti-tireoglobulina','Sangue','UI/mL'],['Cortisol','Sangue','µg/dL ou nmol/L'],['ACTH','Sangue','pg/mL ou pmol/L'],['Testosterona total','Sangue','ng/dL ou nmol/L'],['Testosterona livre','Sangue','pg/mL ou pmol/L'],['SHBG','Sangue','nmol/L'],['Estradiol (E2)','Sangue','pg/mL ou pmol/L'],['Progesterona','Sangue','ng/mL ou nmol/L'],['FSH','Sangue','mUI/mL ou UI/L'],['LH','Sangue','mUI/mL ou UI/L'],['Prolactina','Sangue','ng/mL ou mUI/L'],['PTH intacto','Sangue','pg/mL ou pmol/L'],['Aldosterona','Sangue','ng/dL ou pmol/L'],['Renina','Sangue','ng/mL/h ou mUI/L'],['IGF-1','Sangue','ng/mL'],['GH','Sangue','ng/mL'],['AMH','Sangue','ng/mL ou pmol/L'],['17-OH-progesterona','Sangue','ng/dL ou nmol/L'],['25-OH vitamina D','Sangue','ng/mL ou nmol/L'],['Vitamina B12','Sangue','pg/mL ou pmol/L'],['Ácido fólico (folato)','Sangue','ng/mL ou nmol/L'],['Vitamina B1 (tiamina)','Sangue','unidade do laboratório'],['Vitamina B6 (PLP)','Sangue','ng/mL ou nmol/L'],['Vitamina A (retinol)','Sangue','µg/dL ou µmol/L'],['Vitamina E (alfa-tocoferol)','Sangue','mg/L ou µmol/L'],['Vitamina C','Sangue','mg/dL ou µmol/L'],['Zinco','Sangue','µg/dL ou µmol/L'],['Cobre','Sangue','µg/dL ou µmol/L'],['Selênio','Sangue','µg/L'],['Homocisteína','Sangue','µmol/L']];
@@ -1961,10 +2298,30 @@ function renderExamesSolicitar(){
   renderExamesSelecionadosList();
 }
 let cidSelecionados=[];
+// Carregamento sob demanda do cid10.js (941KB) — só baixa quando o usuário
+// realmente usa a busca de CID-10/CIE-10, em vez de sempre no carregamento da página.
+let cid10Carregado=(typeof CID10!=='undefined'), cid10Carregando=null;
+function garantirCid10(){
+  if(cid10Carregado) return Promise.resolve();
+  if(cid10Carregando) return cid10Carregando;
+  cid10Carregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='cid10.js';
+    s.onload=()=>{ cid10Carregado=true; resolve(); };
+    s.onerror=()=>{ cid10Carregando=null; reject(new Error('Falha ao carregar cid10.js')); };
+    document.head.appendChild(s);
+  });
+  return cid10Carregando;
+}
 function renderCidList(){
   const term=(document.getElementById('cid-search').value||'').trim().toLowerCase();
   const list=document.getElementById('cid-list');
   if(!term){ list.innerHTML=''; return; }
+  if(!cid10Carregado){
+    list.innerHTML='<div class="lab-empty">Carregando base de CID-10/CIE-10…</div>';
+    garantirCid10().then(renderCidList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar a base de CID-10/CIE-10. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
   const matches=[];
   for(let i=0;i<CID10.length && matches.length<80;i++){
     const ex=CID10[i];
@@ -1989,6 +2346,74 @@ function removeCid(codigo){
 function renderCidSelecionados(){
   const el=document.getElementById('cid-selecionados');
   el.innerHTML = cidSelecionados.map(s=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.codigo)} — ${esc(s.descricao)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeCid('${s.codigo}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') || '<span class="meta">Nenhum diagnóstico selecionado.</span>';
+}
+// ---------- CENTRAL DE DIAGNÓSTICO POR IMAGEM (MENTHORA) ----------
+// Módulo independente: busca no catálogo CENTRAL_IMAGEM (imagem.js, 264 itens)
+// classificado por tipo (diagnostico / procedimento_guiado / funcional) para manter
+// a separação entre exames de imagem, procedimentos guiados por imagem e exames
+// funcionais/complementares. Pensado para expansão futura (metadados de protocolo,
+// contraste, lateralidade) e integração futura com DICOM/PACS.
+let imgExamesSelecionados=[];
+const IMG_TIPO_LABEL={procedimento_guiado:'procedimento guiado por imagem', funcional:'exame funcional/complementar'};
+// Carregamento sob demanda do imagem.js (catálogo de 264 exames) — só baixa quando
+// o usuário realmente usa a busca da Central de Diagnóstico por Imagem.
+let imgCatalogoCarregado=(typeof CENTRAL_IMAGEM!=='undefined'), imgCatalogoCarregando=null;
+function garantirCatalogoImagem(){
+  if(imgCatalogoCarregado) return Promise.resolve();
+  if(imgCatalogoCarregando) return imgCatalogoCarregando;
+  imgCatalogoCarregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='imagem.js';
+    s.onload=()=>{ imgCatalogoCarregado=true; resolve(); };
+    s.onerror=()=>{ imgCatalogoCarregando=null; reject(new Error('Falha ao carregar imagem.js')); };
+    document.head.appendChild(s);
+  });
+  return imgCatalogoCarregando;
+}
+function renderImgList(){
+  const term=(document.getElementById('img-search').value||'').trim().toLowerCase();
+  const tipoFiltro=document.getElementById('img-tipo-filtro').value;
+  const list=document.getElementById('img-list');
+  if(!term){ list.innerHTML=''; return; }
+  if(!imgCatalogoCarregado){
+    list.innerHTML='<div class="lab-empty">Carregando catálogo de exames de imagem…</div>';
+    garantirCatalogoImagem().then(renderImgList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar o catálogo de imagem. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
+  const base=CENTRAL_IMAGEM;
+  const matches=[];
+  for(let i=0;i<base.length && matches.length<60;i++){
+    const ex=base[i];
+    if(tipoFiltro!=='todos' && ex.tipo!==tipoFiltro) continue;
+    const alvo=(ex.nome+' '+ex.modalidade+' '+ex.categoria).toLowerCase();
+    if(alvo.includes(term)) matches.push(ex);
+  }
+  list.innerHTML = matches.length ? matches.map(ex=>{
+    const tagExtra = IMG_TIPO_LABEL[ex.tipo] ? ` <span class="badge" style="font-size:.7rem;">${esc(IMG_TIPO_LABEL[ex.tipo])}</span>` : '';
+    return `<div class="lab-row"><span class="lab-name">${esc(ex.nome)} <span class="meta">— ${esc(ex.modalidade)} · ${esc(ex.categoria)}</span>${tagExtra}</span><button type="button" class="btn small secondary" ${rascunhoBloqueado?'disabled':''} onclick="addImgExame('${ex.id}')">Adicionar</button></div>`;
+  }).join('') : '<div class="lab-empty">Nenhum exame encontrado.</div>';
+}
+function addImgExame(id){
+  if(rascunhoBloqueado) return;
+  const base=(typeof CENTRAL_IMAGEM!=='undefined') ? CENTRAL_IMAGEM : [];
+  const ex=base.find(e=>e.id===id);
+  if(!ex || imgExamesSelecionados.some(s=>s.id===id)) return;
+  imgExamesSelecionados.push({id:ex.id, nome:ex.nome, modalidade:ex.modalidade, categoria:ex.categoria, tipo:ex.tipo});
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function removeImgExame(id){
+  if(rascunhoBloqueado) return;
+  imgExamesSelecionados = imgExamesSelecionados.filter(s=>s.id!==id);
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function renderImgSelecionados(){
+  const el=document.getElementById('img-selecionados');
+  el.innerHTML = imgExamesSelecionados.map(s=>{
+    const tag = IMG_TIPO_LABEL[s.tipo] ? ' · '+IMG_TIPO_LABEL[s.tipo] : '';
+    return `<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.nome)}${esc(tag)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeImgExame('${s.id}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`;
+  }).join('') || '<span class="meta">Nenhum exame de imagem selecionado.</span>';
 }
 function problemasAtivos(p){
   const seen={}; const out=[];
@@ -2049,18 +2474,25 @@ function renderPacDetail(){
   const evosOrd = (p.evolucoes||[]).slice().reverse();
   const ultima = evosOrd[0];
   const temAlergia = (p.alergias||[]).length>0;
-  document.getElementById('pac-info').innerHTML = `<b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span>
-    <button type="button" class="btn small secondary" style="margin-left:8px;" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
-    <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
-    <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
-    <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
-    <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
-    ${temAlergia?`<div class="alerta-alergia-banner clinico-only">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
-    <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
-    ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
-    ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
-    ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
-    ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}`;
+  document.getElementById('pac-info').innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span></div>
+      <button type="button" class="btn small secondary" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
+      <button type="button" class="btn small secondary" id="pac-info-toggle-btn" onclick="togglePacInfoDetalhes()">${pacInfoAberto
+        ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+        : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir'}</button>
+    </div>
+    ${temAlergia?`<div class="alerta-alergia-banner clinico-only" style="margin-top:8px;">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
+    <div id="pac-info-detalhes" style="margin-top:6px;${pacInfoAberto?'':'display:none;'}">
+      <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
+      <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
+      <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
+      <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
+      <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
+      ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
+      ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
+      ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
+      ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}
+    </div>`;
   document.getElementById('pac-antpat').value = p.antecedentesPatologicos||'';
   document.getElementById('pac-antfam').value = p.antecedentesFamiliares||'';
   document.getElementById('pac-tabaco').value = p.tabaco||'';
@@ -2083,9 +2515,11 @@ function renderPacDetail(){
     if(e.sinaisVitais) tags.push('Sinais vitais');
     if(e.laboratorio) tags.push('Exames');
     if(e.imagem) tags.push('Imagem');
+    if(e.examesImagem&&e.examesImagem.length) tags.push('Central de Imagem');
     if(e.diagnosticos&&e.diagnosticos.length) tags.push('CID-10');
     if(e.escalas&&e.escalas.length) tags.push('Escalas');
     if(e.anexos&&e.anexos.length) tags.push('Anexos');
+    if(temPsiquiatria(e.psiquiatria)) tags.push('Psiquiatria');
     const tagsHtml = tags.length ? ` <span class="meta">— ${tags.map(esc).join(' · ')}</span>` : '';
     return `<details class="lab-group evo-details"${idx===0?' open':''}>
     <summary>${esc(e.data)} — ${esc(e.autor||'—')}${tagsHtml}</summary>
@@ -2094,13 +2528,16 @@ function renderPacDetail(){
       ${e.anamnese?`<div><b>Anamnese/Exame físico:</b> ${esc(e.anamnese)}</div>`:''}
       ${e.laboratorio?`<div><b>Resultado de exames:</b><div style="white-space:pre-line;">${esc(e.laboratorio)}</div></div>`:''}
       ${e.imagem?`<div><b>Exames de imagem:</b> ${esc(e.imagem)}</div>`:''}
+      ${e.examesImagem&&e.examesImagem.length?`<div><b>Central de Diagnóstico por Imagem:</b> ${e.examesImagem.map(x=>esc(x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':''))).join('; ')}</div>`:''}
       ${e.diagnosticos&&e.diagnosticos.length?`<div><b>CID-10:</b> ${e.diagnosticos.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
       ${e.escalas&&e.escalas.length?`<div><b>Escalas:</b> ${e.escalas.map(s=>esc(s.escala+': '+s.pontuacao+' ('+s.interpretacao+')')).join('; ')}</div>`:''}
       ${e.anexos&&e.anexos.length?`<div><b>Anexos:</b> ${e.anexos.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(' · ')}</div>`:''}
-      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
+      ${temPsiquiatria(e.psiquiatria)?`<div><b>Psiquiatria:</b><div style="white-space:pre-line;">${formatarPsiquiatriaTexto(e.psiquiatria).map(esc).join('\n')}</div></div>`:''}
+      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.examesImagem&&e.examesImagem.length)||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length)||temPsiquiatria(e.psiquiatria))?'<div class="meta">Sem detalhes adicionais.</div>':''}
     </div>
   </details>`;
   }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
+  aplicarEstadoTodasSecoes();
 }
 async function salvarComplementares(){
   if(!selectedPacId) return;
@@ -2229,11 +2666,128 @@ const ESCALAS={
     interpretar:t=> t<=4?'mínima':t<=9?'leve':t<=14?'moderada':'grave'}
 };
 const opcoesEscala=['Nenhuma vez','Vários dias','Mais da metade dos dias','Quase todos os dias'];
+const AUDITC_PERGUNTAS=[
+  {texto:'Com que frequência você consome bebidas contendo álcool?', opcoes:['Nunca','Mensalmente ou menos','2 a 4 vezes por mês','2 a 3 vezes por semana','4 ou mais vezes por semana']},
+  {texto:'Quantas doses de bebida alcoólica você consome num dia típico em que bebe?', opcoes:['1 ou 2 doses','3 ou 4 doses','5 ou 6 doses','7 a 9 doses','10 ou mais doses']},
+  {texto:'Com que frequência você consome 6 ou mais doses em uma única ocasião?', opcoes:['Nunca','Menos que mensalmente','Mensalmente','Semanalmente','Diariamente ou quase diariamente']}
+];
+function toggleAuditC(){
+  const el=document.getElementById('escala-auditc');
+  const open = el.style.display==='none' || !el.style.display;
+  document.getElementById('escala-phq9').style.display='none';
+  document.getElementById('escala-gad7').style.display='none';
+  el.style.display='none';
+  if(!open) return;
+  el.innerHTML = AUDITC_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q.texto)}</label><select id="auditc-q${i}">${q.opcoes.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('') + `<button type="button" class="btn small" onclick="calcAuditC()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcAuditC(){
+  if(rascunhoBloqueado) return;
+  let total=0;
+  AUDITC_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('auditc-q'+i).value||0));
+  const interpretacao = total>=4 ? 'sugestivo de uso de risco (ponto de corte ≥4; considerar ≥3 em mulheres, conforme critério clínico)' : 'sem indicativo de uso de risco pelo AUDIT-C';
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='AUDIT-C');
+  escalasColetadas.push({escala:'AUDIT-C', pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+function calcRastreioHumor(){
+  if(rascunhoBloqueado) return;
+  let count=0;
+  for(let i=0;i<8;i++){ if(document.getElementById('rh-item-'+i).checked) count++; }
+  const simultaneo = document.getElementById('rh-simultaneo').value;
+  const impacto = document.getElementById('rh-impacto').value;
+  let interpretacao;
+  if(count>=5 && simultaneo==='sim' && (impacto==='moderado'||impacto==='grave')){
+    interpretacao='rastreio positivo — sugere investigação adicional para espectro bipolar (lista própria, não substitui instrumento validado licenciado)';
+  } else {
+    interpretacao='rastreio negativo ou inconclusivo pelos critérios desta lista';
+  }
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='Rastreio de humor elevado');
+  escalasColetadas.push({escala:'Rastreio de humor elevado', pontuacao:count, interpretacao});
+  document.getElementById('rastreio-humor-resultado').innerHTML = `Itens marcados: <b>${count}</b>/8 — ${esc(interpretacao)}`;
+  agendarSalvarRascunho();
+}
+function limparRastreioHumor(){
+  for(let i=0;i<8;i++){ const el=document.getElementById('rh-item-'+i); if(el) el.checked=false; }
+  const s=document.getElementById('rh-simultaneo'); if(s) s.value='';
+  const im=document.getElementById('rh-impacto'); if(im) im.value='';
+  const r=document.getElementById('rastreio-humor-resultado'); if(r) r.innerHTML='';
+}
+function coletarPsiquiatria(){
+  return {
+    hda: document.getElementById('psiq-hda').value,
+    antPessoal: document.getElementById('psiq-antpessoal').value,
+    antFam: document.getElementById('psiq-antfam').value,
+    psicossocial: document.getElementById('psiq-psicossocial').value,
+    eem: {
+      aparencia: document.getElementById('eem-aparencia').value,
+      consciencia: document.getElementById('eem-consciencia').value,
+      orientacao: document.getElementById('eem-orientacao').value,
+      memoria: document.getElementById('eem-memoria').value,
+      humor: document.getElementById('eem-humor').value,
+      afeto: document.getElementById('eem-afeto').value,
+      pensamentoCurso: document.getElementById('eem-pensamento-curso').value,
+      pensamentoConteudo: document.getElementById('eem-pensamento-conteudo').value,
+      sensopercepcao: document.getElementById('eem-sensopercepcao').value,
+      psicomotricidade: document.getElementById('eem-psicomotricidade').value,
+      insight: document.getElementById('eem-insight').value,
+      juizo: document.getElementById('eem-juizo').value,
+      obs: document.getElementById('eem-obs').value
+    },
+    riscoNivel: document.getElementById('risco-nivel').value,
+    riscoDetalhes: document.getElementById('risco-detalhes').value,
+    cid11: document.getElementById('pac-cid11').value,
+    planoTerapeutico: document.getElementById('pac-plano-terapeutico').value
+  };
+}
+const EEM_ID_MAP={aparencia:'eem-aparencia',consciencia:'eem-consciencia',orientacao:'eem-orientacao',memoria:'eem-memoria',humor:'eem-humor',afeto:'eem-afeto',pensamentoCurso:'eem-pensamento-curso',pensamentoConteudo:'eem-pensamento-conteudo',sensopercepcao:'eem-sensopercepcao',psicomotricidade:'eem-psicomotricidade',insight:'eem-insight',juizo:'eem-juizo'};
+function aplicarPsiquiatria(d){
+  d = d || {};
+  document.getElementById('psiq-hda').value = d.hda||'';
+  document.getElementById('psiq-antpessoal').value = d.antPessoal||'';
+  document.getElementById('psiq-antfam').value = d.antFam||'';
+  document.getElementById('psiq-psicossocial').value = d.psicossocial||'';
+  const e=d.eem||{};
+  Object.keys(EEM_ID_MAP).forEach(k=>{ const el=document.getElementById(EEM_ID_MAP[k]); if(el) el.value = e[k]||''; });
+  document.getElementById('eem-obs').value = e.obs||'';
+  document.getElementById('risco-nivel').value = d.riscoNivel||'';
+  document.getElementById('risco-detalhes').value = d.riscoDetalhes||'';
+  document.getElementById('pac-cid11').value = d.cid11||'';
+  document.getElementById('pac-plano-terapeutico').value = d.planoTerapeutico||'';
+}
+function limparPsiquiatria(){
+  aplicarPsiquiatria({});
+  limparRastreioHumor();
+}
+function temPsiquiatria(ps){
+  if(!ps) return false;
+  return !!(ps.hda||ps.antPessoal||ps.antFam||ps.psicossocial||ps.riscoNivel||ps.riscoDetalhes||ps.cid11||ps.planoTerapeutico||(ps.eem&&Object.values(ps.eem).some(Boolean)));
+}
+const EEM_LABELS={aparencia:'Aparência/atitude',consciencia:'Consciência',orientacao:'Orientação',memoria:'Memória',humor:'Humor',afeto:'Afeto',pensamentoCurso:'Pensamento (curso)',pensamentoConteudo:'Pensamento (conteúdo)',sensopercepcao:'Sensopercepção',psicomotricidade:'Psicomotricidade',insight:'Insight',juizo:'Juízo de realidade'};
+function formatarPsiquiatriaTexto(ps){
+  if(!ps) return [];
+  const linhas=[];
+  if(ps.hda) linhas.push('HDA (psiquiátrica): '+ps.hda);
+  if(ps.antPessoal) linhas.push('Antecedentes psiquiátricos pessoais: '+ps.antPessoal);
+  if(ps.antFam) linhas.push('História familiar psiquiátrica: '+ps.antFam);
+  if(ps.psicossocial) linhas.push('História psicossocial: '+ps.psicossocial);
+  const e=ps.eem||{};
+  const eemPartes=[];
+  Object.keys(EEM_LABELS).forEach(k=>{ if(e[k]) eemPartes.push(EEM_LABELS[k]+': '+e[k]); });
+  if(e.obs) eemPartes.push('Obs.: '+e.obs);
+  if(eemPartes.length) linhas.push('Exame do estado mental — '+eemPartes.join(' · '));
+  if(ps.riscoNivel || ps.riscoDetalhes) linhas.push('Avaliação de risco: '+(ps.riscoNivel?('Nível '+ps.riscoNivel+'. '):'')+(ps.riscoDetalhes||''));
+  if(ps.cid11) linhas.push('CID-11 (complementar): '+ps.cid11);
+  if(ps.planoTerapeutico) linhas.push('Plano terapêutico: '+ps.planoTerapeutico);
+  return linhas;
+}
 function toggleEscala(key){
   const el=document.getElementById('escala-'+key);
   const open = el.style.display==='none' || !el.style.display;
   document.getElementById('escala-phq9').style.display='none';
   document.getElementById('escala-gad7').style.display='none';
+  document.getElementById('escala-auditc').style.display='none';
   if(!open) return;
   const esc2=ESCALAS[key];
   el.innerHTML = esc2.perguntas.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="${key}-q${i}">${opcoesEscala.map((o,v)=>`<option value="${v}">${o}</option>`).join('')}</select></div>`).join('') + `<button type="button" class="btn small" onclick="calcEscala('${key}')">Calcular e adicionar</button>`;
@@ -2295,6 +2849,7 @@ async function addEvolucao(){
   const laboratorio=EXAMES.map((ex,i)=> labValues[i] ? `${ex[0]}: ${labValues[i]}` : null).filter(Boolean).join('\n');
   const imagem=document.getElementById('pac-imagem').value.trim();
   const diagnosticos=cidSelecionados.slice();
+  const examesImagem=imgExamesSelecionados.slice();
   const sinaisVitais=sinaisVitaisTexto();
   const escalas=escalasColetadas.slice();
   const retornoSugerido=document.getElementById('pac-retorno').value;
@@ -2306,20 +2861,24 @@ async function addEvolucao(){
     fc: parseFloat(document.getElementById('vs-fc').value)||null
   };
   const anexos=anexosPendentes.slice();
-  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length) return;
+  const psiquiatria=coletarPsiquiatria();
+  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !examesImagem.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length && !temPsiquiatria(psiquiatria)) return;
   if(!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const evolucoes=(snap.data().evolucoes||[]);
-  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, autor:meuNome});
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, examesImagem, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, psiquiatria, autor:meuNome});
   await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null, proximoRetorno: retornoSugerido||null});
   registrarAuditoria('prontuario', `Evolução adicionada para ${patients[selectedPacId]?patients[selectedPacId].nome:selectedPacId}`);
   ['pac-anamnese','pac-imagem','pac-retorno'].forEach(id=>document.getElementById(id).value='');
   labValues={}; document.getElementById('lab-search').value=''; renderLabList();
   cidSelecionados=[]; document.getElementById('cid-search').value=''; renderCidList(); renderCidSelecionados();
+  imgExamesSelecionados=[]; document.getElementById('img-search').value=''; renderImgList(); renderImgSelecionados();
+  exibirStatusRascunho('');
   limparSinaisVitais();
-  escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
+  escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escala-auditc').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
   anexosPendentes=[]; renderAnexosPendentes();
+  limparPsiquiatria();
 }
 let rascunhoBloqueado=false, rascunhoTimer=null;
 function coletarRascunho(){
@@ -2334,19 +2893,42 @@ function coletarRascunho(){
       peso: document.getElementById('vs-peso').value, altura: document.getElementById('vs-altura').value
     },
     cid: cidSelecionados.slice(),
-    escalas: escalasColetadas.slice()
+    examesImagem: imgExamesSelecionados.slice(),
+    escalas: escalasColetadas.slice(),
+    psiquiatria: coletarPsiquiatria()
   };
 }
 function agendarSalvarRascunho(){
   if(rascunhoBloqueado) return;
+  exibirStatusRascunho('Alterações pendentes…');
   clearTimeout(rascunhoTimer);
   rascunhoTimer=setTimeout(salvarRascunho, 700);
+}
+function formatarHoraRascunho(iso){
+  if(!iso) return '';
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  const hh=String(d.getHours()).padStart(2,'0');
+  const mm=String(d.getMinutes()).padStart(2,'0');
+  return `${hh}:${mm}`;
+}
+function exibirStatusRascunho(texto){
+  const el=document.getElementById('rascunho-salvo-status');
+  if(el) el.textContent = texto||'';
 }
 async function salvarRascunho(){
   if(!selectedPacId || rascunhoBloqueado) return;
   const nome=(document.getElementById('meuNome').value||'').trim();
   if(!nome) return;
-  await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: new Date().toISOString() });
+  exibirStatusRascunho('Salvando…');
+  try{
+    const agora=new Date().toISOString();
+    await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: agora });
+    exibirStatusRascunho('Salvo às '+formatarHoraRascunho(agora));
+  }catch(e){
+    console.error(e);
+    exibirStatusRascunho('Não foi possível salvar o rascunho agora — verifique sua conexão.');
+  }
 }
 async function assumirRascunho(){
   if(!selectedPacId) return;
@@ -2357,14 +2939,20 @@ async function assumirRascunho(){
 }
 function carregarRascunho(p){
   const r=(p&&p.rascunho)||{};
+  exibirStatusRascunho((p&&p.rascunhoAt) ? ('Salvo às '+formatarHoraRascunho(p.rascunhoAt)) : '');
   labValues=Object.assign({}, r.labValues||{});
   document.getElementById('lab-search').value='';
   cidSelecionados=(r.cid||[]).slice();
   document.getElementById('cid-search').value='';
+  imgExamesSelecionados=(r.examesImagem||[]).slice();
+  document.getElementById('img-search').value='';
   escalasColetadas=(r.escalas||[]).slice();
   document.getElementById('escala-phq9').style.display='none';
   document.getElementById('escala-gad7').style.display='none';
+  document.getElementById('escala-auditc').style.display='none';
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.length ? escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ') : '';
+  aplicarPsiquiatria(r.psiquiatria||{});
+  limparRastreioHumor();
   document.getElementById('pac-anamnese').value = r.anamnese||'';
   document.getElementById('pac-imagem').value = r.imagem||'';
   const v=r.vitais||{};
@@ -2391,10 +2979,11 @@ function aplicarBloqueioRascunho(p){
   } else {
     aviso.style.display='none'; aviso.textContent='';
   }
-  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search'].forEach(id=>{
+  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search','img-search',
+   'psiq-hda','psiq-antpessoal','psiq-antfam','psiq-psicossocial','eem-aparencia','eem-consciencia','eem-orientacao','eem-memoria','eem-humor','eem-afeto','eem-pensamento-curso','eem-pensamento-conteudo','eem-sensopercepcao','eem-psicomotricidade','eem-insight','eem-juizo','eem-obs','risco-nivel','risco-detalhes','pac-cid11','pac-plano-terapeutico'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado;
   });
-  ['btn-escala-phq9','btn-escala-gad7','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
+  ['btn-escala-phq9','btn-escala-gad7','btn-escala-auditc','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
   const btnAssumir=document.getElementById('btn-assumir-rascunho');
   if(btnAssumir) btnAssumir.style.display = (autor && meuNome && autor!==meuNome) ? 'inline-block' : 'none';
 }
@@ -2987,8 +3576,10 @@ function montarTextoHistorico(p, evosOrd){
       if(e.anamnese) linhas.push('Anamnese/Exame físico: '+e.anamnese);
       if(e.laboratorio) linhas.push('Resultado de exames: '+e.laboratorio);
       if(e.imagem) linhas.push('Exames de imagem: '+e.imagem);
+      if(e.examesImagem&&e.examesImagem.length) linhas.push('Central de Diagnóstico por Imagem: '+e.examesImagem.map(x=>x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':'')).join('; '));
       if(e.diagnosticos&&e.diagnosticos.length) linhas.push('CID-10: '+e.diagnosticos.map(d=>d.codigo+' — '+d.descricao).join('; '));
       if(e.escalas&&e.escalas.length) linhas.push('Escalas: '+e.escalas.map(s=>s.escala+': '+s.pontuacao+' ('+s.interpretacao+')').join('; '));
+      if(temPsiquiatria(e.psiquiatria)) formatarPsiquiatriaTexto(e.psiquiatria).forEach(l=>linhas.push(l));
       linhas.push('----------------------------------------');
     });
   }
