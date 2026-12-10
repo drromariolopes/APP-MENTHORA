@@ -524,7 +524,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
       <div class="sec-block">
         <div class="sec-head">
-          <label data-i18n>Central de Diagnóstico por Imagem (MENTHORA)</label>
+          <label data-i18n>Central de Diagnóstico por Imagem (SELAH)</label>
           <button type="button" class="btn small secondary sec-toggle" id="sec-central-imagem-toggle" onclick="toggleSecao('sec-central-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
         <div id="sec-central-imagem">
@@ -1931,7 +1931,7 @@ async function exportarBackupJSON(){
       usuarios: usrSnap.docs.map(d=>Object.assign({id:d.id}, d.data()))
     };
     const blob = new Blob([JSON.stringify(dados, null, 2)], {type:'application/json'});
-    salvarArquivoLocal('backup-menthora-'+new Date().toISOString().slice(0,10)+'.json', blob);
+    salvarArquivoLocal('backup-selah-'+new Date().toISOString().slice(0,10)+'.json', blob);
     registrarAuditoria('backup', 'Backup manual exportado');
   }catch(e){
     alert('Não foi possível gerar o backup agora. Tente novamente em instantes.');
@@ -2393,7 +2393,7 @@ function renderCidSelecionados(){
   const el=document.getElementById('cid-selecionados');
   el.innerHTML = cidSelecionados.map(s=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.codigo)} — ${esc(s.descricao)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeCid('${s.codigo}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') || '<span class="meta">Nenhum diagnóstico selecionado.</span>';
 }
-// ---------- CENTRAL DE DIAGNÓSTICO POR IMAGEM (MENTHORA) ----------
+// ---------- CENTRAL DE DIAGNÓSTICO POR IMAGEM (SELAH) ----------
 // Módulo independente: busca no catálogo CENTRAL_IMAGEM (imagem.js, 264 itens)
 // classificado por tipo (diagnostico / procedimento_guiado / funcional) para manter
 // a separação entre exames de imagem, procedimentos guiados por imagem e exames
