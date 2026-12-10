@@ -510,14 +510,28 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
       </div>
       <details class="lab-group sec-block">
-        <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)</summary>
+        <summary data-i18n>Escalas clínicas</summary>
         <div style="padding:8px 4px;">
+          <div class="meta" data-i18n style="margin-bottom:8px;">Adultos:</div>
           <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
           <button type="button" class="btn small secondary" id="btn-escala-gad7" onclick="toggleEscala('gad7')">GAD-7</button>
           <button type="button" class="btn small secondary" id="btn-escala-auditc" onclick="toggleAuditC()">AUDIT-C</button>
+          <button type="button" class="btn small secondary" id="btn-escala-auditcompleto" onclick="toggleAuditCompleto()">AUDIT (10 itens)</button>
+          <button type="button" class="btn small secondary" id="btn-escala-pcl5" onclick="togglePcl5()">PCL-5 (TEPT)</button>
+          <button type="button" class="btn small secondary" id="btn-escala-asrs6" onclick="toggleAsrs6()">ASRS v1.1 (TDAH adulto)</button>
+          <button type="button" class="btn small secondary" id="btn-escala-whodas12" onclick="toggleWhodas12()">WHODAS 2.0</button>
+          <button type="button" class="btn small secondary" id="btn-escala-asq" onclick="toggleAsq()" style="background:var(--danger);color:#fff;">ASQ (risco de suicídio)</button>
+          <div class="meta" data-i18n style="margin:10px 0 8px;">Infantil / adolescente:</div>
+          <button type="button" class="btn small secondary" id="btn-escala-psc17" onclick="togglePsc17()">PSC-17</button>
           <div id="escala-phq9" style="display:none;margin-top:10px;"></div>
           <div id="escala-gad7" style="display:none;margin-top:10px;"></div>
           <div id="escala-auditc" style="display:none;margin-top:10px;"></div>
+          <div id="escala-auditcompleto" style="display:none;margin-top:10px;"></div>
+          <div id="escala-pcl5" style="display:none;margin-top:10px;"></div>
+          <div id="escala-asrs6" style="display:none;margin-top:10px;"></div>
+          <div id="escala-whodas12" style="display:none;margin-top:10px;"></div>
+          <div id="escala-asq" style="display:none;margin-top:10px;"></div>
+          <div id="escala-psc17" style="display:none;margin-top:10px;"></div>
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
       </details>
@@ -866,6 +880,9 @@ document.getElementById('meuPerfil').addEventListener('change', e=>{
 const DICIONARIO_ES = {
   "(salva automaticamente)": "(se guarda automáticamente)",
   "Trocar minha senha": "Cambiar mi contraseña",
+  "Escalas clínicas": "Escalas clínicas",
+  "Adultos:": "Adultos:",
+  "Infantil / adolescente:": "Infantil / adolescente:",
   "Troque a senha da sua própria conta. Você precisa informar a senha atual.": "Cambia la contraseña de tu propia cuenta. Debes indicar la contraseña actual.",
   "Senha atual": "Contraseña actual",
   "Confirmar nova senha": "Confirmar nueva contraseña",
@@ -2855,6 +2872,10 @@ const ESCALAS={
     interpretar:t=> t<=4?'mínima':t<=9?'leve':t<=14?'moderada':'grave'}
 };
 const opcoesEscala=['Nenhuma vez','Vários dias','Mais da metade dos dias','Quase todos os dias'];
+const ESCALA_IDS=['escala-phq9','escala-gad7','escala-auditc','escala-auditcompleto','escala-pcl5','escala-asrs6','escala-whodas12','escala-asq','escala-psc17'];
+function ocultarTodasEscalas(){
+  ESCALA_IDS.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+}
 const AUDITC_PERGUNTAS=[
   {texto:'Com que frequência você consome bebidas contendo álcool?', opcoes:['Nunca','Mensalmente ou menos','2 a 4 vezes por mês','2 a 3 vezes por semana','4 ou mais vezes por semana']},
   {texto:'Quantas doses de bebida alcoólica você consome num dia típico em que bebe?', opcoes:['1 ou 2 doses','3 ou 4 doses','5 ou 6 doses','7 a 9 doses','10 ou mais doses']},
@@ -2863,9 +2884,7 @@ const AUDITC_PERGUNTAS=[
 function toggleAuditC(){
   const el=document.getElementById('escala-auditc');
   const open = el.style.display==='none' || !el.style.display;
-  document.getElementById('escala-phq9').style.display='none';
-  document.getElementById('escala-gad7').style.display='none';
-  el.style.display='none';
+  ocultarTodasEscalas();
   if(!open) return;
   el.innerHTML = AUDITC_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q.texto)}</label><select id="auditc-q${i}">${q.opcoes.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('') + `<button type="button" class="btn small" onclick="calcAuditC()">Calcular e adicionar</button>`;
   el.style.display='block';
@@ -2974,9 +2993,7 @@ function formatarPsiquiatriaTexto(ps){
 function toggleEscala(key){
   const el=document.getElementById('escala-'+key);
   const open = el.style.display==='none' || !el.style.display;
-  document.getElementById('escala-phq9').style.display='none';
-  document.getElementById('escala-gad7').style.display='none';
-  document.getElementById('escala-auditc').style.display='none';
+  ocultarTodasEscalas();
   if(!open) return;
   const esc2=ESCALAS[key];
   el.innerHTML = esc2.perguntas.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="${key}-q${i}">${opcoesEscala.map((o,v)=>`<option value="${v}">${o}</option>`).join('')}</select></div>`).join('') + `<button type="button" class="btn small" onclick="calcEscala('${key}')">Calcular e adicionar</button>`;
@@ -2994,6 +3011,278 @@ function calcEscala(key){
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
   agendarSalvarRascunho();
 }
+
+// ---------- ESCALAS ADICIONAIS (de uso livre, confirmado antes da implementação) ----------
+
+// AUDIT completo (10 itens) — OMS, domínio de uso livre para fins clínicos/pesquisa/educacionais.
+const AUDIT_OPCOES_1=['Nunca','Mensalmente ou menos','2 a 4 vezes por mês','2 a 3 vezes por semana','4 ou mais vezes por semana'];
+const AUDIT_OPCOES_2=['1 ou 2 doses','3 ou 4 doses','5 ou 6 doses','7 a 9 doses','10 ou mais doses'];
+const AUDIT_OPCOES_FREQ=['Nunca','Menos que mensalmente','Mensalmente','Semanalmente','Diariamente ou quase diariamente'];
+const AUDIT_OPCOES_SIMNAO=['Não','Sim, mas não no último ano','Sim, durante o último ano'];
+const AUDIT_PERGUNTAS=[
+  {texto:'Com que frequência você consome bebidas contendo álcool?', opcoes:AUDIT_OPCOES_1},
+  {texto:'Quantas doses de bebida alcoólica você consome num dia típico em que bebe?', opcoes:AUDIT_OPCOES_2},
+  {texto:'Com que frequência você consome 6 ou mais doses em uma única ocasião?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Com que frequência, durante o último ano, você percebeu que não conseguia parar de beber depois de começar?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Com que frequência, durante o último ano, você deixou de fazer o que era esperado de você por causa da bebida?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Com que frequência, durante o último ano, você precisou beber logo pela manhã para se sentir bem depois de ter bebido muito no dia anterior?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Com que frequência, durante o último ano, você sentiu culpa ou remorso depois de beber?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Com que frequência, durante o último ano, você não conseguiu se lembrar do que aconteceu na noite anterior por causa da bebida?', opcoes:AUDIT_OPCOES_FREQ},
+  {texto:'Você já se machucou ou machucou alguém por causa da bebida?', opcoes:AUDIT_OPCOES_SIMNAO, pontos:[0,2,4]},
+  {texto:'Algum parente, amigo, médico ou outro profissional de saúde já demonstrou preocupação com o quanto você bebe ou sugeriu que você diminuísse?', opcoes:AUDIT_OPCOES_SIMNAO, pontos:[0,2,4]}
+];
+function toggleAuditCompleto(){
+  const el=document.getElementById('escala-auditcompleto');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = '<div class="meta" style="margin-bottom:6px;">AUDIT — Alcohol Use Disorders Identification Test (OMS). Fonte: Babor et al., OMS.</div>'
+    + AUDIT_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q.texto)}</label><select id="auditcompleto-q${i}">${q.opcoes.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('')
+    + `<button type="button" class="btn small" onclick="calcAuditCompleto()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcAuditCompleto(){
+  if(rascunhoBloqueado) return;
+  let total=0;
+  AUDIT_PERGUNTAS.forEach((q,i)=>{
+    const v=parseInt(document.getElementById('auditcompleto-q'+i).value||0);
+    total += q.pontos ? q.pontos[v] : v;
+  });
+  let interpretacao;
+  if(total<=7) interpretacao='baixo risco (0–7)';
+  else if(total<=15) interpretacao='uso de risco (8–15)';
+  else if(total<=19) interpretacao='uso nocivo (16–19)';
+  else interpretacao='possível dependência (≥20)';
+  interpretacao += ' — conforme faixas de referência da OMS; não substitui avaliação clínica';
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='AUDIT (10 itens)');
+  escalasColetadas.push({escala:'AUDIT (10 itens)', pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+
+// PCL-5 — PTSD Checklist for DSM-5 (National Center for PTSD, domínio público, não protegido por direitos autorais).
+const PCL5_PERGUNTAS=[
+  'Memórias repetidas, perturbadoras e indesejadas da experiência estressante?',
+  'Sonhos repetidos e perturbadores sobre a experiência estressante?',
+  'Sentir ou agir de repente como se a experiência estressante estivesse acontecendo de novo (como se você estivesse realmente revivendo aquilo)?',
+  'Sentir-se muito chateado(a) quando algo lembrava a experiência estressante?',
+  'Ter fortes reações físicas quando algo lembrava a experiência estressante (por exemplo, coração acelerado, dificuldade para respirar, suor)?',
+  'Evitar memórias, pensamentos ou sentimentos relacionados à experiência estressante?',
+  'Evitar lembranças externas da experiência estressante (por exemplo, pessoas, lugares, conversas, atividades, objetos ou situações)?',
+  'Dificuldade para lembrar partes importantes da experiência estressante?',
+  'Ter crenças negativas fortes sobre si mesmo(a), outras pessoas ou o mundo (por exemplo: "sou uma pessoa ruim", "há algo seriamente errado comigo", "não se pode confiar em ninguém", "o mundo é completamente perigoso")?',
+  'Culpar a si mesmo(a) ou outra pessoa pela experiência estressante ou pelo que aconteceu depois dela?',
+  'Ter sentimentos negativos fortes, como medo, horror, raiva, culpa ou vergonha?',
+  'Perda de interesse em atividades que você costumava gostar?',
+  'Sentir-se distante ou desligado(a) das outras pessoas?',
+  'Dificuldade para sentir emoções positivas (por exemplo, não conseguir sentir felicidade ou afeto por pessoas próximas a você)?',
+  'Comportamento irritadiço, explosões de raiva ou agir de forma agressiva?',
+  'Assumir riscos demais ou fazer coisas que poderiam te prejudicar?',
+  'Ficar "superalerta", vigilante ou em guarda?',
+  'Sentir-se sobressaltado(a) ou se assustar com facilidade?',
+  'Dificuldade para se concentrar?',
+  'Dificuldade para pegar no sono ou permanecer dormindo?'
+];
+const PCL5_OPCOES=['Nem um pouco','Um pouco','Moderadamente','Bastante','Extremamente'];
+function togglePcl5(){
+  const el=document.getElementById('escala-pcl5');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = '<div class="meta" style="margin-bottom:6px;">PCL-5 — PTSD Checklist for DSM-5 (National Center for PTSD/VA, domínio público). Pensando no pior evento, o quanto você tem sido incomodado(a) por cada problema na última semana:</div>'
+    + PCL5_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="pcl5-q${i}">${PCL5_OPCOES.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('')
+    + `<button type="button" class="btn small" onclick="calcPcl5()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcPcl5(){
+  if(rascunhoBloqueado) return;
+  let total=0;
+  PCL5_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('pcl5-q'+i).value||0));
+  const interpretacao = (total>=31
+    ? 'sugestivo de TEPT (ponto de corte de referência na literatura: 31–33; varia conforme a população)'
+    : 'abaixo do ponto de corte de referência (31–33)') + ' — rastreio, não substitui avaliação clínica estruturada (ex.: CAPS-5)';
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='PCL-5');
+  escalasColetadas.push({escala:'PCL-5', pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+
+// ASRS v1.1 Part A (6 perguntas) — Kessler et al./OMS. Uso livre sem necessidade de permissão formal,
+// desde que mantidas as opções de resposta originais e citada a fonte (mantido abaixo).
+const ASRS6_PERGUNTAS=[
+  'Com que frequência você tem dificuldade para finalizar os últimos detalhes de um projeto, uma vez que as partes mais difíceis já foram feitas?',
+  'Com que frequência você tem dificuldade para colocar as coisas em ordem quando precisa realizar uma tarefa que exige organização?',
+  'Com que frequência você tem problemas para lembrar compromissos ou obrigações?',
+  'Quando você tem uma tarefa que exige muito raciocínio, com que frequência você evita ou adia começá-la?',
+  'Com que frequência você se mexe ou se contorce com as mãos ou os pés quando precisa ficar sentado(a) por muito tempo?',
+  'Com que frequência você se sente excessivamente ativo(a) e compelido(a) a fazer coisas, como se estivesse "ligado(a) a um motor"?'
+];
+const ASRS6_OPCOES=['Nunca','Raramente','Às vezes','Frequentemente','Muito frequentemente'];
+function toggleAsrs6(){
+  const el=document.getElementById('escala-asrs6');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = '<div class="meta" style="margin-bottom:6px;">ASRS v1.1 — Parte A (Kessler et al., 2005; Copyright 2003 Organização Mundial da Saúde). Considerando os últimos 6 meses:</div>'
+    + ASRS6_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="asrs6-q${i}">${ASRS6_OPCOES.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('')
+    + `<button type="button" class="btn small" onclick="calcAsrs6()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcAsrs6(){
+  if(rascunhoBloqueado) return;
+  let total=0;
+  ASRS6_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('asrs6-q'+i).value||0));
+  let interpretacao;
+  if(total<=9) interpretacao='baixo negativo (0–9)';
+  else if(total<=13) interpretacao='alto negativo (10–13)';
+  else if(total<=17) interpretacao='baixo positivo (14–17)';
+  else interpretacao='alto positivo (18–24)';
+  interpretacao += ' — rastreio de sintomas de TDAH em adultos; não substitui avaliação clínica estruturada';
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='ASRS v1.1');
+  escalasColetadas.push({escala:'ASRS v1.1', pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+
+// WHODAS 2.0 — 12 itens, versão autoaplicada (OMS, domínio público; OMS solicita cadastro prévio em who.int para acesso ao instrumento completo e tabela de pontuação oficial).
+const WHODAS12_PERGUNTAS=[
+  'Ficar em pé por longos períodos, como 30 minutos?',
+  'Cuidar das suas responsabilidades domésticas?',
+  'Aprender uma nova tarefa, por exemplo, aprender como chegar a um lugar novo?',
+  'Participar de atividades da comunidade (festividades, atividades religiosas ou outras) da mesma forma que qualquer outra pessoa?',
+  'O quanto você foi afetado(a) emocionalmente pelos seus problemas de saúde?',
+  'Concentrar-se em fazer algo durante dez minutos?',
+  'Caminhar uma longa distância, como um quilômetro (ou equivalente)?',
+  'Lavar o corpo todo?',
+  'Vestir-se?',
+  'Lidar com pessoas que você não conhece?',
+  'Manter uma amizade?',
+  'Seu trabalho do dia a dia?'
+];
+const WHODAS12_OPCOES=['Nenhuma','Leve','Moderada','Grave','Extrema ou não consegue fazer'];
+function toggleWhodas12(){
+  const el=document.getElementById('escala-whodas12');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = '<div class="meta" style="margin-bottom:6px;">WHODAS 2.0 — versão autoaplicada de 12 itens (OMS, domínio público). Pensando nos últimos 30 dias, o quanto de dificuldade você teve em:</div>'
+    + WHODAS12_PERGUNTAS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q)}</label><select id="whodas12-q${i}">${WHODAS12_OPCOES.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('')
+    + `<button type="button" class="btn small" onclick="calcWhodas12()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcWhodas12(){
+  if(rascunhoBloqueado) return;
+  let total=0;
+  WHODAS12_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('whodas12-q'+i).value||0));
+  const interpretacao = `soma simples de 0 a 48 (quanto maior, mais dificuldade funcional); a OMS disponibiliza no manual oficial uma tabela de pontuação ponderada (escore padronizado 0–100), mediante cadastro em who.int`;
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='WHODAS 2.0');
+  escalasColetadas.push({escala:'WHODAS 2.0', pontuacao:total, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+
+// ASQ — Ask Suicide-Screening Questions (NIMH, de uso livre). Ferramenta de rastreio de risco suicida;
+// NUNCA deve ser usada isoladamente para confirmar ou excluir risco — resultado positivo exige avaliação clínica imediata.
+function toggleAsq(){
+  const el=document.getElementById('escala-asq');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = `
+    <div class="meta" style="margin-bottom:6px;">ASQ — Ask Suicide-Screening Questions (NIMH). Este rastreio NUNCA substitui avaliação clínica — resposta positiva exige avaliação de segurança imediata.</div>
+    <div style="margin-bottom:6px;"><label style="font-size:.8rem;">1. Nas últimas semanas, você desejou estar morto(a)?</label><select id="asq-q1"><option value="0">Não</option><option value="1">Sim</option></select></div>
+    <div style="margin-bottom:6px;"><label style="font-size:.8rem;">2. Nas últimas semanas, você sentiu que você ou sua família estariam melhor se você estivesse morto(a)?</label><select id="asq-q2"><option value="0">Não</option><option value="1">Sim</option></select></div>
+    <div style="margin-bottom:6px;"><label style="font-size:.8rem;">3. Na última semana, você teve pensamentos sobre se matar?</label><select id="asq-q3"><option value="0">Não</option><option value="1">Sim</option></select></div>
+    <div style="margin-bottom:6px;"><label style="font-size:.8rem;">4. Você já tentou se matar alguma vez?</label><select id="asq-q4" onchange="document.getElementById('asq-q4-quando-wrap').style.display=this.value==='1'?'block':'none'"><option value="0">Não</option><option value="1">Sim</option></select></div>
+    <div id="asq-q4-quando-wrap" style="display:none;margin-bottom:6px;"><label style="font-size:.8rem;">Quando foi a tentativa mais recente?</label><select id="asq-q4-quando"><option value="recente">Nos últimos 12 meses</option><option value="antiga">Há mais de 1 ano</option></select></div>
+    <div style="margin-bottom:6px;"><label style="font-size:.8rem;">5. (Pergunta de segurança — responder apenas se alguma resposta acima foi "Sim") Você está tendo pensamentos de se matar agora?</label><select id="asq-q5"><option value="0">Não</option><option value="1">Sim</option></select></div>
+    <button type="button" class="btn small" onclick="calcAsq()">Calcular e adicionar</button>
+  `;
+  el.style.display='block';
+}
+function calcAsq(){
+  if(rascunhoBloqueado) return;
+  const q1=document.getElementById('asq-q1').value==='1';
+  const q2=document.getElementById('asq-q2').value==='1';
+  const q3=document.getElementById('asq-q3').value==='1';
+  const q4=document.getElementById('asq-q4').value==='1';
+  const q5=document.getElementById('asq-q5').value==='1';
+  const positivas=[q1,q2,q3,q4].filter(Boolean).length;
+  let interpretacao;
+  if(positivas===0){
+    interpretacao='rastreio negativo';
+  } else if(q5){
+    interpretacao='POSITIVO AGUDO — avaliação de segurança e avaliação de saúde mental completa URGENTE; paciente não deve sair sem avaliação; manter à vista e remover objetos de risco do ambiente, se possível; alertar o profissional responsável imediatamente';
+  } else {
+    interpretacao='positivo não agudo — necessita avaliação breve de segurança para definir se e quando é preciso avaliação completa; alertar o profissional responsável';
+  }
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='ASQ');
+  escalasColetadas.push({escala:'ASQ', pontuacao:positivas, interpretacao});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  if(positivas>0){
+    const riscoNivel=document.getElementById('risco-nivel');
+    if(riscoNivel && (!riscoNivel.value || riscoNivel.value==='Ausente' || riscoNivel.value==='Baixo')) riscoNivel.value = q5 ? 'Alto' : 'Moderado';
+  }
+  agendarSalvarRascunho();
+}
+
+// PSC-17 — Pediatric Symptom Checklist (M. Jellinek/Massachusetts General Hospital; "pode ser livremente reproduzido").
+const PSC17_ITENS=[
+  {texto:'Agitado(a), incapaz de ficar parado(a)', sub:'atencao'},
+  {texto:'Sente-se triste, infeliz', sub:'internalizacao'},
+  {texto:'Devaneia demais', sub:'atencao'},
+  {texto:'Recusa-se a compartilhar', sub:'externalizacao'},
+  {texto:'Não entende os sentimentos dos outros', sub:'internalizacao'},
+  {texto:'Sente-se sem esperança', sub:'internalizacao'},
+  {texto:'Tem dificuldade para se concentrar', sub:'atencao'},
+  {texto:'Briga com outras crianças', sub:'externalizacao'},
+  {texto:'Está para baixo consigo mesmo(a)', sub:'internalizacao'},
+  {texto:'Culpa os outros por seus problemas', sub:'externalizacao'},
+  {texto:'Parece estar se divertindo menos', sub:'internalizacao'},
+  {texto:'Não obedece regras', sub:'externalizacao'},
+  {texto:'Age como se estivesse "ligado(a) a um motor"', sub:'atencao'},
+  {texto:'Provoca ou implica com os outros', sub:'externalizacao'},
+  {texto:'Preocupa-se muito', sub:'internalizacao'},
+  {texto:'Pega coisas que não são dele(a)', sub:'externalizacao'},
+  {texto:'Distrai-se facilmente', sub:'atencao'}
+];
+const PSC17_OPCOES=['Nunca','Às vezes','Frequentemente'];
+function togglePsc17(){
+  const el=document.getElementById('escala-psc17');
+  const open = el.style.display==='none' || !el.style.display;
+  ocultarTodasEscalas();
+  if(!open) return;
+  el.innerHTML = `<div class="meta" style="margin-bottom:6px;">PSC-17 — Pediatric Symptom Checklist (Jellinek/Massachusetts General Hospital, de reprodução livre).</div>
+    <div class="field"><label style="font-size:.8rem;">Informante</label><select id="psc17-informante"><option value="">— selecione —</option><option value="Mãe/pai">Mãe/pai</option><option value="Responsável legal">Responsável legal</option><option value="Professor(a)">Professor(a)</option><option value="Profissional de saúde">Profissional de saúde</option><option value="Criança/adolescente">Criança/adolescente</option></select></div>`
+    + PSC17_ITENS.map((q,i)=>`<div style="margin-bottom:6px;"><label style="font-size:.8rem;">${i+1}. ${esc(q.texto)}</label><select id="psc17-q${i}">${PSC17_OPCOES.map((o,v)=>`<option value="${v}">${esc(o)}</option>`).join('')}</select></div>`).join('')
+    + `<button type="button" class="btn small" onclick="calcPsc17()">Calcular e adicionar</button>`;
+  el.style.display='block';
+}
+function calcPsc17(){
+  if(rascunhoBloqueado) return;
+  const informante = document.getElementById('psc17-informante').value;
+  let total=0, atencao=0, internalizacao=0, externalizacao=0;
+  PSC17_ITENS.forEach((q,i)=>{
+    const v=parseInt(document.getElementById('psc17-q'+i).value||0);
+    total+=v;
+    if(q.sub==='atencao') atencao+=v;
+    else if(q.sub==='internalizacao') internalizacao+=v;
+    else externalizacao+=v;
+  });
+  const alertas=[];
+  if(total>=15) alertas.push('total ≥15');
+  if(internalizacao>=5) alertas.push('internalização ≥5');
+  if(atencao>=7) alertas.push('atenção ≥7');
+  if(externalizacao>=7) alertas.push('externalização ≥7');
+  const interpretacao = (alertas.length ? ('rastreio positivo: '+alertas.join(', ')) : 'rastreio negativo pelos pontos de corte sugeridos')
+    + (informante?` · informante: ${informante}`:'')
+    + ` (subescalas — atenção: ${atencao}, internalização: ${internalizacao}, externalização: ${externalizacao}) — rastreio, não diagnóstico`;
+  escalasColetadas = escalasColetadas.filter(s=>s.escala!=='PSC-17');
+  escalasColetadas.push({escala:'PSC-17', pontuacao:total, interpretacao, informante});
+  document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
+  agendarSalvarRascunho();
+}
+
 let anexosPendentes=[];
 function renderAnexosPendentes(){
   const el=document.getElementById('anexos-list');
@@ -3065,7 +3354,7 @@ async function addEvolucao(){
   imgExamesSelecionados=[]; document.getElementById('img-search').value=''; renderImgList(); renderImgSelecionados();
   exibirStatusRascunho('');
   limparSinaisVitais();
-  escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escala-auditc').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
+  escalasColetadas=[]; ocultarTodasEscalas(); document.getElementById('escalas-resultado').innerHTML='';
   anexosPendentes=[]; renderAnexosPendentes();
   limparPsiquiatria();
 }
@@ -3136,9 +3425,7 @@ function carregarRascunho(p){
   imgExamesSelecionados=(r.examesImagem||[]).slice();
   document.getElementById('img-search').value='';
   escalasColetadas=(r.escalas||[]).slice();
-  document.getElementById('escala-phq9').style.display='none';
-  document.getElementById('escala-gad7').style.display='none';
-  document.getElementById('escala-auditc').style.display='none';
+  ocultarTodasEscalas();
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.length ? escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ') : '';
   aplicarPsiquiatria(r.psiquiatria||{});
   limparRastreioHumor();
@@ -3172,7 +3459,7 @@ function aplicarBloqueioRascunho(p){
    'psiq-hda','psiq-antpessoal','psiq-antfam','psiq-psicossocial','eem-aparencia','eem-consciencia','eem-orientacao','eem-memoria','eem-humor','eem-afeto','eem-pensamento-curso','eem-pensamento-conteudo','eem-sensopercepcao','eem-psicomotricidade','eem-insight','eem-juizo','eem-obs','risco-nivel','risco-detalhes','pac-cid11','pac-plano-terapeutico'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado;
   });
-  ['btn-escala-phq9','btn-escala-gad7','btn-escala-auditc','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
+  ['btn-escala-phq9','btn-escala-gad7','btn-escala-auditc','btn-escala-auditcompleto','btn-escala-pcl5','btn-escala-asrs6','btn-escala-whodas12','btn-escala-asq','btn-escala-psc17','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
   const btnAssumir=document.getElementById('btn-assumir-rascunho');
   if(btnAssumir) btnAssumir.style.display = (autor && meuNome && autor!==meuNome) ? 'inline-block' : 'none';
 }
