@@ -701,7 +701,24 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <div class="field"><label data-i18n>UID do Firebase</label><input id="ger-uid" placeholder="copie do Firebase Console → Authentication" data-i18n-ph></div>
       </div>
       <div class="field"><label data-i18n>Email</label><input id="ger-email" type="email" placeholder="o mesmo email usado no Firebase" data-i18n-ph></div>
-      <div class="field"><label data-i18n>Perfil</label><select id="ger-perfil"><option value="medico" data-i18n>Médico(a)</option><option value="recepcionista" data-i18n>Recepcionista</option></select></div>
+      <div class="field"><label data-i18n>Perfil</label><select id="ger-perfil" onchange="toggleAreaAtuacaoWrap()"><option value="medico" data-i18n>Médico(a)</option><option value="recepcionista" data-i18n>Recepcionista</option></select></div>
+      <div class="field" id="ger-area-wrap" style="display:none;">
+        <label data-i18n>Área de atuação</label>
+        <select id="ger-area-atuacao" onchange="toggleAreaOutraWrap()">
+          <option value="" data-i18n>— selecione —</option>
+          <option value="Clínica geral" data-i18n>Clínica geral</option>
+          <option value="Psiquiatria" data-i18n>Psiquiatria</option>
+          <option value="Pediatria" data-i18n>Pediatria</option>
+          <option value="Cardiologia" data-i18n>Cardiologia</option>
+          <option value="Ginecologia" data-i18n>Ginecologia</option>
+          <option value="Emergência" data-i18n>Emergência</option>
+          <option value="Outra" data-i18n>Outra</option>
+        </select>
+      </div>
+      <div class="field" id="ger-area-outra-wrap" style="display:none;">
+        <label data-i18n>Especifique a área de atuação</label>
+        <input id="ger-area-outra" data-i18n-ph placeholder="Ex: Cardiologia pediátrica">
+      </div>
       <button class="btn" id="ger-salvar-btn" onclick="salvarUsuarioGerenciar()">Criar acesso</button>
       <button type="button" class="btn secondary" data-i18n id="ger-cancelar-btn" style="display:none;" onclick="cancelarEdicaoUsuario()">Cancelar edição</button>
       <div id="ger-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
@@ -886,6 +903,16 @@ const DICIONARIO_ES = {
   "Envie o questionário direto de cada agendamento abaixo, usando o email/WhatsApp já cadastrado. A mensagem traz o link do Google Forms (": "Envíe el cuestionario directamente desde cada cita a continuación, usando el email/WhatsApp ya registrado. El mensaje incluye el enlace de Google Forms (",
   "Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)": "Escalas clínicas (PHQ-9 / GAD-7 / AUDIT-C)",
   "Módulo de Psiquiatria": "Módulo de Psiquiatría",
+  "Área de atuação": "Área de especialización",
+  "— selecione —": "— seleccione —",
+  "Clínica geral": "Clínica general",
+  "Psiquiatria": "Psiquiatría",
+  "Pediatria": "Pediatría",
+  "Cardiologia": "Cardiología",
+  "Ginecologia": "Ginecología",
+  "Emergência": "Emergencia",
+  "Outra": "Otra",
+  "Especifique a área de atuação": "Especifique el área de especialización",
   "História da doença atual (psiquiátrica)": "Historia de la enfermedad actual (psiquiátrica)",
   "Antecedentes psiquiátricos pessoais": "Antecedentes psiquiátricos personales",
   "História familiar psiquiátrica": "Historia familiar psiquiátrica",
@@ -1052,6 +1079,7 @@ const DICIONARIO_ES_PH = {
   "Descreva a avaliação clínica do risco e a conduta tomada...": "Describa la evaluación clínica del riesgo y la conducta adoptada...",
   "Ex: 6A70 Transtorno depressivo...": "Ej: 6A70 Trastorno depresivo...",
   "Farmacológico, psicoterapia, encaminhamentos, orientações...": "Farmacológico, psicoterapia, derivaciones, orientaciones...",
+  "Ex: Cardiologia pediátrica": "Ej: Cardiología pediátrica",
   "Altura (cm)": "Altura (cm)",
   "copie do Firebase Console → Authentication": "copie desde Firebase Console → Authentication",
   "o mesmo email usado no Firebase": "el mismo email usado en Firebase",
@@ -1172,6 +1200,7 @@ function aplicarPerfil(){
   if(selectedPacId && patients[selectedPacId]) renderPacDetail();
 }
 aplicarPerfil();
+toggleAreaAtuacaoWrap();
 
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   if(t.classList.contains('clinico-only') && document.body.classList.contains('role-recepcionista')){
@@ -1985,8 +2014,9 @@ function renderUsuariosList(){
   el.innerHTML = usuariosTodos.length ? usuariosTodos.map(u=>{
     const souEu = u.id===sessaoAtual;
     const perfilLabel = u.perfil==='medico' ? 'Médico(a)' : u.perfil==='recepcionista' ? 'Recepcionista' : (u.perfil||'—');
+    const areaLabel = (u.perfil==='medico' && u.areaAtuacao) ? ' — '+u.areaAtuacao : '';
     return `<div class="list-item">
-      <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}
+      <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel+areaLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}
       <div class="meta">Email: ${esc(u.email||'—')} · UID: ${esc(u.id)}</div>
       <div class="actions">
         <button type="button" class="btn small secondary" onclick="iniciarEdicaoUsuario('${esc(u.id)}')">Editar</button>
@@ -2009,6 +2039,12 @@ function iniciarEdicaoUsuario(id){
   document.getElementById('ger-uid').disabled = true;
   document.getElementById('ger-email').value = u.email||'';
   document.getElementById('ger-perfil').value = u.perfil||'medico';
+  const areaConhecida = ['Clínica geral','Psiquiatria','Pediatria','Cardiologia','Ginecologia','Emergência'];
+  const area = u.areaAtuacao||'';
+  document.getElementById('ger-area-atuacao').value = area && !areaConhecida.includes(area) ? 'Outra' : area;
+  document.getElementById('ger-area-outra').value = (area && !areaConhecida.includes(area)) ? area : '';
+  toggleAreaAtuacaoWrap();
+  toggleAreaOutraWrap();
   document.getElementById('ger-erro').style.display='none';
   document.getElementById('ger-ok').style.display='none';
   const idioma = (document.getElementById('idiomaApp')||{}).value || localStorage.getItem('idiomaApp') || 'pt';
@@ -2028,9 +2064,33 @@ function cancelarEdicaoUsuario(){
   document.getElementById('ger-cancelar-btn').style.display='none';
   document.getElementById('ger-erro').style.display='none';
   document.getElementById('ger-ok').style.display='none';
-  ['ger-nome','ger-uid','ger-email'].forEach(id=>document.getElementById(id).value='');
+  ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ger-perfil').value='medico';
+  document.getElementById('ger-area-atuacao').value='';
+  toggleAreaAtuacaoWrap();
+  toggleAreaOutraWrap();
   atualizarBotaoGerSalvar();
+}
+function toggleAreaAtuacaoWrap(){
+  const perfil=document.getElementById('ger-perfil').value;
+  const wrap=document.getElementById('ger-area-wrap');
+  if(wrap) wrap.style.display = perfil==='medico' ? 'block' : 'none';
+  if(perfil!=='medico'){
+    document.getElementById('ger-area-atuacao').value='';
+    toggleAreaOutraWrap();
+  }
+}
+function toggleAreaOutraWrap(){
+  const area=document.getElementById('ger-area-atuacao').value;
+  const wrap=document.getElementById('ger-area-outra-wrap');
+  if(wrap) wrap.style.display = area==='Outra' ? 'block' : 'none';
+}
+function coletarAreaAtuacao(){
+  const perfil=document.getElementById('ger-perfil').value;
+  if(perfil!=='medico') return '';
+  const area=document.getElementById('ger-area-atuacao').value;
+  if(area==='Outra') return document.getElementById('ger-area-outra').value.trim();
+  return area;
 }
 function atualizarBotaoGerSalvar(){
   const btn = document.getElementById('ger-salvar-btn');
@@ -2054,8 +2114,9 @@ async function salvarUsuarioGerenciar(){
   if(!nome||!uid){ erroEl.textContent='Preencha nome e UID do Firebase.'; erroEl.style.display='block'; return; }
   if(!email){ erroEl.textContent='Informe o email cadastrado no Firebase para essa pessoa.'; erroEl.style.display='block'; return; }
 
+  const areaAtuacao = coletarAreaAtuacao();
   if(usuarioEditando){
-    const dados = { nome, email, perfil };
+    const dados = { nome, email, perfil, areaAtuacao };
     await db.doc('usuarios/'+usuarioEditando).update(dados);
     if(auth.currentUser && auth.currentUser.uid===usuarioEditando){
       localStorage.setItem('meuNome', nome);
@@ -2072,10 +2133,12 @@ async function salvarUsuarioGerenciar(){
 
   const existente = await db.doc('usuarios/'+uid).get();
   if(existente && existente.exists){ erroEl.textContent='Já existe um acesso cadastrado com esse UID.'; erroEl.style.display='block'; return; }
-  await db.doc('usuarios/'+uid).set({ nome, email, perfil });
+  await db.doc('usuarios/'+uid).set({ nome, email, perfil, areaAtuacao });
   okEl.textContent='Acesso criado com sucesso para "'+nome+'". A pessoa já pode entrar com o email e a senha criados no Firebase Console.';
   okEl.style.display='block';
-  ['ger-nome','ger-uid','ger-email'].forEach(id=>document.getElementById(id).value='');
+  ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ger-area-atuacao').value='';
+  toggleAreaOutraWrap();
 }
 function irParaAba(nome){
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
