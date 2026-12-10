@@ -750,9 +750,6 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       </div>
       <div class="field"><label data-i18n>Email</label><input id="ger-email" type="email" placeholder="o mesmo email usado no Firebase" data-i18n-ph></div>
       <div class="field"><label data-i18n>Perfil</label><select id="ger-perfil" onchange="toggleAreaAtuacaoWrap()"><option value="medico" data-i18n>Médico(a)</option><option value="recepcionista" data-i18n>Recepcionista</option></select></div>
-      <div class="field" id="ger-admin-wrap" style="display:none;">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ger-admin" style="width:auto;"> <span data-i18n>Administrador (pode cadastrar, promover ou remover outros acessos)</span></label>
-      </div>
       <div class="field" id="ger-area-wrap" style="display:none;">
         <label data-i18n>Área de atuação</label>
         <select id="ger-area-atuacao" onchange="toggleAreaOutraWrap()">
@@ -1338,14 +1335,19 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
         if(dadosUsuario.perfil==='medico') watchPacientes();
         entrarComoUsuario(dadosUsuario);
       } else {
-        // Login válido no Firebase Auth, mas sem acesso cadastrado em /usuarios.
-        // O autocadastro do "primeiro administrador" foi removido por segurança
-        // (qualquer conta do Firebase Auth podia se autopromover a médico/admin
-        // antes de qualquer acesso existir). Cadastro de acesso agora é sempre
-        // feito por um administrador já existente, na aba Usuários.
-        erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
-        erroEl.style.display='block';
-        await auth.signOut();
+        // Primeiro acesso de todos: ninguém tem perfil ainda — esta pessoa
+        // vira automaticamente o primeiro administrador (perfil médico).
+        const algumPerfil = await db.collection('usuarios').limit(1).get();
+        if(algumPerfil.docs.length===0){
+          const dadosBootstrap = { nome: fbUser.email, email: fbUser.email, perfil: 'medico' };
+          await db.doc('usuarios/'+fbUser.uid).set(dadosBootstrap);
+          watchPacientes();
+          entrarComoUsuario(Object.assign({uid: fbUser.uid}, dadosBootstrap));
+        } else {
+          erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
+          erroEl.style.display='block';
+          await auth.signOut();
+        }
       }
     }catch(e){
       erroEl.textContent = 'Não foi possível carregar seu perfil. Tente novamente em instantes.';
@@ -1407,26 +1409,16 @@ async function fazerLogin(){
     erroEl.style.display='block';
   }
 }
-function souAdminLocal(){ return localStorage.getItem('meuAdmin')==='1'; }
-function aplicarVisibilidadeAdmin(){
-  const sou = souAdminLocal();
-  const admWrap = document.getElementById('ger-admin-wrap');
-  if(admWrap) admWrap.style.display = sou ? 'block' : 'none';
-  renderUsuariosList();
-  atualizarBotaoGerSalvar();
-}
 function entrarComoUsuario(dados){
   localStorage.setItem('meuNome', dados.nome);
   localStorage.setItem('meuPerfil', dados.perfil);
   localStorage.setItem('meuAreaAtuacao', dados.areaAtuacao||'');
-  localStorage.setItem('meuAdmin', dados.admin ? '1' : '0');
   document.getElementById('meuNome').value = dados.nome;
   document.getElementById('meuNome').disabled = true;
   document.getElementById('meuPerfil').value = dados.perfil;
   document.getElementById('meuPerfil').disabled = true;
   atualizarNomeNosImpressos(dados.nome);
   aplicarPerfil();
-  aplicarVisibilidadeAdmin();
   document.getElementById('login-overlay').style.display='none';
   document.getElementById('app-wrap').style.display='block';
 }
@@ -1469,8 +1461,6 @@ async function logout(){
   document.getElementById('meuPerfil').disabled=false;
   document.getElementById('meuPerfil').value='';
   localStorage.removeItem('meuAreaAtuacao');
-  localStorage.removeItem('meuAdmin');
-  aplicarVisibilidadeAdmin();
   atualizarNomeNosImpressos('');
   document.getElementById('login-email').value='';
   document.getElementById('login-senha').value='';
@@ -2160,14 +2150,13 @@ function renderUsuariosList(){
     const souEu = u.id===sessaoAtual;
     const perfilLabel = u.perfil==='medico' ? 'Médico(a)' : u.perfil==='recepcionista' ? 'Recepcionista' : (u.perfil||'—');
     const areaLabel = (u.perfil==='medico' && u.areaAtuacao) ? ' — '+u.areaAtuacao : '';
-    const podeGerenciar = souEu || souAdminLocal();
     return `<div class="list-item">
-      <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel+areaLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}${u.admin?' <span class="badge" style="background:var(--accent);color:var(--primary);">admin</span>':''}
+      <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel+areaLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}
       <div class="meta">Email: ${esc(u.email||'—')} · UID: ${esc(u.id)}</div>
-      ${podeGerenciar?`<div class="actions">
+      <div class="actions">
         <button type="button" class="btn small secondary" onclick="iniciarEdicaoUsuario('${esc(u.id)}')">Editar</button>
         <button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ excluirUsuario('${esc(u.id)}'); });">Excluir</button>
-      </div>`:''}
+      </div>
     </div>`;
   }).join('') : '<div class="empty">Nenhum acesso cadastrado.</div>';
 }
@@ -2179,10 +2168,7 @@ async function excluirUsuario(id){
 function iniciarEdicaoUsuario(id){
   const u = usuariosTodos.find(x=>x.id===id);
   if(!u) return;
-  const sessaoAtual = auth.currentUser ? auth.currentUser.uid : null;
-  if(id!==sessaoAtual && !souAdminLocal()) return; // defesa extra: botão já fica oculto nesse caso
   usuarioEditando = id;
-  const admChk=document.getElementById('ger-admin'); if(admChk) admChk.checked = !!u.admin;
   document.getElementById('ger-nome').value = u.nome||'';
   document.getElementById('ger-uid').value = u.id;
   document.getElementById('ger-uid').disabled = true;
@@ -2216,7 +2202,6 @@ function cancelarEdicaoUsuario(){
   ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ger-perfil').value='medico';
   document.getElementById('ger-area-atuacao').value='';
-  const admChk=document.getElementById('ger-admin'); if(admChk) admChk.checked=false;
   toggleAreaAtuacaoWrap();
   toggleAreaOutraWrap();
   atualizarBotaoGerSalvar();
@@ -2246,18 +2231,10 @@ function atualizarBotaoGerSalvar(){
   const btn = document.getElementById('ger-salvar-btn');
   if(!btn) return;
   const idioma = (document.getElementById('idiomaApp')||{}).value || localStorage.getItem('idiomaApp') || 'pt';
-  const souAdm = souAdminLocal();
-  const perfilSel = document.getElementById('ger-perfil');
   if(usuarioEditando){
     btn.textContent = idioma==='es' ? 'Guardar cambios' : 'Salvar alterações';
-    btn.disabled = false;
-    btn.title = '';
-    if(perfilSel) perfilSel.disabled = !souAdm;
   } else {
     btn.textContent = idioma==='es' ? 'Crear acceso' : 'Criar acesso';
-    btn.disabled = !souAdm;
-    btn.title = souAdm ? '' : 'Somente um administrador pode cadastrar novo acesso.';
-    if(perfilSel) perfilSel.disabled = false;
   }
 }
 async function salvarUsuarioGerenciar(){
@@ -2273,36 +2250,17 @@ async function salvarUsuarioGerenciar(){
   if(!email){ erroEl.textContent='Informe o email cadastrado no Firebase para essa pessoa.'; erroEl.style.display='block'; return; }
 
   const areaAtuacao = coletarAreaAtuacao();
-  const souAdm = souAdminLocal();
-  const admChk = document.getElementById('ger-admin');
-  const adminMarcado = !!(admChk && admChk.checked);
-
   if(usuarioEditando){
-    const souEuMesmo = auth.currentUser && auth.currentUser.uid===usuarioEditando;
-    // campos de privilégio (perfil/admin) só vão no payload quando quem está
-    // editando é admin — evita que uma auto-edição (nome/email/área) acabe
-    // tentando mexer em perfil/admin e seja barrada pela regra do Firestore.
-    const dados = souAdm
-      ? { nome, email, perfil, areaAtuacao, admin: adminMarcado }
-      : { nome, email, areaAtuacao };
-    try{
-      await db.doc('usuarios/'+usuarioEditando).update(dados);
-    }catch(e){
-      erroEl.textContent = (e && e.code==='permission-denied')
-        ? 'Você não tem permissão para alterar esse acesso. Apenas um administrador pode alterar perfil/privilégios de outra pessoa.'
-        : 'Não foi possível salvar. Tente novamente.';
-      erroEl.style.display='block';
-      return;
-    }
-    if(souEuMesmo){
+    const dados = { nome, email, perfil, areaAtuacao };
+    await db.doc('usuarios/'+usuarioEditando).update(dados);
+    if(auth.currentUser && auth.currentUser.uid===usuarioEditando){
       localStorage.setItem('meuNome', nome);
-      if(souAdm){ localStorage.setItem('meuPerfil', perfil); localStorage.setItem('meuAdmin', adminMarcado?'1':'0'); }
+      localStorage.setItem('meuPerfil', perfil);
       localStorage.setItem('meuAreaAtuacao', areaAtuacao||'');
       document.getElementById('meuNome').value = nome;
-      if(souAdm) document.getElementById('meuPerfil').value = perfil;
+      document.getElementById('meuPerfil').value = perfil;
       atualizarNomeNosImpressos(nome);
       aplicarPerfil();
-      aplicarVisibilidadeAdmin();
     }
     okEl.textContent='Acesso de "'+nome+'" atualizado com sucesso.';
     okEl.style.display='block';
@@ -2310,23 +2268,13 @@ async function salvarUsuarioGerenciar(){
     return;
   }
 
-  if(!souAdm){ erroEl.textContent='Somente um administrador pode cadastrar novo acesso.'; erroEl.style.display='block'; return; }
   const existente = await db.doc('usuarios/'+uid).get();
   if(existente && existente.exists){ erroEl.textContent='Já existe um acesso cadastrado com esse UID.'; erroEl.style.display='block'; return; }
-  try{
-    await db.doc('usuarios/'+uid).set({ nome, email, perfil, areaAtuacao, admin: adminMarcado });
-  }catch(e){
-    erroEl.textContent = (e && e.code==='permission-denied')
-      ? 'Você não tem permissão para cadastrar novo acesso.'
-      : 'Não foi possível criar o acesso. Tente novamente.';
-    erroEl.style.display='block';
-    return;
-  }
+  await db.doc('usuarios/'+uid).set({ nome, email, perfil, areaAtuacao });
   okEl.textContent='Acesso criado com sucesso para "'+nome+'". A pessoa já pode entrar com o email e a senha criados no Firebase Console.';
   okEl.style.display='block';
   ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ger-area-atuacao').value='';
-  if(admChk) admChk.checked=false;
   toggleAreaOutraWrap();
 }
 function irParaAba(nome){
@@ -3441,7 +3389,7 @@ async function addEvolucao(){
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const evolucoes=(snap.data().evolucoes||[]);
-  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, examesImagem, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, psiquiatria, autor:meuNome, autorUid:(auth.currentUser?auth.currentUser.uid:null)});
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, examesImagem, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, psiquiatria, autor:meuNome});
   await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null, proximoRetorno: retornoSugerido||null});
   registrarAuditoria('prontuario', `Evolução adicionada para ${patients[selectedPacId]?patients[selectedPacId].nome:selectedPacId}`);
   ['pac-anamnese','pac-imagem','pac-retorno'].forEach(id=>document.getElementById(id).value='');
