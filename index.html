@@ -25,6 +25,12 @@ h1{font-size:1.2rem;margin:4px 0 2px;}
 .tab:active{transform:scale(.96);}
 .tab.active{color:var(--ptext);background:linear-gradient(135deg,var(--primary),var(--gold));box-shadow:0 3px 12px color-mix(in srgb, var(--primary) 45%, transparent);}
 .tab.active svg{transform:scale(1.08);}
+#btn-nav-lateral[aria-pressed="true"]{background:var(--primary);color:var(--ptext);}
+@media (min-width:681px){
+  body.nav-lateral .wrap{padding-left:212px;}
+  body.nav-lateral .tabs{position:fixed;top:0;left:0;bottom:0;width:190px;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;gap:6px;border:none;border-right:1px solid var(--border);border-radius:0;margin:0;padding:18px 10px;box-shadow:2px 0 10px rgba(0,0,0,.05);}
+  body.nav-lateral .tab{justify-content:flex-start;width:100%;}
+}
 @media (max-width:680px){
   .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important;}
   .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:50;justify-content:space-around;gap:2px;padding:7px 4px;border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb, var(--surface) 92%, transparent);box-shadow:0 6px 24px rgba(0,0,0,.14);}
@@ -151,6 +157,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <option value="recepcionista" data-i18n>Recepcionista</option>
       </select>
       <input id="meuNome" placeholder="Seu nome" data-i18n-ph />
+      <button type="button" class="btn small secondary" id="btn-nav-lateral" onclick="alternarNavLateral()" title="Menu na barra lateral esquerda" aria-pressed="false">▥</button>
       <button type="button" class="btn small secondary" id="btn-tema" onclick="alternarTema()" title="Alternar tema claro/escuro">🌓</button>
       <button class="btn small secondary" data-i18n onclick="logout()">Sair</button>
     </div>
@@ -1124,6 +1131,17 @@ function aplicarIdiomaApp(){
   }
   aplicarIdiomaApp();
 })();
+function aplicarNavLateral(ligado){
+  document.body.classList.toggle('nav-lateral', !!ligado);
+  const btn=document.getElementById('btn-nav-lateral');
+  if(btn) btn.setAttribute('aria-pressed', ligado?'true':'false');
+}
+function alternarNavLateral(){
+  const ligado = !document.body.classList.contains('nav-lateral');
+  localStorage.setItem('navLateral', ligado?'on':'off');
+  aplicarNavLateral(ligado);
+}
+aplicarNavLateral(localStorage.getItem('navLateral')==='on');
 // ---------- TEMA (claro/escuro manual) ----------
 function aplicarTemaSalvo(){
   const salvo = localStorage.getItem('tema');
