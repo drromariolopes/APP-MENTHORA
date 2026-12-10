@@ -326,6 +326,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
     </div>
     <div class="card" id="pac-detail" style="display:none;">
       <div id="pac-info"></div>
+      <div id="outro-profissional-aviso" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
 
       <div class="clinico-only">
       <div class="sec-block" id="alergias-field" style="border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
@@ -338,7 +339,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
             <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
             <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
             <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
-            <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+            <button type="button" class="btn small" id="btn-add-alergia" style="flex:.4;" onclick="addAlergia()">+</button>
           </div>
           <div id="alergias-list" style="margin-top:6px;"></div>
         </div>
@@ -353,7 +354,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <div class="row">
             <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
             <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
-            <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+            <button type="button" class="btn small" id="btn-add-medicamento" style="flex:.4;" onclick="addMedicamento()">+</button>
           </div>
           <div id="medicamentos-list" style="margin-top:6px;"></div>
           <div id="interacoes-aviso" style="display:none;"></div>
@@ -376,7 +377,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
             <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
             <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
           </div>
-          <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
+          <button type="button" class="btn small secondary" id="btn-salvar-complementares" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
         </div>
       </div>
 
@@ -390,7 +391,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
             <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
             <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
             <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
-            <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+            <button type="button" class="btn small" id="btn-add-encaminhamento" style="flex:.4;" onclick="addEncaminhamento()">+</button>
           </div>
           <div id="encaminhamentos-list" style="margin-top:6px;"></div>
         </div>
@@ -2698,6 +2699,7 @@ function renderPacDetail(){
   const histImprimirLink=document.getElementById('historico-imprimir-link');
   if(histImprimirLink) histImprimirLink.style.display='none';
   aplicarBloqueioRascunho(p);
+  aplicarBloqueioOutroProfissional(p);
   const problemas=problemasAtivos(p);
   const evosOrd = (p.evolucoes||[]).slice().reverse();
   const ultima = evosOrd[0];
@@ -2730,14 +2732,14 @@ function renderPacDetail(){
   const alergias=p.alergias||[];
   const alergiasFieldEl = document.getElementById('alergias-field');
   if(alergiasFieldEl) alergiasFieldEl.classList.toggle('tem-alergia', alergias.length>0);
-  document.getElementById('alergias-list').innerHTML = alergias.length ? alergias.map((a,i)=>`<span class="badge badge-alerta" style="margin:2px 4px 2px 0;">${esc(a.substancia)}${a.reacao?' — '+esc(a.reacao):''}${a.gravidade?' ('+esc(a.gravidade)+')':''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeAlergia(${i}); });" style="color:#fff;text-decoration:underline;">✕</a></span>`).join('') : '<span class="meta">Nenhuma alergia registrada.</span>';
+  document.getElementById('alergias-list').innerHTML = alergias.length ? alergias.map((a,i)=>`<span class="badge badge-alerta" style="margin:2px 4px 2px 0;">${esc(a.substancia)}${a.reacao?' — '+esc(a.reacao):''}${a.gravidade?' ('+esc(a.gravidade)+')':''}${outroProfissionalBloqueado?'':` <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeAlergia(${i}); });" style="color:#fff;text-decoration:underline;">✕</a>`}</span>`).join('') : '<span class="meta">Nenhuma alergia registrada.</span>';
   const medicamentos=p.medicamentosAtuais||[];
-  document.getElementById('medicamentos-list').innerHTML = medicamentos.length ? medicamentos.map((m,i)=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m.nome)}${m.dose?' — '+esc(m.dose):''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeMedicamento(${i}); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '<span class="meta">Nenhum medicamento em uso registrado.</span>';
+  document.getElementById('medicamentos-list').innerHTML = medicamentos.length ? medicamentos.map((m,i)=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m.nome)}${m.dose?' — '+esc(m.dose):''}${outroProfissionalBloqueado?'':` <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeMedicamento(${i}); });" style="color:var(--danger);text-decoration:none;">✕</a>`}</span>`).join('') : '<span class="meta">Nenhum medicamento em uso registrado.</span>';
   renderAvisoInteracoes(medicamentos);
   document.getElementById('pac-retorno').value = p.proximoRetorno || '';
   renderGraficoEvolucao(p.evolucoes||[]);
   const encaminhamentos=p.encaminhamentos||[];
-  document.getElementById('encaminhamentos-list').innerHTML = encaminhamentos.length ? encaminhamentos.map((en,i)=>`<div class="list-item"><b>${esc(en.destino)}</b> <span class="badge">${esc(en.prioridade)}</span><div class="meta">${esc(en.motivo||'')} · ${esc(en.data||'')}</div><div class="actions"><button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ removeEncaminhamento(${i}); });">Excluir</button></div></div>`).join('') : '<div class="empty">Nenhum encaminhamento registrado.</div>';
+  document.getElementById('encaminhamentos-list').innerHTML = encaminhamentos.length ? encaminhamentos.map((en,i)=>`<div class="list-item"><b>${esc(en.destino)}</b> <span class="badge">${esc(en.prioridade)}</span><div class="meta">${esc(en.motivo||'')} · ${esc(en.data||'')}</div>${outroProfissionalBloqueado?'':`<div class="actions"><button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ removeEncaminhamento(${i}); });">Excluir</button></div>`}</div>`).join('') : '<div class="empty">Nenhum encaminhamento registrado.</div>';
   document.getElementById('pac-evolucoes').innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;">Consultas anteriores (${evosOrd.length})</h3>` + (evosOrd.length ? evosOrd.map((e,idx)=>{
     const tags=[];
     if(e.sinaisVitais) tags.push('Sinais vitais');
@@ -2769,6 +2771,7 @@ function renderPacDetail(){
 }
 async function salvarComplementares(){
   if(!selectedPacId) return;
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Antecedentes e hábitos só podem ser alterados por quem os registrou — você pode visualizar, mas não editar.'); return; }
   await db.doc('pacientes/'+selectedPacId).update({
     antecedentesPatologicos: document.getElementById('pac-antpat').value.trim(),
     antecedentesFamiliares: document.getElementById('pac-antfam').value.trim(),
@@ -2779,6 +2782,7 @@ async function salvarComplementares(){
   });
 }
 async function addAlergia(){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Alergias só podem ser alteradas por quem as registrou — você pode visualizar, mas não editar.'); return; }
   const substancia=document.getElementById('alg-substancia').value.trim();
   if(!substancia||!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
@@ -2790,6 +2794,7 @@ async function addAlergia(){
   document.getElementById('alg-gravidade').value='';
 }
 async function removeAlergia(i){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Alergias só podem ser alteradas por quem as registrou — você pode visualizar, mas não editar.'); return; }
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const alergias=(snap.data().alergias||[]);
@@ -2830,6 +2835,7 @@ function renderAvisoInteracoes(medicamentos){
   }
 }
 async function addMedicamento(){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Medicamentos em uso só podem ser alterados por quem os registrou — você pode visualizar, mas não editar.'); return; }
   const nome=document.getElementById('med-nome').value.trim();
   if(!nome||!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
@@ -2840,6 +2846,7 @@ async function addMedicamento(){
   ['med-nome','med-dose'].forEach(id=>document.getElementById(id).value='');
 }
 async function removeMedicamento(i){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Medicamentos em uso só podem ser alterados por quem os registrou — você pode visualizar, mas não editar.'); return; }
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const medicamentosAtuais=(snap.data().medicamentosAtuais||[]);
@@ -2847,6 +2854,7 @@ async function removeMedicamento(i){
   await ref.update({medicamentosAtuais});
 }
 async function addEncaminhamento(){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Encaminhamentos só podem ser alterados por quem os registrou — você pode visualizar, mas não editar.'); return; }
   const destino=document.getElementById('enc-destino').value.trim();
   if(!destino||!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
@@ -2857,6 +2865,7 @@ async function addEncaminhamento(){
   ['enc-destino','enc-motivo'].forEach(id=>document.getElementById(id).value='');
 }
 async function removeEncaminhamento(i){
+  if(outroProfissionalBloqueado){ alert('Este paciente já foi atendido por outro profissional. Encaminhamentos só podem ser alterados por quem os registrou — você pode visualizar, mas não editar.'); return; }
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const encaminhamentos=(snap.data().encaminhamentos||[]);
@@ -3377,6 +3386,28 @@ async function addEvolucao(){
   limparPsiquiatria();
 }
 let rascunhoBloqueado=false, rascunhoTimer=null;
+let outroProfissionalBloqueado=false;
+function aplicarBloqueioOutroProfissional(p){
+  const meuNome=(document.getElementById('meuNome').value||'').trim();
+  const evos=(p&&p.evolucoes)||[];
+  const ultimoAutor = evos.length ? (evos[evos.length-1].autor||'') : '';
+  outroProfissionalBloqueado = !!(ultimoAutor && (!meuNome || ultimoAutor.trim().toLowerCase()!==meuNome.toLowerCase()));
+  const aviso=document.getElementById('outro-profissional-aviso');
+  if(aviso){
+    if(outroProfissionalBloqueado){
+      aviso.style.display='block';
+      aviso.textContent = `Este paciente já foi atendido por ${ultimoAutor}. Você pode visualizar todo o histórico e registrar a consulta de hoje normalmente, mas alergias, medicamentos em uso, antecedentes/hábitos e encaminhamentos só podem ser editados por quem os registrou.`;
+    } else {
+      aviso.style.display='none'; aviso.textContent='';
+    }
+  }
+  ['pac-antpat','pac-antfam','pac-tabaco','pac-alcool','pac-ativfis','pac-sono','alg-substancia','alg-reacao','alg-gravidade','med-nome','med-dose','enc-destino','enc-motivo','enc-prioridade'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=outroProfissionalBloqueado;
+  });
+  ['btn-salvar-complementares','btn-add-alergia','btn-add-medicamento','btn-add-encaminhamento'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=outroProfissionalBloqueado;
+  });
+}
 function coletarRascunho(){
   return {
     anamnese: document.getElementById('pac-anamnese').value,
