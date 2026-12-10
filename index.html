@@ -92,6 +92,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .evo-details .evo div{margin-bottom:5px;}
 .role-recepcionista .clinico-only{display:none !important;}
 .nao-craveiro .craveiro-only{display:none !important;}
+.nao-psiquiatria .psiq-only{display:none !important;}
 .perfil-aviso{font-size:.72rem;color:var(--muted);margin-top:4px;}
 .doc-signature{margin-top:36px;margin-left:auto;width:260px;text-align:center;font-size:.9rem;line-height:1.55;}
 .doc-signature-print{position:absolute;bottom:40px;right:30px;width:260px;text-align:center;font-size:13px;line-height:1.55;color:#000;}
@@ -407,7 +408,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
       </div>
 
-      <div class="sec-block">
+      <div class="sec-block psiq-only">
         <div class="sec-head">
           <label data-i18n>Módulo de Psiquiatria</label>
           <button type="button" class="btn small secondary sec-toggle" id="sec-psiquiatria-toggle" onclick="toggleSecao('sec-psiquiatria')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
@@ -509,7 +510,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           </div>
         </div>
       </div>
-      <div class="sec-block">
+      <div class="sec-block psiq-only">
         <div class="sec-head">
           <label data-i18n>Escalas clínicas</label>
           <button type="button" class="btn small secondary sec-toggle" id="sec-escalas-toggle" onclick="toggleSecao('sec-escalas')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
@@ -736,7 +737,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <select id="ger-area-atuacao" onchange="toggleAreaOutraWrap()">
           <option value="" data-i18n>— selecione —</option>
           <option value="Clínica geral" data-i18n>Clínica geral</option>
-          <option value="Psiquiatria" data-i18n>Psiquiatria</option>
+          <option value="Psiquiatria e Saúde Mental" data-i18n>Psiquiatria e Saúde Mental</option>
           <option value="Pediatria" data-i18n>Pediatria</option>
           <option value="Cardiologia" data-i18n>Cardiologia</option>
           <option value="Ginecologia" data-i18n>Ginecologia</option>
@@ -950,6 +951,7 @@ const DICIONARIO_ES = {
   "— selecione —": "— seleccione —",
   "Clínica geral": "Clínica general",
   "Psiquiatria": "Psiquiatría",
+  "Psiquiatria e Saúde Mental": "Psiquiatría y Salud Mental",
   "Pediatria": "Pediatría",
   "Cardiologia": "Cardiología",
   "Ginecologia": "Ginecología",
@@ -1235,11 +1237,15 @@ aplicarTemaSalvo();
 function ehDraCraveiro(){
   return (document.getElementById('meuNome').value||'').toLowerCase().includes('craveiro');
 }
+function ehPsiquiatra(){
+  return (localStorage.getItem('meuAreaAtuacao')||'').toLowerCase().startsWith('psiquiatria');
+}
 function aplicarPerfil(){
   const perfil=document.getElementById('meuPerfil').value;
   const isRecepcionista = perfil==='recepcionista';
   document.body.classList.toggle('role-recepcionista', isRecepcionista);
   document.body.classList.toggle('nao-craveiro', !ehDraCraveiro());
+  document.body.classList.toggle('nao-psiquiatria', !ehPsiquiatra());
   document.getElementById('perfil-aviso').style.display = isRecepcionista ? 'block' : 'none';
   const activeTab=document.querySelector('.tab.active');
   if(activeTab && isRecepcionista && activeTab.classList.contains('clinico-only')) irParaAba('agenda');
@@ -1381,6 +1387,7 @@ async function fazerLogin(){
 function entrarComoUsuario(dados){
   localStorage.setItem('meuNome', dados.nome);
   localStorage.setItem('meuPerfil', dados.perfil);
+  localStorage.setItem('meuAreaAtuacao', dados.areaAtuacao||'');
   document.getElementById('meuNome').value = dados.nome;
   document.getElementById('meuNome').disabled = true;
   document.getElementById('meuPerfil').value = dados.perfil;
@@ -1427,6 +1434,7 @@ async function logout(){
   document.getElementById('meuNome').value='';
   document.getElementById('meuPerfil').disabled=false;
   document.getElementById('meuPerfil').value='';
+  localStorage.removeItem('meuAreaAtuacao');
   document.getElementById('login-email').value='';
   document.getElementById('login-senha').value='';
   selectedPacId=null;
@@ -2139,8 +2147,8 @@ function iniciarEdicaoUsuario(id){
   document.getElementById('ger-uid').disabled = true;
   document.getElementById('ger-email').value = u.email||'';
   document.getElementById('ger-perfil').value = u.perfil||'medico';
-  const areaConhecida = ['Clínica geral','Psiquiatria','Pediatria','Cardiologia','Ginecologia','Emergência'];
-  const area = u.areaAtuacao||'';
+  const areaConhecida = ['Clínica geral','Psiquiatria e Saúde Mental','Pediatria','Cardiologia','Ginecologia','Emergência'];
+  const area = (u.areaAtuacao||'')==='Psiquiatria' ? 'Psiquiatria e Saúde Mental' : (u.areaAtuacao||'');
   document.getElementById('ger-area-atuacao').value = area && !areaConhecida.includes(area) ? 'Outra' : area;
   document.getElementById('ger-area-outra').value = (area && !areaConhecida.includes(area)) ? area : '';
   toggleAreaAtuacaoWrap();
@@ -2221,6 +2229,7 @@ async function salvarUsuarioGerenciar(){
     if(auth.currentUser && auth.currentUser.uid===usuarioEditando){
       localStorage.setItem('meuNome', nome);
       localStorage.setItem('meuPerfil', perfil);
+      localStorage.setItem('meuAreaAtuacao', areaAtuacao||'');
       document.getElementById('meuNome').value = nome;
       document.getElementById('meuPerfil').value = perfil;
       aplicarPerfil();
