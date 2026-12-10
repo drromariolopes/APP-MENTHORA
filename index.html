@@ -509,9 +509,12 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           </div>
         </div>
       </div>
-      <details class="lab-group sec-block">
-        <summary data-i18n>Escalas clínicas</summary>
-        <div style="padding:8px 4px;">
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Escalas clínicas</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-escalas-toggle" onclick="toggleSecao('sec-escalas')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-escalas">
           <div class="meta" data-i18n style="margin-bottom:8px;">Adultos:</div>
           <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
           <button type="button" class="btn small secondary" id="btn-escala-gad7" onclick="toggleEscala('gad7')">GAD-7</button>
@@ -534,7 +537,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <div id="escala-psc17" style="display:none;margin-top:10px;"></div>
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
-      </details>
+      </div>
 
       <div class="sec-block">
         <div class="sec-head">
@@ -848,7 +851,7 @@ function toggleSecao(id){
   aplicarEstadoSecao(id);
 }
 function aplicarEstadoTodasSecoes(){
-  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-psiquiatria','sec-laboratorio','sec-sinais','sec-central-imagem','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
+  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-psiquiatria','sec-escalas','sec-laboratorio','sec-sinais','sec-central-imagem','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
 }
 let usuariosTodos=[];
 let usuarioEditando=null;
@@ -2893,7 +2896,7 @@ function calcAuditC(){
   if(rascunhoBloqueado) return;
   let total=0;
   AUDITC_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('auditc-q'+i).value||0));
-  const interpretacao = total>=4 ? 'sugestivo de uso de risco (ponto de corte ≥4; considerar ≥3 em mulheres, conforme critério clínico)' : 'sem indicativo de uso de risco pelo AUDIT-C';
+  const interpretacao = total>=4 ? 'uso de risco' : 'sem uso de risco';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='AUDIT-C');
   escalasColetadas.push({escala:'AUDIT-C', pontuacao:total, interpretacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
@@ -2907,9 +2910,9 @@ function calcRastreioHumor(){
   const impacto = document.getElementById('rh-impacto').value;
   let interpretacao;
   if(count>=5 && simultaneo==='sim' && (impacto==='moderado'||impacto==='grave')){
-    interpretacao='rastreio positivo — sugere investigação adicional para espectro bipolar (lista própria, não substitui instrumento validado licenciado)';
+    interpretacao='positivo';
   } else {
-    interpretacao='rastreio negativo ou inconclusivo pelos critérios desta lista';
+    interpretacao='negativo';
   }
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='Rastreio de humor elevado');
   escalasColetadas.push({escala:'Rastreio de humor elevado', pontuacao:count, interpretacao});
@@ -3049,11 +3052,10 @@ function calcAuditCompleto(){
     total += q.pontos ? q.pontos[v] : v;
   });
   let interpretacao;
-  if(total<=7) interpretacao='baixo risco (0–7)';
-  else if(total<=15) interpretacao='uso de risco (8–15)';
-  else if(total<=19) interpretacao='uso nocivo (16–19)';
-  else interpretacao='possível dependência (≥20)';
-  interpretacao += ' — conforme faixas de referência da OMS; não substitui avaliação clínica';
+  if(total<=7) interpretacao='baixo risco';
+  else if(total<=15) interpretacao='uso de risco';
+  else if(total<=19) interpretacao='uso nocivo';
+  else interpretacao='possível dependência';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='AUDIT (10 itens)');
   escalasColetadas.push({escala:'AUDIT (10 itens)', pontuacao:total, interpretacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
@@ -3098,9 +3100,7 @@ function calcPcl5(){
   if(rascunhoBloqueado) return;
   let total=0;
   PCL5_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('pcl5-q'+i).value||0));
-  const interpretacao = (total>=31
-    ? 'sugestivo de TEPT (ponto de corte de referência na literatura: 31–33; varia conforme a população)'
-    : 'abaixo do ponto de corte de referência (31–33)') + ' — rastreio, não substitui avaliação clínica estruturada (ex.: CAPS-5)';
+  const interpretacao = total>=31 ? 'sugestivo de TEPT' : 'sem sugestão de TEPT';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='PCL-5');
   escalasColetadas.push({escala:'PCL-5', pontuacao:total, interpretacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
@@ -3133,11 +3133,10 @@ function calcAsrs6(){
   let total=0;
   ASRS6_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('asrs6-q'+i).value||0));
   let interpretacao;
-  if(total<=9) interpretacao='baixo negativo (0–9)';
-  else if(total<=13) interpretacao='alto negativo (10–13)';
-  else if(total<=17) interpretacao='baixo positivo (14–17)';
-  else interpretacao='alto positivo (18–24)';
-  interpretacao += ' — rastreio de sintomas de TDAH em adultos; não substitui avaliação clínica estruturada';
+  if(total<=9) interpretacao='baixo negativo';
+  else if(total<=13) interpretacao='alto negativo';
+  else if(total<=17) interpretacao='baixo positivo';
+  else interpretacao='alto positivo';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='ASRS v1.1');
   escalasColetadas.push({escala:'ASRS v1.1', pontuacao:total, interpretacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
@@ -3174,7 +3173,8 @@ function calcWhodas12(){
   if(rascunhoBloqueado) return;
   let total=0;
   WHODAS12_PERGUNTAS.forEach((q,i)=> total+=parseInt(document.getElementById('whodas12-q'+i).value||0));
-  const interpretacao = `soma simples de 0 a 48 (quanto maior, mais dificuldade funcional); a OMS disponibiliza no manual oficial uma tabela de pontuação ponderada (escore padronizado 0–100), mediante cadastro em who.int`;
+  const pct = total/48;
+  const interpretacao = pct<=0.25 ? 'dificuldade leve' : pct<=0.50 ? 'dificuldade moderada' : pct<=0.75 ? 'dificuldade grave' : 'dificuldade extrema';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='WHODAS 2.0');
   escalasColetadas.push({escala:'WHODAS 2.0', pontuacao:total, interpretacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
@@ -3210,11 +3210,11 @@ function calcAsq(){
   const positivas=[q1,q2,q3,q4].filter(Boolean).length;
   let interpretacao;
   if(positivas===0){
-    interpretacao='rastreio negativo';
+    interpretacao='negativo';
   } else if(q5){
-    interpretacao='POSITIVO AGUDO — avaliação de segurança e avaliação de saúde mental completa URGENTE; paciente não deve sair sem avaliação; manter à vista e remover objetos de risco do ambiente, se possível; alertar o profissional responsável imediatamente';
+    interpretacao='positivo agudo';
   } else {
-    interpretacao='positivo não agudo — necessita avaliação breve de segurança para definir se e quando é preciso avaliação completa; alertar o profissional responsável';
+    interpretacao='positivo não agudo';
   }
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='ASQ');
   escalasColetadas.push({escala:'ASQ', pontuacao:positivas, interpretacao});
@@ -3222,6 +3222,11 @@ function calcAsq(){
   if(positivas>0){
     const riscoNivel=document.getElementById('risco-nivel');
     if(riscoNivel && (!riscoNivel.value || riscoNivel.value==='Ausente' || riscoNivel.value==='Baixo')) riscoNivel.value = q5 ? 'Alto' : 'Moderado';
+    if(q5){
+      alert('ASQ positivo agudo: avaliação de segurança e avaliação de saúde mental completa URGENTE. O(a) paciente não deve sair sem avaliação — mantenha à vista, remova objetos de risco do ambiente se possível, e alerte o profissional responsável imediatamente.');
+    } else {
+      alert('ASQ positivo não agudo: é necessária uma avaliação breve de segurança para definir se e quando será preciso avaliação completa. Alerte o profissional responsável.');
+    }
   }
   agendarSalvarRascunho();
 }
@@ -3269,16 +3274,10 @@ function calcPsc17(){
     else if(q.sub==='internalizacao') internalizacao+=v;
     else externalizacao+=v;
   });
-  const alertas=[];
-  if(total>=15) alertas.push('total ≥15');
-  if(internalizacao>=5) alertas.push('internalização ≥5');
-  if(atencao>=7) alertas.push('atenção ≥7');
-  if(externalizacao>=7) alertas.push('externalização ≥7');
-  const interpretacao = (alertas.length ? ('rastreio positivo: '+alertas.join(', ')) : 'rastreio negativo pelos pontos de corte sugeridos')
-    + (informante?` · informante: ${informante}`:'')
-    + ` (subescalas — atenção: ${atencao}, internalização: ${internalizacao}, externalização: ${externalizacao}) — rastreio, não diagnóstico`;
+  const positivo = total>=15 || internalizacao>=5 || atencao>=7 || externalizacao>=7;
+  const interpretacao = positivo ? 'positivo' : 'negativo';
   escalasColetadas = escalasColetadas.filter(s=>s.escala!=='PSC-17');
-  escalasColetadas.push({escala:'PSC-17', pontuacao:total, interpretacao, informante});
+  escalasColetadas.push({escala:'PSC-17', pontuacao:total, interpretacao, informante, atencao, internalizacao, externalizacao});
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
   agendarSalvarRascunho();
 }
