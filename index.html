@@ -2154,6 +2154,27 @@ function autoPreencherDoc(){
   const pesoEl=document.getElementById('doc-ped-peso');
   if(pesoEl) pesoEl.value = withPeso ? withPeso.vitaisNum.peso : '';
 }
+function encontrarPacientesDuplicados(dados, ignorarId){
+  const nomeNorm=(dados.nome||'').trim().toLowerCase();
+  const cpf=(dados.cpf||'').replace(/\D/g,'');
+  const ci=(dados.ci||'').replace(/\D/g,'');
+  const achados=[];
+  Object.keys(patients).forEach(id=>{
+    if(id===ignorarId) return;
+    const p=patients[id];
+    if(!p) return;
+    const pCpf=(p.cpf||'').replace(/\D/g,'');
+    const pCi=(p.ci||'').replace(/\D/g,'');
+    const pNome=(p.nome||'').trim().toLowerCase();
+    const mesmoCpf = cpf && pCpf && cpf===pCpf;
+    const mesmoCi = ci && pCi && ci===pCi;
+    const mesmoNomeNasc = nomeNorm && dados.nascimento && pNome===nomeNorm && p.nascimento===dados.nascimento;
+    if(mesmoCpf||mesmoCi||mesmoNomeNasc){
+      achados.push({id, p, motivo: mesmoCpf?'mesmo CPF':mesmoCi?'mesma C.I.':'mesmo nome e data de nascimento'});
+    }
+  });
+  return achados;
+}
 async function addPaciente(){
   const nome=document.getElementById('pac-nome').value.trim();
   if(!nome){ alert('Informe o nome do paciente.'); return; }
@@ -2177,6 +2198,13 @@ async function addPaciente(){
     await db.doc('pacientes/'+pacienteCadastroExistenteId).update(dados);
     registrarAuditoria('paciente', `Cadastro de ${nome} atualizado`);
   } else {
+    const duplicados = encontrarPacientesDuplicados(dados, pacienteCadastroExistenteId);
+    if(duplicados.length){
+      const lista = duplicados.map(d=>`- ${d.p.nome}${d.p.nascimento?' (nasc. '+d.p.nascimento+')':''} — ${d.motivo}`).join('\n');
+      const continuar = confirm('Já existe um cadastro parecido:\n\n'+lista+'\n\nDeseja cadastrar mesmo assim como um paciente novo?');
+      if(!continuar) return;
+      registrarAuditoria('paciente', `Cadastro de ${nome} confirmado apesar de possível duplicidade com: ${duplicados.map(d=>d.p.nome).join(', ')}`);
+    }
     await db.collection('pacientes').add(Object.assign({evolucoes:[]}, dados));
     registrarAuditoria('paciente', `Paciente ${nome} cadastrado`);
   }
