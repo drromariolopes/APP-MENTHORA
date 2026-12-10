@@ -5,20 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menthora</title>
 <style>
-:root{--bg:#f6f7f5;--surface:#fff;--text:#1f2a24;--muted:#5c6b63;--primary:#2f6f5e;--ptext:#fff;--border:#dde3e0;--accent:#e8f2ee;--danger:#b3443a;color-scheme:light;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;color-scheme:dark;}}
-:root[data-theme="dark"]{--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;color-scheme:dark;}
+:root{--bg:#f6f7f5;--surface:#fff;--text:#1f2a24;--muted:#5c6b63;--primary:#2f6f5e;--ptext:#fff;--border:#dde3e0;--accent:#e8f2ee;--danger:#b3443a;--gold:#CFA342;color-scheme:light;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;--gold:#e2bd63;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#14201b;--surface:#1b2a23;--text:#e7efe9;--muted:#9db3a8;--primary:#6fcdb0;--ptext:#0d1a15;--border:#2c3d35;--accent:#203b31;--danger:#e2887f;--gold:#e2bd63;color-scheme:dark;}
 *{box-sizing:border-box;}html,body{height:100%;}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
-.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px;}
+.wrap{max-width:100%;margin:0 auto;padding:16px 24px 60px;}
+@media (min-width:900px){.wrap{padding:20px 48px 60px;}}
 h1{font-size:1.2rem;margin:4px 0 2px;}
 .sub{color:var(--muted);font-size:.85rem;margin-bottom:14px;}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;}
 .who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .who input{width:140px;max-width:40vw;font-size:.8rem;padding:6px 8px;}
-.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:14px 0;}
-.tab{flex:0 0 auto;padding:9px 12px;border:none;background:none;color:var(--muted);font-size:.88rem;cursor:pointer;border-bottom:2px solid transparent;}
-.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;}
+.tabs{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:6px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05);-webkit-overflow-scrolling:touch;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 14px;border:none;background:transparent;color:var(--muted);font-size:.85rem;font-weight:600;border-radius:11px;cursor:pointer;white-space:nowrap;border-bottom:none;transition:background .16s ease,color .16s ease,box-shadow .16s ease,transform .1s ease;}
+.tab svg{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;transition:transform .16s ease;}
+.tab:hover{background:var(--accent);color:var(--text);}
+.tab:active{transform:scale(.96);}
+.tab.active{color:var(--ptext);background:linear-gradient(135deg,var(--primary),var(--gold));box-shadow:0 3px 12px color-mix(in srgb, var(--primary) 45%, transparent);}
+.tab.active svg{transform:scale(1.08);}
+@media (max-width:680px){
+  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important;}
+  .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:50;justify-content:space-around;gap:2px;padding:7px 4px;border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb, var(--surface) 92%, transparent);box-shadow:0 6px 24px rgba(0,0,0,.14);}
+  .tab{flex-direction:column;gap:3px;padding:7px 4px;border-radius:13px;font-size:.6rem;flex:1 1 0;min-width:0;}
+  .tab .label{max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .tab svg{width:20px;height:20px;}
+}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
 label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;}
 input,select,textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.95rem;font-family:inherit;}
@@ -88,6 +101,12 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .cal-day .n{font-weight:600;}
 .cal-day .cnt{display:inline-block;margin-top:3px;background:var(--primary);color:var(--ptext);border-radius:999px;font-size:.66rem;padding:1px 6px;}
 .edit-row input, .edit-row select{margin-bottom:6px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.sec-head label{margin:0;}
+.sec-toggle{flex:0 0 auto;white-space:nowrap;}
+.sec-toggle svg{vertical-align:-2px;}
+.sec-block{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;}
+.sec-block:first-of-type{border-top:none;padding-top:0;margin-top:0;}
 </style>
 </head>
 <body>
@@ -132,21 +151,65 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <option value="recepcionista" data-i18n>Recepcionista</option>
       </select>
       <input id="meuNome" placeholder="Seu nome" data-i18n-ph />
+      <button type="button" class="btn small secondary" id="btn-tema" onclick="alternarTema()" title="Alternar tema claro/escuro">🌓</button>
       <button class="btn small secondary" data-i18n onclick="logout()">Sair</button>
     </div>
   </div>
   <div class="perfil-aviso" id="perfil-aviso" data-i18n style="display:none;">Perfil Recepcionista: acesso à Agenda e aos dados cadastrais do paciente. Dados clínicos ficam visíveis apenas para o perfil Médico(a).</div>
 
   <div class="tabs">
-    <button class="tab active" data-i18n data-tab="agenda">Agenda</button>
-    <button class="tab" data-i18n data-tab="agendados">Agendados</button>
-    <button class="tab clinico-only" data-i18n data-tab="prontuario">Prontuários</button>
-    <button class="tab clinico-only" data-i18n data-tab="doc">Documentos</button>
-    <button class="tab clinico-only" data-i18n data-tab="usuarios">Usuários</button>
+    <button class="tab clinico-only active" data-tab="inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>
+      <span class="label" data-i18n>Início</span>
+    </button>
+    <button class="tab" data-tab="agenda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 2.8v3.4M16 2.8v3.4"/></svg>
+      <span class="label" data-i18n>Agenda</span>
+    </button>
+    <button class="tab" data-tab="agendados">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 2.8v3.4M16 2.8v3.4"/><path d="M8.3 14.3l2.2 2.2 4.6-4.6"/></svg>
+      <span class="label" data-i18n>Agendados</span>
+    </button>
+    <button class="tab clinico-only" data-tab="prontuario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.2" width="14" height="17.3" rx="2.3"/><rect x="9" y="2.3" width="6" height="3.2" rx="1"/><path d="M12 11v6M9 14h6"/></svg>
+      <span class="label" data-i18n>Prontuários</span>
+    </button>
+    <button class="tab clinico-only" data-tab="doc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.8h8l4 4v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"/><path d="M14.3 2.8v4h4"/><path d="M8.5 13h7M8.5 16.3h7M8.5 9.7h3.6"/></svg>
+      <span class="label" data-i18n>Documentos</span>
+    </button>
+    <button class="tab clinico-only" data-tab="usuarios">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.2 19.2c0-3.2 2.8-5 5.8-5s5.8 1.8 5.8 5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.7 12.3c2.4.2 4.3 1.7 4.3 4"/></svg>
+      <span class="label" data-i18n>Usuários</span>
+    </button>
+    <button class="tab clinico-only" data-tab="financeiro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="M12 7v10M9.3 9.3c0-1.4 1.2-2.1 2.7-2.1s2.6.8 2.6 2c0 2.9-5.3 1.4-5.3 4.2 0 1.3 1.2 2.1 2.7 2.1s2.7-.8 2.7-2.1"/></svg>
+      <span class="label" data-i18n>Financeiro</span>
+    </button>
+  </div>
+
+  <!-- INÍCIO (dashboard) -->
+  <div class="panel clinico-only" id="panel-inicio">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Resumo do dia</h3>
+      <div id="dash-resumo" style="display:flex;gap:16px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Agendados hoje</h3>
+      <div id="dash-hoje" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Pendências financeiras</h3>
+      <div id="dash-pendencias" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Aniversariantes do mês</h3>
+      <div id="dash-aniversarios" class="meta"></div>
+    </div>
   </div>
 
   <!-- AGENDA -->
-  <div class="panel" id="panel-agenda">
+  <div class="panel" id="panel-agenda" style="display:none;">
     <div class="card">
       <div class="row">
         <div class="field"><label data-i18n>Paciente</label><input id="ag-paciente"></div>
@@ -160,6 +223,14 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div class="row">
         <div class="field"><label data-i18n>Email do paciente</label><input type="email" id="ag-email" placeholder="para confirmação/lembrete" data-i18n-ph></div>
         <div class="field"><label data-i18n>WhatsApp do paciente</label><input id="ag-whatsapp" placeholder="ex: 595981234567"></div>
+      </div>
+      <div class="row clinico-only">
+        <div class="field"><label data-i18n>Valor da consulta</label><input type="number" step="0.01" id="ag-valor" placeholder="0,00" data-i18n-ph></div>
+        <div class="field"><label data-i18n>Forma de pagamento</label><select id="ag-pagamento"><option value="" data-i18n>—</option><option data-i18n>Dinheiro</option><option data-i18n>Cartão</option><option data-i18n>Transferência</option><option data-i18n>Convênio</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label data-i18n>Repetir</label><select id="ag-repetir"><option value="" data-i18n>Não repetir</option><option value="semanal" data-i18n>Semanalmente</option><option value="mensal" data-i18n>Mensalmente</option></select></div>
+        <div class="field" id="ag-repetir-vezes-wrap" style="display:none;"><label data-i18n>Quantas vezes</label><input type="number" id="ag-repetir-vezes" value="4" min="2" max="24"></div>
       </div>
       <button class="btn" data-i18n onclick="addAgenda()">Agendar</button>
     </div>
@@ -249,75 +320,122 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div id="pac-info"></div>
 
       <div class="clinico-only">
-      <div class="field" id="alergias-field" style="margin-top:10px;border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
-        <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
-        <div class="row">
-          <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
-          <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
-          <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+      <div class="sec-block" id="alergias-field" style="border:1px solid transparent;border-radius:10px;padding:8px;transition:border-color .2s,background-color .2s;">
+        <div class="sec-head">
+          <label style="color:var(--danger);font-weight:700;">⚠️ <span data-i18n>Alergias</span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-alergias-toggle" onclick="toggleSecao('sec-alergias')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="alergias-list" style="margin-top:6px;"></div>
+        <div id="sec-alergias">
+          <div class="row">
+            <input id="alg-substancia" placeholder="Substância/medicamento" data-i18n-ph>
+            <input id="alg-reacao" placeholder="Reação" data-i18n-ph>
+            <select id="alg-gravidade" style="flex:.7;"><option value="" data-i18n>Gravid.</option><option data-i18n>Leve</option><option data-i18n>Moderada</option><option data-i18n>Grave</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addAlergia()">+</button>
+          </div>
+          <div id="alergias-list" style="margin-top:6px;"></div>
+        </div>
       </div>
 
-      <div class="field">
-        <label data-i18n>Medicamentos em uso</label>
-        <div class="row">
-          <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
-          <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Medicamentos em uso</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-medicamentos-toggle" onclick="toggleSecao('sec-medicamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="medicamentos-list" style="margin-top:6px;"></div>
+        <div id="sec-medicamentos">
+          <div class="row">
+            <input id="med-nome" placeholder="Medicamento" data-i18n-ph>
+            <input id="med-dose" placeholder="Dose / frequência" data-i18n-ph>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addMedicamento()">+</button>
+          </div>
+          <div id="medicamentos-list" style="margin-top:6px;"></div>
+          <div id="interacoes-aviso" style="display:none;"></div>
+        </div>
       </div>
 
-      <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
-      <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
-      <div class="row">
-        <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
-        <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
-      </div>
-      <div class="row">
-        <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
-        <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
-      </div>
-      <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
-
-      <div class="field" style="margin-top:14px;">
-        <label data-i18n>Encaminhamentos</label>
-        <div class="row">
-          <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
-          <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
-          <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
-          <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Antecedentes e hábitos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-antecedentes-toggle" onclick="toggleSecao('sec-antecedentes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div id="encaminhamentos-list" style="margin-top:6px;"></div>
+        <div id="sec-antecedentes">
+          <div class="field"><label data-i18n>Antecedentes patológicos (pessoais)</label><textarea id="pac-antpat" placeholder="Ex: HAS, DM2, cirurgias prévias, internações..." data-i18n-ph></textarea></div>
+          <div class="field"><label data-i18n>Antecedentes familiares</label><textarea id="pac-antfam" placeholder="Ex: pai com HAS, mãe com DM2..." data-i18n-ph></textarea></div>
+          <div class="row">
+            <div class="field"><label data-i18n>Tabagismo</label><select id="pac-tabaco"><option value="">—</option><option data-i18n>Não fumante</option><option data-i18n>Fumante</option><option data-i18n>Ex-fumante</option></select></div>
+            <div class="field"><label data-i18n>Álcool</label><select id="pac-alcool"><option value="">—</option><option data-i18n>Não consome</option><option data-i18n>Social</option><option data-i18n>Frequente</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Atividade física</label><input id="pac-ativfis" placeholder="Ex: 3x/semana" data-i18n-ph></div>
+            <div class="field"><label data-i18n>Sono</label><input id="pac-sono" placeholder="Ex: 6h/noite, insônia" data-i18n-ph></div>
+          </div>
+          <button type="button" class="btn small secondary" data-i18n onclick="salvarComplementares()">Salvar antecedentes / hábitos</button>
+        </div>
       </div>
 
-      <div id="rascunho-aviso" style="display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
-      <div class="field" style="margin-top:12px;"><label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span></label><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Valores de laboratório</label>
-        <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
-        <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
-        <div class="lab-list" id="lab-list"></div>
-      </div>
-      <div class="field"><label data-i18n>Sinais vitais</label>
-        <div class="row">
-          <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Encaminhamentos</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-encaminhamentos-toggle" onclick="toggleSecao('sec-encaminhamentos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
         </div>
-        <div class="row">
-          <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
-          <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
-        </div>
-        <div class="row">
-          <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
-          <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+        <div id="sec-encaminhamentos">
+          <div class="row">
+            <input id="enc-destino" placeholder="Especialidade / destino" data-i18n-ph>
+            <input id="enc-motivo" placeholder="Motivo" data-i18n-ph>
+            <select id="enc-prioridade" style="flex:.7;"><option data-i18n>Rotina</option><option data-i18n>Em breve</option><option data-i18n>Urgente</option></select>
+            <button type="button" class="btn small" style="flex:.4;" onclick="addEncaminhamento()">+</button>
+          </div>
+          <div id="encaminhamentos-list" style="margin-top:6px;"></div>
         </div>
       </div>
-      <details class="lab-group">
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label><span data-i18n>Anamnese / Exame físico</span> <span class="meta" style="font-weight:400;" data-i18n>(salva automaticamente)</span> <span class="meta" id="rascunho-salvo-status" style="font-weight:400;"></span></label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anamnese-toggle" onclick="toggleSecao('sec-anamnese')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anamnese">
+          <div id="rascunho-aviso" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--accent);color:var(--primary);font-size:.82rem;"></div>
+          <div class="field"><textarea id="pac-anamnese" oninput="agendarSalvarRascunho()"></textarea></div>
+          <div class="field"><label data-i18n>Próximo retorno sugerido</label><input type="date" id="pac-retorno" oninput="agendarSalvarRascunho()"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Valores de laboratório</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-laboratorio-toggle" onclick="toggleSecao('sec-laboratorio')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-laboratorio">
+          <input id="lab-search" placeholder="Buscar exame (ex: glicose, TSH, hemograma)" data-i18n-ph oninput="renderLabList()" style="margin-bottom:6px;">
+          <a href="#" data-i18n onclick="document.getElementById('lab-search').value='hemograma'; renderLabList(); return false;" style="display:inline-block;color:var(--primary);font-size:.82rem;margin-bottom:8px;">Ver hemograma completo (todos os campos)</a>
+          <div class="lab-list" id="lab-list"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Sinais vitais</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-sinais-toggle" onclick="toggleSecao('sec-sinais')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-sinais">
+          <div class="row">
+            <input id="vs-pa-sist" type="number" placeholder="PA sist." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-pa-diast" type="number" placeholder="PA diast." data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-fc" type="number" placeholder="FC (bpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-fr" type="number" placeholder="FR (irpm)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-temp" type="number" step="0.1" placeholder="Temp (°C)" data-i18n-ph oninput="agendarSalvarRascunho()">
+            <input id="vs-spo2" type="number" placeholder="SpO2 (%)" data-i18n-ph oninput="agendarSalvarRascunho()">
+          </div>
+          <div class="row">
+            <input id="vs-peso" type="number" step="0.1" placeholder="Peso (kg)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-altura" type="number" placeholder="Altura (cm)" data-i18n-ph oninput="calcIMCevo();agendarSalvarRascunho()">
+            <input id="vs-imc" placeholder="IMC" data-i18n-ph readonly>
+          </div>
+        </div>
+      </div>
+      <details class="lab-group sec-block">
         <summary data-i18n>Escalas clínicas (PHQ-9 / GAD-7)</summary>
         <div style="padding:8px 4px;">
           <button type="button" class="btn small secondary" id="btn-escala-phq9" onclick="toggleEscala('phq9')">PHQ-9</button>
@@ -327,22 +445,96 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <div id="escalas-resultado" style="margin-top:8px;font-size:.85rem;"></div>
         </div>
       </details>
-      <div class="field"><label data-i18n>Exames de imagem — resultado</label><textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea></div>
-      <div class="field"><label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
-        <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
-        <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
-        <div id="cid-selecionados" style="margin-top:6px;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Central de Diagnóstico por Imagem (MENTHORA)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-central-imagem-toggle" onclick="toggleSecao('sec-central-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-central-imagem">
+          <div class="meta" style="margin-bottom:6px;">Módulo independente e expansível — busca no catálogo de 264 exames/procedimentos de imagem. Integração futura com DICOM/PACS (visualização de imagens diretamente no app) está planejada, mas ainda não implementada.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <input id="img-search" style="flex:1;min-width:180px;" placeholder="Buscar por exame, modalidade ou região (ex: tórax, RM, ultrassom)" data-i18n-ph oninput="renderImgList()">
+            <select id="img-tipo-filtro" onchange="renderImgList()" style="max-width:220px;">
+              <option value="todos">Todos os tipos</option>
+              <option value="diagnostico">Exames de imagem</option>
+              <option value="procedimento_guiado">Procedimentos guiados por imagem</option>
+              <option value="funcional">Exames funcionais/complementares</option>
+            </select>
+          </div>
+          <div class="lab-list" id="img-list" style="max-height:180px;"></div>
+          <div id="img-selecionados" style="margin-top:6px;"></div>
+        </div>
       </div>
-      <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
-      <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
-      <div id="historico-pdf-wrap" style="margin-top:14px;">
-        <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
-        <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
-        <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
-        <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
-        <div id="historico-print" style="display:none;"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Exames de imagem — resultado</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-imagem-toggle" onclick="toggleSecao('sec-imagem')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-imagem">
+          <textarea id="pac-imagem" placeholder="Ex: RX, US, TC, RM..." data-i18n-ph oninput="agendarSalvarRascunho()"></textarea>
+        </div>
       </div>
-      <div id="pac-evolucoes"></div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Diagnóstico (CID-10 / CIE-10)</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-diagnostico-toggle" onclick="toggleSecao('sec-diagnostico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-diagnostico">
+          <input id="cid-search" placeholder="Buscar por código ou nome (ex: F32, J00, diabetes)" data-i18n-ph oninput="renderCidList()">
+          <div class="lab-list" id="cid-list" style="max-height:180px;"></div>
+          <div id="cid-selecionados" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Anexar arquivos a esta consulta</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-anexos-toggle" onclick="toggleSecao('sec-anexos')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-anexos">
+          <input type="file" id="anexo-file" onchange="anexarArquivo()">
+          <div id="anexo-status" class="meta" style="display:none;margin-top:4px;"></div>
+          <div id="anexos-list" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <button class="btn small" id="btn-add-evolucao" data-i18n onclick="addEvolucao()">Adicionar ao prontuário</button>
+        <button class="btn small secondary" id="btn-assumir-rascunho" data-i18n style="display:none;" onclick="assumirRascunho()">Assumir este atendimento</button>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Histórico em PDF</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-historico-toggle" onclick="toggleSecao('sec-historico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-historico">
+          <button type="button" class="btn small secondary" data-i18n onclick="gerarHistoricoPDF()">Histórico em PDF</button>
+          <button type="button" class="btn small secondary" id="btn-historico-salvar" data-i18n style="display:none;" onclick="salvarHistoricoPDF()">Salvar PDF</button>
+          <a class="btn small secondary" id="historico-imprimir-link" data-i18n style="display:none;" href="#" target="_blank" rel="noopener" onclick="return prepararImpressaoHistorico();">Imprimir</a>
+          <div class="doc-preview" id="historico-preview-box" style="display:none;margin-top:10px;"></div>
+          <div id="historico-print" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Gráfico de evolução</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-grafico-toggle" onclick="toggleSecao('sec-grafico')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-grafico"><div id="pac-grafico"></div></div>
+      </div>
+
+      <div class="sec-block">
+        <div class="sec-head">
+          <label data-i18n>Consultas anteriores</label>
+          <button type="button" class="btn small secondary sec-toggle" id="sec-evolucoes-toggle" onclick="toggleSecao('sec-evolucoes')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg> Minimizar</button>
+        </div>
+        <div id="sec-evolucoes"><div id="pac-evolucoes"></div></div>
+      </div>
       </div>
     </div>
   </div>
@@ -381,11 +573,43 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         </div>
         <div id="exames-selecionados-list" style="margin-top:8px;"></div>
       </div>
+      <details id="doc-neml-wrap" style="margin-bottom:14px;">
+        <summary data-i18n>Buscar medicamento — Lista de Medicamentos Esenciales (MSPBS Paraguay)</summary>
+        <div class="card" style="margin-top:8px;">
+          <input id="neml-search" placeholder="Buscar por nome (ex: amoxicilina, diazepam, losartán, ibuprofeno)" data-i18n-ph oninput="renderNemlResultados()">
+          <div id="neml-resultados" style="margin-top:8px;max-height:280px;overflow:auto;"></div>
+          <div class="note">Fonte: Lista de Tecnología Sanitaria / Lista de Medicamentos Esenciales (LME), Resolución S.G. N° 536/2022, Ministerio de Salud Pública y Bienestar Social do Paraguai — documento público. Traz apresentação, concentração e via disponíveis no sistema público; não é guia de dose nem substitui a bula ou o registro sanitário vigente do produto comercial que você for prescrever. Lista reduzida às categorias de uso ambulatorial geral/saúde mental — não inclui oncológicos, antirretrovirais, tuberculostáticos nem imunobiológicos de programas especiais (PAI/PNS/Malária/Lepra), que seguem protocolo próprio.</div>
+        </div>
+      </details>
+      <details id="doc-dose-ped-wrap" style="margin-bottom:14px;">
+        <summary data-i18n>Calculadora de dose pediátrica por peso (protocolo do serviço)</summary>
+        <div class="card" style="margin-top:8px;">
+          <div class="row">
+            <div class="field"><label data-i18n>Peso do paciente (kg)</label><input type="number" step="0.1" id="doc-ped-peso" placeholder="ex: 18"></div>
+            <div class="field"><label data-i18n>Medicamento (protocolo do serviço — ajustável)</label>
+              <select id="doc-ped-medicamento" onchange="aplicarMedicamentoRefDoc()"><option value="" data-i18n>— manual —</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label data-i18n>Dose diária (mg/kg/dia)</label><input type="number" step="0.1" id="doc-ped-mgkg" placeholder="ex: 100"></div>
+            <div class="field"><label data-i18n>Doses por dia (intervalo)</label><input type="number" step="1" id="doc-ped-freq" placeholder="ex: 3"></div>
+          </div>
+          <button type="button" class="btn small secondary" onclick="calcDosePedDoc()">Calcular dose</button>
+          <div id="doc-ped-resultado" class="meta" style="margin-top:8px;display:none;"></div>
+          <div id="doc-ped-ref-info" class="note" style="display:none;"></div>
+          <button type="button" class="btn small" style="margin-top:8px;display:none;" id="doc-ped-inserir-btn" onclick="inserirDosePedNaReceita()">Inserir na receita</button>
+          <div class="note">Valores de dose/kg/dia e apresentação vêm da planilha de referência do serviço (concentrações disponíveis na farmácia). O campo "horário/observação" mostra o esquema original — muitos não seguem intervalo fixo (PRN, esquema de dias, diluição especial): confira sempre antes de prescrever. Não substitui a bula, as diretrizes locais nem o julgamento clínico.</div>
+        </div>
+      </details>
       <div class="field"><label id="doc-conteudo-label" data-i18n>Indicación (medicamentos)</label><textarea id="doc-conteudo" placeholder="Ex: Amoxicilina 500mg — 1 cp 8/8h por 7 dias" data-i18n-ph></textarea></div>
       <button class="btn" data-i18n onclick="gerarDoc()">Gerar</button>
       <button class="btn secondary" data-i18n onclick="salvarPDF()">Salvar PDF</button>
       <a class="btn secondary" id="doc-imprimir-link" data-i18n href="#" target="_blank" rel="noopener" onclick="return prepararImpressao();">Imprimir</a>
       <div class="doc-preview" id="doc-preview-box" style="display:none;"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+        <button class="btn" data-i18n onclick="encerrarAtendimento()">Encerrar atendimento</button>
+        <div class="note" data-i18n style="margin-top:6px;">Marca a consulta como concluída e volta para a aba Agendados, pronta para iniciar o próximo atendimento.</div>
+      </div>
     </div>
     <div class="note" data-i18n>Documento gerado localmente, sem assinatura digital — confira os dados antes de entregar ao paciente.</div>
   </div>
@@ -411,16 +635,55 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Acessos cadastrados</h3>
       <div id="usuarios-list"></div>
     </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Modelos de documento e assinatura</h3>
+      <div class="field"><label data-i18n>Texto de rodapé adicional (aparece em todos os documentos)</label><textarea id="cfg-rodape" placeholder="Ex: Consultório — Rua X, 123 — Tel: (xx) xxxx-xxxx" data-i18n-ph></textarea></div>
+      <div class="field"><label data-i18n>Assinatura (imagem — PNG com fundo transparente funciona melhor)</label>
+        <input type="file" id="cfg-assinatura-file" accept="image/*">
+        <div id="cfg-assinatura-preview" style="margin-top:8px;"></div>
+      </div>
+      <button class="btn small" data-i18n onclick="salvarConfigDocumentos()">Salvar configurações</button>
+      <div id="cfg-ok" class="meta" style="color:var(--primary);margin-top:8px;display:none;"></div>
+      <div id="cfg-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Backup dos dados</h3>
+      <div class="perfil-aviso" data-i18n style="margin-bottom:10px;">Baixa uma cópia de todos os pacientes, agendamentos e acessos em um arquivo JSON. Faça isso periodicamente e guarde em local seguro.</div>
+      <button class="btn small secondary" data-i18n onclick="exportarBackupJSON()">Baixar backup agora</button>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Atividade recente</h3>
+      <div id="auditoria-list" class="meta"></div>
+    </div>
+  </div>
+
+  <!-- FINANCEIRO -->
+  <div class="panel clinico-only" id="panel-financeiro" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Resumo do mês</h3>
+      <div class="row">
+        <div class="field"><label data-i18n>Mês</label><input type="month" id="fin-mes" oninput="renderFinanceiro()"></div>
+      </div>
+      <div id="fin-resumo" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Pendências (consultas não pagas)</h3>
+      <div id="fin-pendencias" class="meta"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Consultas do mês</h3>
+      <div id="fin-lista" class="meta"></div>
+    </div>
   </div>
 </div>
 
 <div id="doc-print"></div>
 
-<script src="cid10.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDhO6oLa0YoF3hnsb067Z9oeyHQqiTMG9g",
@@ -430,10 +693,42 @@ const firebaseConfig = {
   messagingSenderId: "527636576046",
   appId: "1:527636576046:web:0fe97ab16fd5d5929d2cbf"
 };
-let db=null, patients={}, selectedPacId=null;
+let db=null, patients={}, selectedPacId=null, pacInfoAberto=true;
+function togglePacInfoDetalhes(){
+  pacInfoAberto = !pacInfoAberto;
+  const body=document.getElementById('pac-info-detalhes');
+  const btn=document.getElementById('pac-info-toggle-btn');
+  if(body) body.style.display = pacInfoAberto ? 'block' : 'none';
+  if(btn) btn.innerHTML = pacInfoAberto
+    ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+    : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir';
+}
+// ---------- Minimizar/expandir seções do prontuário (genérico) ----------
+const SVG_CHEV_UP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+const SVG_CHEV_DOWN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const SECOES_MINIMIZADAS = new Set(JSON.parse(localStorage.getItem('secoesMinimizadas')||'[]'));
+function aplicarEstadoSecao(id){
+  const body=document.getElementById(id);
+  const btn=document.getElementById(id+'-toggle');
+  if(!body) return;
+  const minimizado = SECOES_MINIMIZADAS.has(id);
+  body.style.display = minimizado ? 'none' : '';
+  if(btn) btn.innerHTML = minimizado ? (SVG_CHEV_DOWN+' Expandir') : (SVG_CHEV_UP+' Minimizar');
+}
+function toggleSecao(id){
+  const body=document.getElementById(id);
+  if(!body) return;
+  if(SECOES_MINIMIZADAS.has(id)) SECOES_MINIMIZADAS.delete(id); else SECOES_MINIMIZADAS.add(id);
+  localStorage.setItem('secoesMinimizadas', JSON.stringify([...SECOES_MINIMIZADAS]));
+  aplicarEstadoSecao(id);
+}
+function aplicarEstadoTodasSecoes(){
+  ['sec-alergias','sec-medicamentos','sec-antecedentes','sec-encaminhamentos','sec-anamnese','sec-laboratorio','sec-sinais','sec-central-imagem','sec-imagem','sec-diagnostico','sec-anexos','sec-historico','sec-grafico','sec-evolucoes'].forEach(aplicarEstadoSecao);
+}
 let usuariosTodos=[];
 let usuarioEditando=null;
 let auth=null;
+let storage=null;
 try{
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
@@ -668,6 +963,21 @@ function aplicarIdiomaApp(){
   }
   aplicarIdiomaApp();
 })();
+// ---------- TEMA (claro/escuro manual) ----------
+function aplicarTemaSalvo(){
+  const salvo = localStorage.getItem('tema');
+  if(salvo==='dark' || salvo==='light'){
+    document.documentElement.setAttribute('data-theme', salvo);
+  }
+}
+function alternarTema(){
+  const atual = document.documentElement.getAttribute('data-theme');
+  const ehEscuroAgora = atual==='dark' || (!atual && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const novo = ehEscuroAgora ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  localStorage.setItem('tema', novo);
+}
+aplicarTemaSalvo();
 function ehDraCraveiro(){
   return (document.getElementById('meuNome').value||'').toLowerCase().includes('craveiro');
 }
@@ -697,13 +1007,20 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
   t.classList.add('active');
   document.getElementById('panel-'+t.dataset.tab).style.display='block';
+  if(t.dataset.tab==='financeiro') renderFinanceiro();
+  if(t.dataset.tab==='inicio') renderDashboard();
 }));
 
+document.getElementById('ag-repetir').addEventListener('change', e=>{
+  document.getElementById('ag-repetir-vezes-wrap').style.display = e.target.value ? 'block' : 'none';
+});
 document.getElementById('doc-tipo').addEventListener('change', e=>{
   document.getElementById('doc-dias-wrap').style.display = e.target.value==='atestado' ? 'block':'none';
   const ehSolicitacao = e.target.value==='solicitacao';
   document.getElementById('doc-exames-wrap').style.display = ehSolicitacao ? 'block' : 'none';
   if(ehSolicitacao) renderExamesSolicitar();
+  document.getElementById('doc-dose-ped-wrap').style.display = e.target.value==='receita' ? 'block' : 'none';
+  document.getElementById('doc-neml-wrap').style.display = e.target.value==='receita' ? 'block' : 'none';
   const labels = {receita:'Indicación (medicamentos)', atestado:'Observações', declaracao:'Texto da declaração', solicitacao:'Observações (ex.: em jejum, urgência)'};
   document.getElementById('doc-conteudo-label').textContent = labels[e.target.value] || 'Conteúdo';
 });
@@ -716,13 +1033,21 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
   const erroEl = document.getElementById('login-erro');
   if(fbUser){
     db = firebase.firestore();
+    try{ storage = firebase.storage(); }catch(e){ console.error('Storage indisponível', e); }
     watchAgenda();
-    watchPacientes();
+    // watchPacientes() (prontuários) é chamado só depois de confirmar que o
+    // perfil é "medico" — recepcionista não deve nem baixar esses dados do
+    // Firestore para o navegador, não só deixar de vê-los na tela.
     watchUsuarios();
+    watchAuditoria();
+    watchConfigDocumentos();
+    watchContadores();
     try{
       const snap = await db.doc('usuarios/'+fbUser.uid).get();
       if(snap && snap.exists){
-        entrarComoUsuario(Object.assign({uid: fbUser.uid}, snap.data()));
+        const dadosUsuario = Object.assign({uid: fbUser.uid}, snap.data());
+        if(dadosUsuario.perfil==='medico') watchPacientes();
+        entrarComoUsuario(dadosUsuario);
       } else {
         // Primeiro acesso de todos: ninguém tem perfil ainda — esta pessoa
         // vira automaticamente o primeiro administrador (perfil médico).
@@ -730,6 +1055,7 @@ if(auth) auth.onAuthStateChanged(async (fbUser)=>{
         if(algumPerfil.docs.length===0){
           const dadosBootstrap = { nome: fbUser.email, email: fbUser.email, perfil: 'medico' };
           await db.doc('usuarios/'+fbUser.uid).set(dadosBootstrap);
+          watchPacientes();
           entrarComoUsuario(Object.assign({uid: fbUser.uid}, dadosBootstrap));
         } else {
           erroEl.textContent = 'Login válido, mas seu acesso ainda não foi cadastrado no app. Peça para o administrador cadastrar seu UID em Usuários.';
@@ -825,11 +1151,16 @@ async function logout(){
 
 // ---------- AGENDA ----------
 let agendaTodos=[];
+// Guarda qual agendamento está sendo atendido no momento, para que o botão
+// "Encerrar atendimento" (aba Documentos) saiba qual marcar como concluído.
+let agendaIdEmAtendimento=null;
 function watchAgenda(){
   db.collection('agenda').orderBy('data','asc').onSnapshot(snap=>{
     agendaTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
     renderCalendario();
     renderAgendadosList();
+    if(document.getElementById('panel-inicio') && document.getElementById('panel-inicio').style.display!=='none') renderDashboard();
+    if(document.getElementById('panel-financeiro') && document.getElementById('panel-financeiro').style.display!=='none') renderFinanceiro();
   }, e=>{ console.error(e); });
 }
 
@@ -873,8 +1204,19 @@ async function salvarEdicaoAgendado(id, container){
   const email=container.querySelector('.edit-email').value.trim();
   const whatsapp=container.querySelector('.edit-whatsapp').value.trim();
   const status=container.querySelector('.edit-status').value;
+  const valorEl=container.querySelector('.edit-valor');
+  const pagamentoEl=container.querySelector('.edit-pagamento');
+  const pagoEl=container.querySelector('.edit-pago');
   if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
-  await db.doc('agenda/'+id).update({ paciente, medico, data, hora, motivo, email, whatsapp, status });
+  if(existeConflito(medico, data, hora, id)){
+    if(!confirm('Já existe um agendamento para este(a) médico(a) nesta data e hora. Deseja salvar mesmo assim?')) return;
+  }
+  const dados = { paciente, medico, data, hora, motivo, email, whatsapp, status };
+  if(valorEl) dados.valor = valorEl.value ? Number(valorEl.value) : null;
+  if(pagamentoEl) dados.pagamento = pagamentoEl.value || null;
+  if(pagoEl) dados.pago = !!pagoEl.checked;
+  await db.doc('agenda/'+id).update(dados);
+  registrarAuditoria('agenda', `Agendamento de ${paciente} atualizado`);
   agendadoEditando=null;
 }
 function renderAgendadosList(){
@@ -899,9 +1241,17 @@ function renderAgendadosList(){
         <div class="row"><input type="email" class="edit-email" value="${esc(a.email||'')}" placeholder="Email do paciente"><input class="edit-whatsapp" value="${esc(a.whatsapp||'')}" placeholder="WhatsApp do paciente"></div>
         <select class="edit-status">
           <option value="agendado" ${a.status==='agendado'?'selected':''}>Agendado</option>
+          <option value="espera" ${a.status==='espera'?'selected':''}>Em espera</option>
+          <option value="atendimento" ${a.status==='atendimento'?'selected':''}>Em atendimento</option>
+          <option value="atendido" ${a.status==='atendido'?'selected':''}>Atendido</option>
           <option value="concluido" ${a.status==='concluido'?'selected':''}>Concluído</option>
           <option value="cancelado" ${a.status==='cancelado'?'selected':''}>Cancelado</option>
         </select>
+        <div class="row clinico-only" style="margin-top:6px;">
+          <input type="number" step="0.01" class="edit-valor" value="${a.valor!=null?a.valor:''}" placeholder="Valor da consulta">
+          <select class="edit-pagamento"><option value="" ${!a.pagamento?'selected':''}>—</option><option ${a.pagamento==='Dinheiro'?'selected':''}>Dinheiro</option><option ${a.pagamento==='Cartão'?'selected':''}>Cartão</option><option ${a.pagamento==='Transferência'?'selected':''}>Transferência</option><option ${a.pagamento==='Convênio'?'selected':''}>Convênio</option></select>
+        </div>
+        <label class="clinico-only" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;"><input type="checkbox" class="edit-pago" style="width:auto;" ${a.pago?'checked':''}> Pago</label>
         <div class="actions" style="margin-top:8px;">
           <button type="button" class="btn small" data-act="salvar" data-id="${a.id}">Salvar</button>
           <button type="button" class="btn small secondary" data-act="cancelar" data-id="${a.id}">Cancelar</button>
@@ -909,7 +1259,8 @@ function renderAgendadosList(){
         </div>
       </div>`;
     }
-    const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : 'var(--primary)';
+    const statusLabels = {agendado:'agendado', espera:'em espera', atendimento:'em atendimento', atendido:'atendido', concluido:'concluído', cancelado:'cancelado'};
+    const statusColor = a.status==='concluido' ? 'var(--muted)' : a.status==='cancelado' ? 'var(--danger)' : (a.status==='espera'||a.status==='atendimento') ? '#b8860b' : 'var(--primary)';
     const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
     const amanhaIso = amanha.toISOString().slice(0,10);
     const precisaLembrete = a.data===amanhaIso && a.status==='agendado' && !a.lembreteEnviado;
@@ -920,12 +1271,16 @@ function renderAgendadosList(){
     const hrefQuestEmail = hrefQuestionarioEmail(a);
     const hrefQuestWhats = hrefQuestionarioWhatsapp(a);
     return `<div class="list-item" data-id="${a.id}">
-      <b>${esc(a.paciente)}</b> <span class="badge" style="color:${statusColor}">${esc(a.status||'agendado')}</span>
+      <b>${esc(a.paciente)}</b> <span class="badge" style="color:${statusColor}">${esc(statusLabels[a.status]||a.status||'agendado')}</span>
       <div class="meta"><b>Médico(a):</b> ${esc(a.medico||'—')}</div>
       <div class="meta">${esc(a.data?a.data.split('-').reverse().join('/'):'')} ${esc(a.hora||'')} · ${esc(a.motivo||'')}</div>
+      ${a.valor!=null?`<div class="meta clinico-only">Valor: ${Number(a.valor).toFixed(2)}${a.pagamento?' · '+esc(a.pagamento):''} · ${a.pago?'<span style="color:var(--primary);font-weight:600;">pago</span>':'<span style="color:var(--danger);font-weight:600;">pendente</span>'}</div>`:''}
       ${precisaLembrete?'<div class="meta" style="color:var(--primary);font-weight:600;">Consulta amanhã — enviar lembrete</div>':''}
       <div class="actions">
+        <button type="button" class="btn small secondary clinico-only" data-act="espera" data-id="${a.id}">Em espera</button>
+        <button type="button" class="btn small secondary clinico-only" data-act="atendimento" data-id="${a.id}">Em atendimento</button>
         <button type="button" class="btn small clinico-only" data-act="atender" data-id="${a.id}">Atender</button>
+        <button type="button" class="btn small secondary clinico-only" data-act="atendido" data-id="${a.id}">Atendido</button>
         ${hrefConfEmail?`<a class="btn small secondary" href="${esc(hrefConfEmail)}" target="_blank" rel="noopener">Confirmar por email</a>`:`<button type="button" class="btn small secondary" disabled title="Sem email cadastrado">Confirmar por email</button>`}
         ${hrefConfWhats?`<a class="btn small secondary" href="${esc(hrefConfWhats)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>`:`<button type="button" class="btn small secondary" disabled title="Sem WhatsApp cadastrado">Confirmar por WhatsApp</button>`}
         ${precisaLembrete&&hrefLembEmail?`<a class="btn small" data-act="lembrete-click" data-id="${a.id}" href="${esc(hrefLembEmail)}" target="_blank" rel="noopener">Lembrete por email</a>`:''}
@@ -942,6 +1297,9 @@ function renderAgendadosList(){
     const item=agendaTodos.find(a=>a.id===id);
     btn.addEventListener('click', ()=>{
       if(btn.dataset.act==='atender') atenderPaciente(item.paciente, id);
+      else if(btn.dataset.act==='espera') setStatus(id,'espera');
+      else if(btn.dataset.act==='atendimento') setStatus(id,'atendimento');
+      else if(btn.dataset.act==='atendido') setStatus(id,'atendido');
       else if(btn.dataset.act==='editar') editarAgendado(id);
       else if(btn.dataset.act==='excluir') cliqueConfirmar(btn,'Confirmar exclusão?',function(){ delAgenda(id); });
       else if(btn.dataset.act==='salvar') salvarEdicaoAgendado(id, btn.closest('.list-item'));
@@ -957,21 +1315,51 @@ function renderAgendadosList(){
     });
   });
 }
+function existeConflito(medico, data, hora, ignorarId){
+  if(!medico || !data || !hora) return false;
+  return agendaTodos.some(a=> a.id!==ignorarId && a.status!=='cancelado' &&
+    (a.medico||'').trim().toLowerCase()===medico.trim().toLowerCase() &&
+    a.data===data && a.hora===hora);
+}
+function somarPeriodo(dataIso, tipo, n){
+  const d=new Date(dataIso+'T00:00:00');
+  if(tipo==='semanal') d.setDate(d.getDate()+7*n);
+  else if(tipo==='mensal') d.setMonth(d.getMonth()+n);
+  return d.toISOString().slice(0,10);
+}
 async function addAgenda(){
   const paciente=document.getElementById('ag-paciente').value.trim();
+  const medico=document.getElementById('ag-medico').value.trim();
   const data=document.getElementById('ag-data').value;
+  const hora=document.getElementById('ag-hora').value;
   const email=document.getElementById('ag-email').value.trim();
   const whatsapp=document.getElementById('ag-whatsapp').value.trim();
+  const valor=document.getElementById('ag-valor').value;
+  const pagamento=document.getElementById('ag-pagamento').value;
+  const repetir=document.getElementById('ag-repetir').value;
+  const vezes=Math.max(2, Math.min(24, parseInt(document.getElementById('ag-repetir-vezes').value||'1',10)));
   if(!paciente||!data){ alert('Preencha ao menos paciente e data.'); return; }
-  await db.collection('agenda').add({
-    paciente, medico:document.getElementById('ag-medico').value.trim(),
-    data, hora:document.getElementById('ag-hora').value,
+  if(existeConflito(medico, data, hora)){
+    if(!confirm('Já existe um agendamento para este(a) médico(a) nesta data e hora. Deseja agendar mesmo assim?')) return;
+  }
+  const base = {
+    paciente, medico,
     motivo:document.getElementById('ag-motivo').value.trim(),
     email, whatsapp,
+    valor: valor?Number(valor):null, pagamento: pagamento||null, pago:false,
     status:'agendado', criadoPor:document.getElementById('meuNome').value||'—'
-  });
-  ['ag-paciente','ag-medico','ag-motivo','ag-email','ag-whatsapp'].forEach(id=>document.getElementById(id).value='');
+  };
+  const datasRepeticao = repetir ? Array.from({length:vezes}, (_,i)=>somarPeriodo(data, repetir, i)) : [data];
+  for(const dataOcorrencia of datasRepeticao){
+    if(existeConflito(medico, dataOcorrencia, hora) && dataOcorrencia!==data){ continue; }
+    await db.collection('agenda').add(Object.assign({}, base, {data:dataOcorrencia, hora}));
+  }
+  registrarAuditoria('agenda', `Agendamento criado para ${paciente} (${datasRepeticao.length>1?datasRepeticao.length+' datas':data})`);
+  ['ag-paciente','ag-medico','ag-motivo','ag-email','ag-whatsapp','ag-valor'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ag-hora').value='';
+  document.getElementById('ag-pagamento').value='';
+  document.getElementById('ag-repetir').value='';
+  document.getElementById('ag-repetir-vezes-wrap').style.display='none';
   carregarCadastroComDados(paciente, whatsapp, email);
 }
 function calcularIdadeCadastro(){
@@ -1224,6 +1612,15 @@ function alternarPreviewQuestionario(){
   pre.style.display='block';
 }
 function setStatus(id,status){ db.doc('agenda/'+id).update({status}); }
+// Encerra o atendimento atual (aba Documentos): marca o agendamento correspondente
+// como "concluído" e volta para a aba Agendados, pronta para iniciar o próximo.
+function encerrarAtendimento(){
+  if(agendaIdEmAtendimento){
+    setStatus(agendaIdEmAtendimento, 'concluido');
+    agendaIdEmAtendimento = null;
+  }
+  irParaAba('agendados');
+}
 function delAgenda(id){ db.doc('agenda/'+id).delete(); }
 // Confirmação de exclusão sem depender de window.confirm (bloqueado no sandbox do artifact):
 // primeiro clique "arma" o elemento (muda o texto por alguns segundos), segundo clique dentro
@@ -1251,6 +1648,156 @@ function watchUsuarios(){
     usuariosTodos = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
     renderUsuariosList();
   }, e=>{ console.error(e); });
+}
+
+// ---------- AUDITORIA (log básico de atividade) ----------
+async function registrarAuditoria(categoria, detalhe){
+  if(!db) return;
+  try{
+    await db.collection('auditlog').add({
+      categoria, detalhe,
+      autor: (document.getElementById('meuNome')||{}).value || '—',
+      em: new Date().toISOString()
+    });
+  }catch(e){ console.error('Falha ao registrar auditoria', e); }
+}
+function watchAuditoria(){
+  const el = document.getElementById('auditoria-list');
+  if(!el || !db) return;
+  db.collection('auditlog').orderBy('em','desc').limit(20).onSnapshot(snap=>{
+    const itens = snap.docs.map(d=>d.data());
+    el.innerHTML = itens.length ? itens.map(i=>{
+      const dataFmt = i.em ? new Date(i.em).toLocaleString('pt-BR') : '—';
+      return `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${esc(dataFmt)} — <b>${esc(i.autor||'—')}</b>: ${esc(i.detalhe||'')}</div>`;
+    }).join('') : 'Nenhuma atividade registrada ainda.';
+  }, e=>{ console.error(e); });
+}
+
+// ---------- DASHBOARD (Início) ----------
+function renderDashboard(){
+  const painel = document.getElementById('panel-inicio');
+  if(!painel) return;
+  const hojeISO = new Date().toISOString().slice(0,10);
+  const mesAtualNum = hojeISO.slice(5,7);
+  const agendadosHoje = agendaTodos.filter(a=> a.data===hojeISO && a.status!=='cancelado');
+  const mesAtual = hojeISO.slice(0,7);
+  const comValorMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mesAtual && a.status!=='cancelado' && a.valor!=null);
+  const pendentesMes = comValorMes.filter(a=>!a.pago);
+  const totalPendente = pendentesMes.reduce((s,a)=>s+Number(a.valor||0),0);
+  const fmt = n => 'G$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const aniversariantes = Object.values(patients||{}).filter(p=> p.nascimento && p.nascimento.length>=7 && p.nascimento.slice(5,7)===mesAtualNum);
+
+  document.getElementById('dash-resumo').innerHTML = `
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Agendados hoje</div><div style="font-size:1.3rem;font-weight:700;">${agendadosHoje.length}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pendências financeiras (mês)</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger);">${fmt(totalPendente)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Aniversariantes do mês</div><div style="font-size:1.3rem;font-weight:700;">${aniversariantes.length}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pacientes cadastrados</div><div style="font-size:1.3rem;font-weight:700;">${Object.keys(patients||{}).length}</div></div>
+  `;
+  document.getElementById('dash-hoje').innerHTML = agendadosHoje.length ? agendadosHoje.slice().sort((x,y)=>(x.hora||'').localeCompare(y.hora||'')).map(a=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);">${esc(a.hora||'—')} — <b>${esc(a.paciente)}</b>${a.motivo?' · '+esc(a.motivo):''}</div>`
+  ).join('') : 'Nenhum agendamento para hoje.';
+  document.getElementById('dash-pendencias').innerHTML = pendentesMes.length ? pendentesMes.map(a=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span><b>${esc(a.paciente)}</b> — ${esc(a.data)}</span><span style="color:var(--danger);font-weight:600;">${fmt(a.valor)}</span></div>`
+  ).join('') : 'Nenhuma pendência neste mês.';
+  document.getElementById('dash-aniversarios').innerHTML = aniversariantes.length ? aniversariantes.map(p=>
+    `<div style="padding:5px 0;border-bottom:1px solid var(--border);">${esc(p.nome)} — ${esc(p.nascimento?p.nascimento.slice(8,10)+'/'+p.nascimento.slice(5,7):'—')}</div>`
+  ).join('') : 'Nenhum aniversariante este mês.';
+}
+
+// ---------- FINANCEIRO ----------
+function renderFinanceiro(){
+  const mesEl = document.getElementById('fin-mes');
+  if(!mesEl) return;
+  if(!mesEl.value) mesEl.value = new Date().toISOString().slice(0,7);
+  const mes = mesEl.value;
+  const doMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mes && a.status!=='cancelado');
+  const comValor = doMes.filter(a=> a.valor!=null);
+  const totalGeral = comValor.reduce((s,a)=>s+Number(a.valor||0),0);
+  const totalPago = comValor.filter(a=>a.pago).reduce((s,a)=>s+Number(a.valor||0),0);
+  const totalPendente = totalGeral - totalPago;
+  const pendencias = comValor.filter(a=>!a.pago);
+  const fmt = n => 'G$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('fin-resumo').innerHTML = `
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Total do mês</div><div style="font-size:1.3rem;font-weight:700;">${fmt(totalGeral)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Recebido</div><div style="font-size:1.3rem;font-weight:700;color:var(--primary);">${fmt(totalPago)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Pendente</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger);">${fmt(totalPendente)}</div></div>
+    <div class="card" style="flex:1;min-width:140px;padding:12px;"><div class="meta">Consultas no mês</div><div style="font-size:1.3rem;font-weight:700;">${doMes.length}</div></div>
+  `;
+  document.getElementById('fin-pendencias').innerHTML = pendencias.length ? pendencias.map(a=>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span><b>${esc(a.paciente)}</b> — ${esc(a.data)} ${esc(a.hora||'')}</span>
+      <span style="color:var(--danger);font-weight:600;">${fmt(a.valor)}</span>
+    </div>`).join('') : 'Nenhuma pendência neste mês.';
+  const ordenado = doMes.slice().sort((x,y)=> (x.data+x.hora).localeCompare(y.data+y.hora));
+  document.getElementById('fin-lista').innerHTML = ordenado.length ? ordenado.map(a=>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>${esc(a.data)} ${esc(a.hora||'')} — <b>${esc(a.paciente)}</b>${a.pagamento?' · '+esc(a.pagamento):''}</span>
+      <span>${a.valor!=null?fmt(a.valor):'—'} ${a.valor!=null?(a.pago?'<span style="color:var(--primary);">(pago)</span>':'<span style="color:var(--danger);">(pendente)</span>'):''}</span>
+    </div>`).join('') : 'Nenhuma consulta registrada neste mês.';
+}
+
+// ---------- BACKUP MANUAL (exportação em JSON) ----------
+async function exportarBackupJSON(){
+  if(!db) return;
+  try{
+    const [pacSnap, agSnap, usrSnap] = await Promise.all([
+      db.collection('pacientes').get(),
+      db.collection('agenda').get(),
+      db.collection('usuarios').get()
+    ]);
+    const dados = {
+      geradoEm: new Date().toISOString(),
+      pacientes: pacSnap.docs.map(d=>Object.assign({id:d.id}, d.data())),
+      agenda: agSnap.docs.map(d=>Object.assign({id:d.id}, d.data())),
+      usuarios: usrSnap.docs.map(d=>Object.assign({id:d.id}, d.data()))
+    };
+    const blob = new Blob([JSON.stringify(dados, null, 2)], {type:'application/json'});
+    salvarArquivoLocal('backup-menthora-'+new Date().toISOString().slice(0,10)+'.json', blob);
+    registrarAuditoria('backup', 'Backup manual exportado');
+  }catch(e){
+    alert('Não foi possível gerar o backup agora. Tente novamente em instantes.');
+    console.error(e);
+  }
+}
+
+// ---------- CONFIGURAÇÕES DE DOCUMENTO (rodapé e assinatura) ----------
+let configDocumentos = { rodape:'', assinaturaUrl:'', assinaturaPath:'' };
+function watchConfigDocumentos(){
+  if(!db) return;
+  db.doc('config/documentos').onSnapshot(snap=>{
+    if(snap && snap.exists){
+      configDocumentos = Object.assign({ rodape:'', assinaturaUrl:'', assinaturaPath:'' }, snap.data());
+      const rodapeEl=document.getElementById('cfg-rodape'); if(rodapeEl) rodapeEl.value = configDocumentos.rodape||'';
+      const prevEl=document.getElementById('cfg-assinatura-preview');
+      if(prevEl) prevEl.innerHTML = configDocumentos.assinaturaUrl ? `<img src="${esc(configDocumentos.assinaturaUrl)}" style="max-height:60px;max-width:200px;">` : '<span class="meta">Nenhuma assinatura cadastrada.</span>';
+    }
+  }, e=>{ console.error(e); });
+}
+async function salvarConfigDocumentos(){
+  const okEl=document.getElementById('cfg-ok'); const erroEl=document.getElementById('cfg-erro');
+  okEl.style.display='none'; erroEl.style.display='none';
+  const rodape = document.getElementById('cfg-rodape').value.trim();
+  const arquivo = document.getElementById('cfg-assinatura-file').files[0];
+  const dados = { rodape };
+  try{
+    if(arquivo){
+      if(!storage){ erroEl.textContent='Armazenamento de arquivos (Firebase Storage) não está disponível. Verifique se foi ativado no Firebase Console.'; erroEl.style.display='block'; return; }
+      const path = 'assinaturas/assinatura_'+Date.now()+'_'+sanitizeNomeArquivo(arquivo.name);
+      const ref = storage.ref().child(path);
+      await ref.put(arquivo);
+      dados.assinaturaUrl = await ref.getDownloadURL();
+      dados.assinaturaPath = path;
+    }
+    await db.doc('config/documentos').set(dados, {merge:true});
+    document.getElementById('cfg-assinatura-file').value='';
+    okEl.textContent='Configurações salvas com sucesso.';
+    okEl.style.display='block';
+    registrarAuditoria('config', 'Configurações de documento atualizadas');
+  }catch(e){
+    erroEl.textContent='Não foi possível salvar. Tente novamente.';
+    erroEl.style.display='block';
+    console.error(e);
+  }
 }
 function renderUsuariosList(){
   const el = document.getElementById('usuarios-list');
@@ -1359,6 +1906,7 @@ function irParaAba(nome){
   document.getElementById('panel-'+nome).style.display='block';
 }
 function atenderPaciente(nomePaciente, agendaId){
+  if(agendaId){ setStatus(agendaId, 'atendido'); agendaIdEmAtendimento = agendaId; }
   irParaAba('prontuario');
   const alvo=(nomePaciente||'').trim().toLowerCase();
   const id = Object.keys(patients).find(k=> (patients[k].nome||'').trim().toLowerCase()===alvo );
@@ -1404,10 +1952,12 @@ function watchPacientes(){
         renderPacDetail();
         renderLabList();
         renderCidList(); renderCidSelecionados();
+        renderImgList(); renderImgSelecionados();
       } else {
         renderPacDetail();
       }
     }
+    if(document.getElementById('panel-inicio') && document.getElementById('panel-inicio').style.display!=='none') renderDashboard();
   });
 }
 function autoPreencherDoc(){
@@ -1421,6 +1971,9 @@ function autoPreencherDoc(){
   const evos=(p.evolucoes||[]).slice().reverse();
   const withDiag=evos.find(e=>e.diagnosticos && e.diagnosticos.length);
   document.getElementById('doc-dx').value = withDiag ? withDiag.diagnosticos.map(d=>`${d.codigo} - ${d.descricao}`).join('; ') : '';
+  const withPeso=evos.find(e=>e.vitaisNum && e.vitaisNum.peso!=null);
+  const pesoEl=document.getElementById('doc-ped-peso');
+  if(pesoEl) pesoEl.value = withPeso ? withPeso.vitaisNum.peso : '';
 }
 async function addPaciente(){
   const nome=document.getElementById('pac-nome').value.trim();
@@ -1443,8 +1996,10 @@ async function addPaciente(){
   };
   if(pacienteCadastroExistenteId && patients[pacienteCadastroExistenteId]){
     await db.doc('pacientes/'+pacienteCadastroExistenteId).update(dados);
+    registrarAuditoria('paciente', `Cadastro de ${nome} atualizado`);
   } else {
     await db.collection('pacientes').add(Object.assign({evolucoes:[]}, dados));
+    registrarAuditoria('paciente', `Paciente ${nome} cadastrado`);
   }
   pacienteCadastroExistenteId=null;
   const aviso=document.getElementById('cadastro-aviso-preenchido'); if(aviso) aviso.style.display='none';
@@ -1454,13 +2009,16 @@ async function addPaciente(){
 }
 function selectPaciente(){
   selectedPacId = document.getElementById('pac-select').value;
+  anexosPendentes=[]; const anexoStatus=document.getElementById('anexo-status'); if(anexoStatus) anexoStatus.style.display='none';
   const box=document.getElementById('pac-detail');
-  if(!selectedPacId){ box.style.display='none'; return; }
+  if(!selectedPacId){ box.style.display='none'; exibirStatusRascunho(''); return; }
   box.style.display='block';
   carregarRascunho(patients[selectedPacId]);
   renderPacDetail();
   renderLabList();
   renderCidList(); renderCidSelecionados();
+  renderImgList(); renderImgSelecionados();
+  renderAnexosPendentes();
 }
 const EXAMES=[['Hemácias (eritrócitos)','Hemograma','milhões/mm³','Série Vermelha'],['Hemoglobina','Hemograma','g/dL','Série Vermelha'],['Hematócrito','Hemograma','%','Série Vermelha'],['VCM','Hemograma','fL','Série Vermelha'],['HCM','Hemograma','pg','Série Vermelha'],['CHCM','Hemograma','g/dL','Série Vermelha'],['RDW','Hemograma','%','Série Vermelha'],['Leucócitos totais','Hemograma','/mm³','Série Branca'],['Neutrófilos segmentados','Hemograma','% ou /mm³','Série Branca'],['Bastões','Hemograma','%','Série Branca'],['Eosinófilos','Hemograma','%','Série Branca'],['Basófilos','Hemograma','%','Série Branca'],['Linfócitos','Hemograma','%','Série Branca'],['Monócitos','Hemograma','%','Série Branca'],['Plaquetas','Hemograma','/mm³','Plaquetas'],['VPM (Volume Plaquetário Médio)','Hemograma','fL','Plaquetas'],['Reticulócitos','Sangue','% e contagem absoluta'],['VHS','Sangue','mm/h'],['Proteína C reativa (PCR)','Sangue','mg/L ou mg/dL'],['Procalcitonina','Sangue','ng/mL'],['Ferritina','Sangue','ng/mL ou µg/L'],['Ferro sérico','Sangue','µg/dL ou µmol/L'],['Transferrina','Sangue','mg/dL'],['Capacidade total de ligação do ferro (TIBC)','Sangue','µg/dL'],['Índice de saturação da transferrina','Sangue','%'],['TP (Tempo de Protrombina)','TP/INR','segundos'],['INR','TP/INR','razão'],['TTPa','Sangue','segundos'],['Fibrinogênio','Sangue','mg/dL ou g/L'],['D-dímero','Sangue','ng/mL FEU ou DDU'],['Glicose em jejum','Sangue','mg/dL ou mmol/L'],['Hemoglobina glicada (HbA1c)','Sangue','% ou mmol/mol'],['Insulina','Sangue','µUI/mL ou pmol/L'],['Peptídeo C','Sangue','ng/mL ou nmol/L'],['Ureia','Sangue','mg/dL ou mmol/L'],['Creatinina','Sangue','mg/dL ou µmol/L'],['eTFG (CKD-EPI)','Sangue/dado calculado','mL/min/1,73 m²'],['Ácido úrico','Sangue','mg/dL ou µmol/L'],['Colesterol total','Sangue','mg/dL ou mmol/L'],['HDL-colesterol','Sangue','mg/dL ou mmol/L'],['LDL-colesterol','Sangue','mg/dL ou mmol/L'],['Triglicerídeos','Sangue','mg/dL ou mmol/L'],['Sódio','Sangue','mmol/L ou mEq/L'],['Potássio','Sangue','mmol/L ou mEq/L'],['Cloro','Sangue','mmol/L ou mEq/L'],['Cálcio total','Sangue','mg/dL ou mmol/L'],['Cálcio ionizado','Sangue','mmol/L'],['Magnésio','Sangue','mg/dL ou mmol/L'],['Fósforo','Sangue','mg/dL ou mmol/L'],['Albumina','Sangue','g/dL ou g/L'],['Proteínas totais','Sangue','g/dL ou g/L'],['AST/TGO','Sangue','U/L'],['ALT/TGP','Sangue','U/L'],['GGT','Sangue','U/L'],['Fosfatase alcalina','Sangue','U/L'],['Bilirrubina total','Bilirrubina — Frações','mg/dL'],['Bilirrubina direta','Bilirrubina — Frações','mg/dL'],['Bilirrubina indireta','Bilirrubina — Frações','mg/dL'],['LDH','Sangue','U/L'],['CK total','Sangue','U/L'],['CK-MB','Sangue','ng/mL ou U/L'],['Troponina I ou T de alta sensibilidade','Sangue','ng/L ou unidade do ensaio'],['BNP/NT-proBNP','Sangue','pg/mL ou ng/L'],['HIV 1/2 Ag/Ac','Sangue','Índice/qualitativo'],['HBsAg','Sangue','Qualitativo'],['Anti-HBs','Sangue','mUI/mL'],['Anti-HBc total','Sangue','Qualitativo'],['Anti-HCV','Sangue','Qualitativo'],['VDRL/RPR','Sangue','Título'],['Dengue NS1','Sangue','Qualitativo'],['Dengue IgM/IgG','Sangue','Qualitativo/índice'],['COVID-19 PCR/NAAT','Swab respiratório','Qualitativo'],['Influenza A/B','Swab respiratório','Qualitativo'],['Densidade urinária','EAS — Urina tipo I','—'],['pH urinário','EAS — Urina tipo I','—'],['Proteínas (urina)','EAS — Urina tipo I','mg/dL'],['Glicose (urina)','EAS — Urina tipo I','mg/dL'],['Cetonas (urina)','EAS — Urina tipo I','—'],['Sangue/Hemoglobina (urina)','EAS — Urina tipo I','—'],['Nitrito','EAS — Urina tipo I','—'],['Leucócitos (urina)','EAS — Urina tipo I','/campo'],['Hemácias (urina)','EAS — Urina tipo I','/campo'],['Sedimento (cilindros, cristais, células)','EAS — Urina tipo I','descrição'],['Contagem de colônias (UFC/mL)','Urocultura','UFC/mL'],['Agente identificado / Antibiograma','Urocultura','descrição'],['Relação albumina/creatinina urinária (RAC)','Urina','mg/g ou mg/mmol'],['Proteinúria de 24 horas','Urina','mg/24 h ou g/24 h'],['Creatinina urinária','Urina','mg/dL ou mg/24 h'],['Clearance de creatinina','Sangue e urina','mL/min'],['Beta-hCG urinário','Urina','Qualitativo'],['Osmolalidade urinária','Urina','mOsm/kg'],['TSH','Sangue','µUI/mL ou mUI/L'],['T4 livre','Sangue','ng/dL ou pmol/L'],['T4 total','Sangue','µg/dL ou nmol/L'],['T3 livre','Sangue','pg/mL ou pmol/L'],['Anti-TPO','Sangue','UI/mL'],['Anti-tireoglobulina','Sangue','UI/mL'],['Cortisol','Sangue','µg/dL ou nmol/L'],['ACTH','Sangue','pg/mL ou pmol/L'],['Testosterona total','Sangue','ng/dL ou nmol/L'],['Testosterona livre','Sangue','pg/mL ou pmol/L'],['SHBG','Sangue','nmol/L'],['Estradiol (E2)','Sangue','pg/mL ou pmol/L'],['Progesterona','Sangue','ng/mL ou nmol/L'],['FSH','Sangue','mUI/mL ou UI/L'],['LH','Sangue','mUI/mL ou UI/L'],['Prolactina','Sangue','ng/mL ou mUI/L'],['PTH intacto','Sangue','pg/mL ou pmol/L'],['Aldosterona','Sangue','ng/dL ou pmol/L'],['Renina','Sangue','ng/mL/h ou mUI/L'],['IGF-1','Sangue','ng/mL'],['GH','Sangue','ng/mL'],['AMH','Sangue','ng/mL ou pmol/L'],['17-OH-progesterona','Sangue','ng/dL ou nmol/L'],['25-OH vitamina D','Sangue','ng/mL ou nmol/L'],['Vitamina B12','Sangue','pg/mL ou pmol/L'],['Ácido fólico (folato)','Sangue','ng/mL ou nmol/L'],['Vitamina B1 (tiamina)','Sangue','unidade do laboratório'],['Vitamina B6 (PLP)','Sangue','ng/mL ou nmol/L'],['Vitamina A (retinol)','Sangue','µg/dL ou µmol/L'],['Vitamina E (alfa-tocoferol)','Sangue','mg/L ou µmol/L'],['Vitamina C','Sangue','mg/dL ou µmol/L'],['Zinco','Sangue','µg/dL ou µmol/L'],['Cobre','Sangue','µg/dL ou µmol/L'],['Selênio','Sangue','µg/L'],['Homocisteína','Sangue','µmol/L']];
 let labValues={};
@@ -1579,10 +2137,30 @@ function renderExamesSolicitar(){
   renderExamesSelecionadosList();
 }
 let cidSelecionados=[];
+// Carregamento sob demanda do cid10.js (941KB) — só baixa quando o usuário
+// realmente usa a busca de CID-10/CIE-10, em vez de sempre no carregamento da página.
+let cid10Carregado=(typeof CID10!=='undefined'), cid10Carregando=null;
+function garantirCid10(){
+  if(cid10Carregado) return Promise.resolve();
+  if(cid10Carregando) return cid10Carregando;
+  cid10Carregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='cid10.js';
+    s.onload=()=>{ cid10Carregado=true; resolve(); };
+    s.onerror=()=>{ cid10Carregando=null; reject(new Error('Falha ao carregar cid10.js')); };
+    document.head.appendChild(s);
+  });
+  return cid10Carregando;
+}
 function renderCidList(){
   const term=(document.getElementById('cid-search').value||'').trim().toLowerCase();
   const list=document.getElementById('cid-list');
   if(!term){ list.innerHTML=''; return; }
+  if(!cid10Carregado){
+    list.innerHTML='<div class="lab-empty">Carregando base de CID-10/CIE-10…</div>';
+    garantirCid10().then(renderCidList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar a base de CID-10/CIE-10. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
   const matches=[];
   for(let i=0;i<CID10.length && matches.length<80;i++){
     const ex=CID10[i];
@@ -1608,10 +2186,117 @@ function renderCidSelecionados(){
   const el=document.getElementById('cid-selecionados');
   el.innerHTML = cidSelecionados.map(s=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.codigo)} — ${esc(s.descricao)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeCid('${s.codigo}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') || '<span class="meta">Nenhum diagnóstico selecionado.</span>';
 }
+// ---------- CENTRAL DE DIAGNÓSTICO POR IMAGEM (MENTHORA) ----------
+// Módulo independente: busca no catálogo CENTRAL_IMAGEM (imagem.js, 264 itens)
+// classificado por tipo (diagnostico / procedimento_guiado / funcional) para manter
+// a separação entre exames de imagem, procedimentos guiados por imagem e exames
+// funcionais/complementares. Pensado para expansão futura (metadados de protocolo,
+// contraste, lateralidade) e integração futura com DICOM/PACS.
+let imgExamesSelecionados=[];
+const IMG_TIPO_LABEL={procedimento_guiado:'procedimento guiado por imagem', funcional:'exame funcional/complementar'};
+// Carregamento sob demanda do imagem.js (catálogo de 264 exames) — só baixa quando
+// o usuário realmente usa a busca da Central de Diagnóstico por Imagem.
+let imgCatalogoCarregado=(typeof CENTRAL_IMAGEM!=='undefined'), imgCatalogoCarregando=null;
+function garantirCatalogoImagem(){
+  if(imgCatalogoCarregado) return Promise.resolve();
+  if(imgCatalogoCarregando) return imgCatalogoCarregando;
+  imgCatalogoCarregando = new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='imagem.js';
+    s.onload=()=>{ imgCatalogoCarregado=true; resolve(); };
+    s.onerror=()=>{ imgCatalogoCarregando=null; reject(new Error('Falha ao carregar imagem.js')); };
+    document.head.appendChild(s);
+  });
+  return imgCatalogoCarregando;
+}
+function renderImgList(){
+  const term=(document.getElementById('img-search').value||'').trim().toLowerCase();
+  const tipoFiltro=document.getElementById('img-tipo-filtro').value;
+  const list=document.getElementById('img-list');
+  if(!term){ list.innerHTML=''; return; }
+  if(!imgCatalogoCarregado){
+    list.innerHTML='<div class="lab-empty">Carregando catálogo de exames de imagem…</div>';
+    garantirCatalogoImagem().then(renderImgList).catch(()=>{ list.innerHTML='<div class="lab-empty">Não foi possível carregar o catálogo de imagem. Verifique sua conexão e tente novamente.</div>'; });
+    return;
+  }
+  const base=CENTRAL_IMAGEM;
+  const matches=[];
+  for(let i=0;i<base.length && matches.length<60;i++){
+    const ex=base[i];
+    if(tipoFiltro!=='todos' && ex.tipo!==tipoFiltro) continue;
+    const alvo=(ex.nome+' '+ex.modalidade+' '+ex.categoria).toLowerCase();
+    if(alvo.includes(term)) matches.push(ex);
+  }
+  list.innerHTML = matches.length ? matches.map(ex=>{
+    const tagExtra = IMG_TIPO_LABEL[ex.tipo] ? ` <span class="badge" style="font-size:.7rem;">${esc(IMG_TIPO_LABEL[ex.tipo])}</span>` : '';
+    return `<div class="lab-row"><span class="lab-name">${esc(ex.nome)} <span class="meta">— ${esc(ex.modalidade)} · ${esc(ex.categoria)}</span>${tagExtra}</span><button type="button" class="btn small secondary" ${rascunhoBloqueado?'disabled':''} onclick="addImgExame('${ex.id}')">Adicionar</button></div>`;
+  }).join('') : '<div class="lab-empty">Nenhum exame encontrado.</div>';
+}
+function addImgExame(id){
+  if(rascunhoBloqueado) return;
+  const base=(typeof CENTRAL_IMAGEM!=='undefined') ? CENTRAL_IMAGEM : [];
+  const ex=base.find(e=>e.id===id);
+  if(!ex || imgExamesSelecionados.some(s=>s.id===id)) return;
+  imgExamesSelecionados.push({id:ex.id, nome:ex.nome, modalidade:ex.modalidade, categoria:ex.categoria, tipo:ex.tipo});
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function removeImgExame(id){
+  if(rascunhoBloqueado) return;
+  imgExamesSelecionados = imgExamesSelecionados.filter(s=>s.id!==id);
+  renderImgSelecionados();
+  agendarSalvarRascunho();
+}
+function renderImgSelecionados(){
+  const el=document.getElementById('img-selecionados');
+  el.innerHTML = imgExamesSelecionados.map(s=>{
+    const tag = IMG_TIPO_LABEL[s.tipo] ? ' · '+IMG_TIPO_LABEL[s.tipo] : '';
+    return `<span class="badge" style="margin:2px 4px 2px 0;">${esc(s.nome)}${esc(tag)} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeImgExame('${s.id}'); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`;
+  }).join('') || '<span class="meta">Nenhum exame de imagem selecionado.</span>';
+}
 function problemasAtivos(p){
   const seen={}; const out=[];
   (p.evolucoes||[]).forEach(e=>(e.diagnosticos||[]).forEach(d=>{ if(!seen[d.codigo]){ seen[d.codigo]=true; out.push(d); } }));
   return out;
+}
+function renderGraficoEvolucao(evolucoes){
+  const el=document.getElementById('pac-grafico');
+  if(!el) return;
+  const pontos = (evolucoes||[]).filter(e=>e.vitaisNum && (e.vitaisNum.peso!=null||e.vitaisNum.imc!=null||e.vitaisNum.pas!=null||e.vitaisNum.pad!=null));
+  if(pontos.length<2){ el.innerHTML=''; return; }
+  const W=560,H=160,padL=34,padR=10,padT=10,padB=22;
+  const inner=(f)=>pontos.map(e=>e.vitaisNum[f]).filter(v=>v!=null);
+  function serieSVG(campo, cor){
+    const vals = pontos.map(e=>e.vitaisNum[campo]);
+    const presentes = vals.map((v,i)=>({v,i})).filter(o=>o.v!=null);
+    if(presentes.length<2) return '';
+    const min=Math.min(...presentes.map(o=>o.v)), max=Math.max(...presentes.map(o=>o.v));
+    const range = (max-min)||1;
+    const x = i => padL + (pontos.length>1 ? i*(W-padL-padR)/(pontos.length-1) : 0);
+    const y = v => H-padB - ((v-min)/range)*(H-padT-padB);
+    const pathD = presentes.map((o,idx)=> (idx===0?'M':'L')+x(o.i).toFixed(1)+','+y(o.v).toFixed(1)).join(' ');
+    const pontosSVG = presentes.map(o=>`<circle cx="${x(o.i).toFixed(1)}" cy="${y(o.v).toFixed(1)}" r="3" fill="${cor}"></circle>`).join('');
+    return `<path d="${pathD}" fill="none" stroke="${cor}" stroke-width="2"></path>${pontosSVG}`;
+  }
+  const legendas = [
+    {campo:'peso', cor:'#2563eb', label:'Peso (kg)'},
+    {campo:'imc', cor:'#16a34a', label:'IMC'},
+    {campo:'pas', cor:'#dc2626', label:'PA sist.'},
+    {campo:'pad', cor:'#ea580c', label:'PA diast.'}
+  ].filter(l=>inner(l.campo).length>=2);
+  if(!legendas.length){ el.innerHTML=''; return; }
+  const linhas = legendas.map(l=>serieSVG(l.campo,l.cor)).join('');
+  const legendaHtml = legendas.map(l=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:.78rem;"><span style="width:10px;height:10px;border-radius:50%;background:${l.cor};display:inline-block;"></span>${esc(l.label)}</span>`).join('');
+  const datasHtml = pontos.map((e,i)=>{
+    const x = padL + (pontos.length>1 ? i*(W-padL-padR)/(pontos.length-1) : 0);
+    return `<text x="${x.toFixed(1)}" y="${H-5}" font-size="9" fill="var(--muted)" text-anchor="middle">${esc((e.data||'').slice(5,10))}</text>`;
+  }).join('');
+  el.innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;" data-i18n>Gráfico de evolução</h3>
+    <div style="margin-bottom:4px;">${legendaHtml}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;">
+      ${linhas}
+      ${datasHtml}
+    </svg>`;
 }
 function renderPacDetail(){
   const p=patients[selectedPacId];
@@ -1628,18 +2313,25 @@ function renderPacDetail(){
   const evosOrd = (p.evolucoes||[]).slice().reverse();
   const ultima = evosOrd[0];
   const temAlergia = (p.alergias||[]).length>0;
-  document.getElementById('pac-info').innerHTML = `<b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span>
-    <button type="button" class="btn small secondary" style="margin-left:8px;" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
-    <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
-    <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
-    <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
-    <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
-    ${temAlergia?`<div class="alerta-alergia-banner clinico-only">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
-    <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
-    ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
-    ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
-    ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
-    ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}`;
+  document.getElementById('pac-info').innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><b>${esc(p.nome)}</b> <span class="meta">${esc(p.idade||'—')} anos</span></div>
+      <button type="button" class="btn small secondary" onclick="editarCadastroPaciente('${selectedPacId}')">Editar dados cadastrais</button>
+      <button type="button" class="btn small secondary" id="pac-info-toggle-btn" onclick="togglePacInfoDetalhes()">${pacInfoAberto
+        ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 15l6-6 6 6"/></svg> Minimizar'
+        : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M6 9l6 6 6-6"/></svg> Expandir'}</button>
+    </div>
+    ${temAlergia?`<div class="alerta-alergia-banner clinico-only" style="margin-top:8px;">⚠️ ALERGIAS: ${p.alergias.map(a=>esc(a.substancia)+(a.reacao?' — '+esc(a.reacao):'')+(a.gravidade?' ('+esc(a.gravidade)+')':'')).join('; ')}</div>`:''}
+    <div id="pac-info-detalhes" style="margin-top:6px;${pacInfoAberto?'':'display:none;'}">
+      <div class="meta">Nasc.: ${esc(p.nascimento||'—')} · Estado civil: ${esc(p.estadoCivil||'—')} · Tel.: ${esc(p.telefone||'—')} · Email: ${esc(p.email||'—')}</div>
+      <div class="meta">Contato familiar: ${esc(p.contatoFamiliar||'—')}</div>
+      <div class="meta">Endereço: ${esc(p.endereco||'—')}, ${esc(p.cidade||'—')} / ${esc(p.estado||'—')}</div>
+      <div class="meta">Pai: ${esc(p.nomePai||'—')} · Mãe: ${esc(p.nomeMae||'—')} · Religião: ${esc(p.religiao||'—')}</div>
+      <div class="meta clinico-only" style="margin-top:4px;"><b>Consultas registradas:</b> ${evosOrd.length}${ultima?` · <b>Última consulta:</b> ${esc(ultima.data)} (${esc(ultima.autor||'—')})`:' · nenhuma consulta registrada ainda'}</div>
+      ${problemas.length?`<div class="meta clinico-only" style="margin-top:4px;"><b>Problemas ativos:</b> ${problemas.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
+      ${p.antecedentesPatologicos?`<div class="meta clinico-only"><b>Antecedentes patológicos:</b> ${esc(p.antecedentesPatologicos)}</div>`:''}
+      ${p.antecedentesFamiliares?`<div class="meta clinico-only"><b>Antecedentes familiares:</b> ${esc(p.antecedentesFamiliares)}</div>`:''}
+      ${(p.tabaco||p.alcool||p.ativFisica||p.sono)?`<div class="meta clinico-only"><b>Hábitos:</b> ${esc(p.tabaco||'—')} · Álcool: ${esc(p.alcool||'—')} · Ativ. física: ${esc(p.ativFisica||'—')} · Sono: ${esc(p.sono||'—')}</div>`:''}
+    </div>`;
   document.getElementById('pac-antpat').value = p.antecedentesPatologicos||'';
   document.getElementById('pac-antfam').value = p.antecedentesFamiliares||'';
   document.getElementById('pac-tabaco').value = p.tabaco||'';
@@ -1652,6 +2344,9 @@ function renderPacDetail(){
   document.getElementById('alergias-list').innerHTML = alergias.length ? alergias.map((a,i)=>`<span class="badge badge-alerta" style="margin:2px 4px 2px 0;">${esc(a.substancia)}${a.reacao?' — '+esc(a.reacao):''}${a.gravidade?' ('+esc(a.gravidade)+')':''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeAlergia(${i}); });" style="color:#fff;text-decoration:underline;">✕</a></span>`).join('') : '<span class="meta">Nenhuma alergia registrada.</span>';
   const medicamentos=p.medicamentosAtuais||[];
   document.getElementById('medicamentos-list').innerHTML = medicamentos.length ? medicamentos.map((m,i)=>`<span class="badge" style="margin:2px 4px 2px 0;">${esc(m.nome)}${m.dose?' — '+esc(m.dose):''} <a href="#" onclick="return cliqueConfirmar(this,'Confirmar ✕',function(){ removeMedicamento(${i}); });" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '<span class="meta">Nenhum medicamento em uso registrado.</span>';
+  renderAvisoInteracoes(medicamentos);
+  document.getElementById('pac-retorno').value = p.proximoRetorno || '';
+  renderGraficoEvolucao(p.evolucoes||[]);
   const encaminhamentos=p.encaminhamentos||[];
   document.getElementById('encaminhamentos-list').innerHTML = encaminhamentos.length ? encaminhamentos.map((en,i)=>`<div class="list-item"><b>${esc(en.destino)}</b> <span class="badge">${esc(en.prioridade)}</span><div class="meta">${esc(en.motivo||'')} · ${esc(en.data||'')}</div><div class="actions"><button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ removeEncaminhamento(${i}); });">Excluir</button></div></div>`).join('') : '<div class="empty">Nenhum encaminhamento registrado.</div>';
   document.getElementById('pac-evolucoes').innerHTML = `<h3 style="font-size:.95rem;margin:14px 0 6px;">Consultas anteriores (${evosOrd.length})</h3>` + (evosOrd.length ? evosOrd.map((e,idx)=>{
@@ -1659,8 +2354,10 @@ function renderPacDetail(){
     if(e.sinaisVitais) tags.push('Sinais vitais');
     if(e.laboratorio) tags.push('Exames');
     if(e.imagem) tags.push('Imagem');
+    if(e.examesImagem&&e.examesImagem.length) tags.push('Central de Imagem');
     if(e.diagnosticos&&e.diagnosticos.length) tags.push('CID-10');
     if(e.escalas&&e.escalas.length) tags.push('Escalas');
+    if(e.anexos&&e.anexos.length) tags.push('Anexos');
     const tagsHtml = tags.length ? ` <span class="meta">— ${tags.map(esc).join(' · ')}</span>` : '';
     return `<details class="lab-group evo-details"${idx===0?' open':''}>
     <summary>${esc(e.data)} — ${esc(e.autor||'—')}${tagsHtml}</summary>
@@ -1669,12 +2366,15 @@ function renderPacDetail(){
       ${e.anamnese?`<div><b>Anamnese/Exame físico:</b> ${esc(e.anamnese)}</div>`:''}
       ${e.laboratorio?`<div><b>Resultado de exames:</b><div style="white-space:pre-line;">${esc(e.laboratorio)}</div></div>`:''}
       ${e.imagem?`<div><b>Exames de imagem:</b> ${esc(e.imagem)}</div>`:''}
+      ${e.examesImagem&&e.examesImagem.length?`<div><b>Central de Diagnóstico por Imagem:</b> ${e.examesImagem.map(x=>esc(x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':''))).join('; ')}</div>`:''}
       ${e.diagnosticos&&e.diagnosticos.length?`<div><b>CID-10:</b> ${e.diagnosticos.map(d=>esc(d.codigo+' — '+d.descricao)).join('; ')}</div>`:''}
       ${e.escalas&&e.escalas.length?`<div><b>Escalas:</b> ${e.escalas.map(s=>esc(s.escala+': '+s.pontuacao+' ('+s.interpretacao+')')).join('; ')}</div>`:''}
-      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
+      ${e.anexos&&e.anexos.length?`<div><b>Anexos:</b> ${e.anexos.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(' · ')}</div>`:''}
+      ${!(e.sinaisVitais||e.anamnese||e.laboratorio||e.imagem||(e.examesImagem&&e.examesImagem.length)||(e.diagnosticos&&e.diagnosticos.length)||(e.escalas&&e.escalas.length)||(e.anexos&&e.anexos.length))?'<div class="meta">Sem detalhes adicionais.</div>':''}
     </div>
   </details>`;
   }).join('') : '<div class="empty">Sem registros ainda — nenhuma consulta realizada até o momento.</div>');
+  aplicarEstadoTodasSecoes();
 }
 async function salvarComplementares(){
   if(!selectedPacId) return;
@@ -1704,6 +2404,39 @@ async function removeAlergia(i){
   const alergias=(snap.data().alergias||[]);
   alergias.splice(i,1);
   await ref.update({alergias});
+}
+// ---------- ALERTA DE INTERAÇÃO MEDICAMENTOSA (checagem simples) ----------
+const INTERACOES_CONHECIDAS = [
+  [['varfarina','marevan'],['aas','aspirina','ibuprofeno','diclofenaco'],'Risco aumentado de sangramento.'],
+  [['varfarina','marevan'],['amiodarona'],'Amiodarona pode potencializar o efeito da varfarina — risco de sangramento.'],
+  [['ieca','captopril','enalapril','losartana','losartan'],['espironolactona','losartana potássica'],'Risco de hipercalemia com uso combinado.'],
+  [['sertralina','fluoxetina','paroxetina','citalopram','escitalopram','isrs'],['tramadol'],'Risco de síndrome serotoninérgica.'],
+  [['sertralina','fluoxetina','paroxetina','citalopram','escitalopram','isrs'],['imao','tranilcipromina','selegilina'],'Combinação contraindicada — risco de síndrome serotoninérgica grave.'],
+  [['benzodiazepínico','diazepam','clonazepam','alprazolam','lorazepam'],['opioide','tramadol','codeína','morfina','oxicodona'],'Risco aumentado de depressão respiratória e sedação excessiva.'],
+  [['metformina'],['contraste iodado','contraste endovenoso'],'Suspender metformina antes de exame com contraste — risco de acidose lática.'],
+  [['sildenafila','tadalafila','viagra','cialis'],['nitrato','nitroglicerina','isossorbida'],'Combinação contraindicada — risco de hipotensão grave.']
+];
+function checarInteracoes(medicamentos){
+  const nomes = (medicamentos||[]).map(m=>(m.nome||'').toLowerCase());
+  const achados=[];
+  INTERACOES_CONHECIDAS.forEach(([grupoA, grupoB, aviso])=>{
+    const temA = nomes.some(n=> grupoA.some(g=>n.includes(g)));
+    const temB = nomes.some(n=> grupoB.some(g=>n.includes(g)));
+    if(temA && temB) achados.push(aviso);
+  });
+  return achados;
+}
+function renderAvisoInteracoes(medicamentos){
+  const el=document.getElementById('interacoes-aviso');
+  if(!el) return;
+  const achados = checarInteracoes(medicamentos);
+  if(achados.length){
+    el.style.display='block';
+    el.innerHTML = `<div class="alerta-alergia-banner" style="margin-top:8px;">⚠️ Possível interação medicamentosa:<br>${achados.map(esc).join('<br>')}<div class="meta" style="font-weight:400;margin-top:4px;">Checagem automática simplificada — não substitui avaliação clínica e consulta a uma referência farmacológica completa.</div></div>`;
+  } else {
+    el.style.display='none';
+    el.innerHTML='';
+  }
 }
 async function addMedicamento(){
   const nome=document.getElementById('med-nome').value.trim();
@@ -1792,6 +2525,42 @@ function calcEscala(key){
   document.getElementById('escalas-resultado').innerHTML = escalasColetadas.map(s=>`${esc(s.escala)}: <b>${s.pontuacao}</b> (${esc(s.interpretacao)})`).join(' · ');
   agendarSalvarRascunho();
 }
+let anexosPendentes=[];
+function renderAnexosPendentes(){
+  const el=document.getElementById('anexos-list');
+  if(!el) return;
+  el.innerHTML = anexosPendentes.length ? anexosPendentes.map((a,i)=>`<span class="badge" style="margin:2px 4px 2px 0;"><a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:inherit;">${esc(a.nome)}</a> <a href="#" onclick="removeAnexoPendente(${i});return false;" style="color:var(--danger);text-decoration:none;">✕</a></span>`).join('') : '';
+}
+function removeAnexoPendente(i){ anexosPendentes.splice(i,1); renderAnexosPendentes(); }
+async function anexarArquivo(){
+  const input=document.getElementById('anexo-file');
+  const statusEl=document.getElementById('anexo-status');
+  const arquivo = input.files[0];
+  if(!arquivo) return;
+  if(!storage){
+    statusEl.textContent='Armazenamento de arquivos (Firebase Storage) não está disponível. Verifique se foi ativado no Firebase Console.';
+    statusEl.style.display='block';
+    input.value='';
+    return;
+  }
+  if(!selectedPacId){ statusEl.textContent='Selecione um paciente antes de anexar arquivos.'; statusEl.style.display='block'; input.value=''; return; }
+  statusEl.textContent='Enviando arquivo...';
+  statusEl.style.display='block';
+  try{
+    const path = 'prontuario/'+selectedPacId+'/'+Date.now()+'_'+sanitizeNomeArquivo(arquivo.name);
+    const ref = storage.ref().child(path);
+    await ref.put(arquivo);
+    const url = await ref.getDownloadURL();
+    anexosPendentes.push({ nome: arquivo.name, url, path });
+    renderAnexosPendentes();
+    statusEl.style.display='none';
+  }catch(e){
+    console.error(e);
+    statusEl.textContent='Falha ao enviar o arquivo. Tente novamente.';
+    statusEl.style.display='block';
+  }
+  input.value='';
+}
 async function addEvolucao(){
   if(rascunhoBloqueado){ alert('Esta consulta está sendo editada por outro profissional. Você não pode salvar aqui.'); return; }
   const meuNome=(document.getElementById('meuNome').value||'').trim();
@@ -1800,20 +2569,34 @@ async function addEvolucao(){
   const laboratorio=EXAMES.map((ex,i)=> labValues[i] ? `${ex[0]}: ${labValues[i]}` : null).filter(Boolean).join('\n');
   const imagem=document.getElementById('pac-imagem').value.trim();
   const diagnosticos=cidSelecionados.slice();
+  const examesImagem=imgExamesSelecionados.slice();
   const sinaisVitais=sinaisVitaisTexto();
   const escalas=escalasColetadas.slice();
-  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !sinaisVitais && !escalas.length) return;
+  const retornoSugerido=document.getElementById('pac-retorno').value;
+  const vitaisNum = {
+    peso: parseFloat(document.getElementById('vs-peso').value)||null,
+    imc: parseFloat(document.getElementById('vs-imc').value)||null,
+    pas: parseFloat(document.getElementById('vs-pa-sist').value)||null,
+    pad: parseFloat(document.getElementById('vs-pa-diast').value)||null,
+    fc: parseFloat(document.getElementById('vs-fc').value)||null
+  };
+  const anexos=anexosPendentes.slice();
+  if(!anamnese && !laboratorio && !imagem && !diagnosticos.length && !examesImagem.length && !sinaisVitais && !escalas.length && !retornoSugerido && !anexos.length) return;
   if(!selectedPacId) return;
   const ref=db.doc('pacientes/'+selectedPacId);
   const snap=await ref.get();
   const evolucoes=(snap.data().evolucoes||[]);
-  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, sinaisVitais, escalas, autor:meuNome});
-  await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null});
-  ['pac-anamnese','pac-imagem'].forEach(id=>document.getElementById(id).value='');
+  evolucoes.push({data:new Date().toISOString().slice(0,16).replace('T',' '), anamnese, laboratorio, imagem, diagnosticos, examesImagem, sinaisVitais, vitaisNum, escalas, retornoSugerido:retornoSugerido||null, anexos, autor:meuNome});
+  await ref.update({evolucoes, rascunho:null, rascunhoAutor:null, rascunhoAt:null, proximoRetorno: retornoSugerido||null});
+  registrarAuditoria('prontuario', `Evolução adicionada para ${patients[selectedPacId]?patients[selectedPacId].nome:selectedPacId}`);
+  ['pac-anamnese','pac-imagem','pac-retorno'].forEach(id=>document.getElementById(id).value='');
   labValues={}; document.getElementById('lab-search').value=''; renderLabList();
   cidSelecionados=[]; document.getElementById('cid-search').value=''; renderCidList(); renderCidSelecionados();
+  imgExamesSelecionados=[]; document.getElementById('img-search').value=''; renderImgList(); renderImgSelecionados();
+  exibirStatusRascunho('');
   limparSinaisVitais();
   escalasColetadas=[]; document.getElementById('escala-phq9').style.display='none'; document.getElementById('escala-gad7').style.display='none'; document.getElementById('escalas-resultado').innerHTML='';
+  anexosPendentes=[]; renderAnexosPendentes();
 }
 let rascunhoBloqueado=false, rascunhoTimer=null;
 function coletarRascunho(){
@@ -1828,19 +2611,41 @@ function coletarRascunho(){
       peso: document.getElementById('vs-peso').value, altura: document.getElementById('vs-altura').value
     },
     cid: cidSelecionados.slice(),
+    examesImagem: imgExamesSelecionados.slice(),
     escalas: escalasColetadas.slice()
   };
 }
 function agendarSalvarRascunho(){
   if(rascunhoBloqueado) return;
+  exibirStatusRascunho('Alterações pendentes…');
   clearTimeout(rascunhoTimer);
   rascunhoTimer=setTimeout(salvarRascunho, 700);
+}
+function formatarHoraRascunho(iso){
+  if(!iso) return '';
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  const hh=String(d.getHours()).padStart(2,'0');
+  const mm=String(d.getMinutes()).padStart(2,'0');
+  return `${hh}:${mm}`;
+}
+function exibirStatusRascunho(texto){
+  const el=document.getElementById('rascunho-salvo-status');
+  if(el) el.textContent = texto||'';
 }
 async function salvarRascunho(){
   if(!selectedPacId || rascunhoBloqueado) return;
   const nome=(document.getElementById('meuNome').value||'').trim();
   if(!nome) return;
-  await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: new Date().toISOString() });
+  exibirStatusRascunho('Salvando…');
+  try{
+    const agora=new Date().toISOString();
+    await db.doc('pacientes/'+selectedPacId).update({ rascunho: coletarRascunho(), rascunhoAutor: nome, rascunhoAt: agora });
+    exibirStatusRascunho('Salvo às '+formatarHoraRascunho(agora));
+  }catch(e){
+    console.error(e);
+    exibirStatusRascunho('Não foi possível salvar o rascunho agora — verifique sua conexão.');
+  }
 }
 async function assumirRascunho(){
   if(!selectedPacId) return;
@@ -1851,10 +2656,13 @@ async function assumirRascunho(){
 }
 function carregarRascunho(p){
   const r=(p&&p.rascunho)||{};
+  exibirStatusRascunho((p&&p.rascunhoAt) ? ('Salvo às '+formatarHoraRascunho(p.rascunhoAt)) : '');
   labValues=Object.assign({}, r.labValues||{});
   document.getElementById('lab-search').value='';
   cidSelecionados=(r.cid||[]).slice();
   document.getElementById('cid-search').value='';
+  imgExamesSelecionados=(r.examesImagem||[]).slice();
+  document.getElementById('img-search').value='';
   escalasColetadas=(r.escalas||[]).slice();
   document.getElementById('escala-phq9').style.display='none';
   document.getElementById('escala-gad7').style.display='none';
@@ -1885,7 +2693,7 @@ function aplicarBloqueioRascunho(p){
   } else {
     aviso.style.display='none'; aviso.textContent='';
   }
-  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search'].forEach(id=>{
+  ['pac-anamnese','pac-imagem','vs-pa-sist','vs-pa-diast','vs-fc','vs-fr','vs-temp','vs-spo2','vs-peso','vs-altura','cid-search','img-search'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado;
   });
   ['btn-escala-phq9','btn-escala-gad7','btn-add-evolucao'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=rascunhoBloqueado; });
@@ -1897,6 +2705,394 @@ function aplicarBloqueioRascunho(p){
 function montarTextoSolicitacao(lista, paciente, idade, ci, dataAtend, dx, conteudo){
   const listaExames = lista.length ? lista.map(n=>'- '+n).join('\n') : '(nenhum exame selecionado)';
   return `SOLICITAÇÃO DE EXAMES\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I./CPF: ${ci||'—'}\nData: ${dataAtend}\n\nExame(s) solicitado(s):\n${listaExames}${dx?'\n\nHipótese diagnóstica / CID-10: '+dx:''}${conteudo?'\n\nObservações: '+conteudo:''}`;
+}
+let contadoresDocs = {};
+function watchContadores(){
+  if(!db) return;
+  db.doc('contadores/documentos').onSnapshot(snap=>{
+    contadoresDocs = (snap && snap.exists) ? snap.data() : {};
+  }, e=>{ console.error(e); });
+}
+// ---------- LISTA DE MEDICAMENTOS ESENCIALES (LME) — MSPBS Paraguay, Res. S.G. 536/2022 ----------
+// Fonte pública oficial. Recorte: categorias de uso ambulatorial geral e saúde mental.
+// Não inclui dose — apenas nome, concentração, forma, via e apresentação disponíveis.
+const MEDICAMENTOS_NEML = [
+  // Tracto alimentario y metabolismo
+  {nome:'Ranitidina', conc:'50 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Omeprazol', conc:'20 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Trato digestivo'},
+  {nome:'Omeprazol', conc:'40 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Trato digestivo'},
+  {nome:'Sucralfato', conc:'2 g/10 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Trato digestivo'},
+  {nome:'Atropina', conc:'1 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Metoclopramida', conc:'10 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Metoclopramida', conc:'4 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Trato digestivo'},
+  {nome:'Simeticona', conc:'10 %', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Trato digestivo'},
+  {nome:'Ondansetrón', conc:'8 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Ondansetrón', conc:'4 mg', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Trato digestivo'},
+  {nome:'Sales de rehidratación oral (SRO)', conc:'fórmula estándar OMS', forma:'Polvo oral', via:'VO', apresent:'Sobre', cat:'Trato digestivo'},
+  {nome:'Racecadotrilo', conc:'100 mg', forma:'Cápsulas', via:'VO', apresent:'Blíster', cat:'Trato digestivo'},
+  {nome:'Metformina', conc:'850 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Glimepirida', conc:'4 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Sitagliptina', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diabetes'},
+  {nome:'Insulina rápida humana', conc:'100 UI/ml', forma:'Inyectable', via:'IV, SC', apresent:'Frasco ampolla', cat:'Diabetes'},
+  {nome:'Insulina NPH humana', conc:'100 UI/ml', forma:'Inyectable', via:'SC', apresent:'Frasco ampolla', cat:'Diabetes'},
+  {nome:'Calcio (carbonato)', conc:'500 mg (cálcio elemental)', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Suplementos'},
+  {nome:'Zinc (sulfato)', conc:'5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Suplementos'},
+  {nome:'Multivitaminas y minerales', conc:'concentração padrão', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Vitaminas'},
+  // Sangre
+  {nome:'Warfarina', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Ácido acetilsalicílico', conc:'125 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Clopidogrel', conc:'75 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Enoxaparina', conc:'40 mg (4000 UI)', forma:'Inyectable', via:'SC', apresent:'Jeringa precargada', cat:'Sangre'},
+  {nome:'Enoxaparina', conc:'60 mg (6000 UI)', forma:'Inyectable', via:'SC', apresent:'Jeringa precargada', cat:'Sangre'},
+  {nome:'Ácido fólico', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Sulfato ferroso (hierro elemental) + ácido fólico', conc:'125-350 mg + 0,5-1 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Sangre'},
+  {nome:'Sulfato ferroso (hierro elemental) + ácido fólico', conc:'70-150 mg + 0,25-1 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Sangre'},
+  {nome:'Hierro sacarato', conc:'100 mg', forma:'Inyectable', via:'IM', apresent:'Ampolla', cat:'Sangre'},
+  {nome:'Solución fisiológica (cloruro de sodio)', conc:'0,90 %', forma:'Inyectable', via:'IV', apresent:'Envase 100/250/500/1000 ml', cat:'Sueros'},
+  {nome:'Solución ringer con lactato', conc:'—', forma:'Inyectable', via:'IV', apresent:'Envase 1000 ml', cat:'Sueros'},
+  {nome:'Solución dextrosa', conc:'5 % / 10 % / 50 %', forma:'Inyectable', via:'IV', apresent:'Envase 500/1000 ml', cat:'Sueros'},
+  {nome:'Gluconato de calcio', conc:'10 %', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Sueros'},
+  {nome:'Sulfato de magnesio', conc:'50 % (0,5 g/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Sueros'},
+  // Cardiovascular
+  {nome:'Digoxina', conc:'0,25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Digoxina', conc:'0,25 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Cardiovascular'},
+  {nome:'Amiodarona (clorhidrato)', conc:'200 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Amiodarona (clorhidrato)', conc:'50 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Cardiovascular'},
+  {nome:'Dinitrato de isosorbide', conc:'5 mg', forma:'Comprimido', via:'SL', apresent:'Blíster', cat:'Cardiovascular'},
+  {nome:'Alfa metildopa', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihipertensivo'},
+  {nome:'Hidroclorotiazida', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Furosemida', conc:'40 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Furosemida', conc:'20 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Diurético'},
+  {nome:'Espironolactona', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Diurético'},
+  {nome:'Propranolol (clorhidrato)', conc:'40 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Atenolol', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Carvedilol', conc:'6,25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Carvedilol', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Betabloqueante'},
+  {nome:'Amlodipina (besilato)', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Bloqueante canal cálcio'},
+  {nome:'Nifedipina', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Bloqueante canal cálcio'},
+  {nome:'Enalapril (maleato)', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Enalapril (maleato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Losartán (potásico)', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Valsartán', conc:'160 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'IECA/BRA'},
+  {nome:'Atorvastatina', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  {nome:'Atorvastatina', conc:'40 mg', forma:'Comprimido ranurado', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  {nome:'Genfibrozilo', conc:'600 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Hipolipemiante'},
+  // Dermatológicos
+  {nome:'Ketoconazol', conc:'2 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Lidocaína', conc:'2 %', forma:'Gel o jalea', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Ácido fusídico', conc:'2 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Dermatológico'},
+  {nome:'Sulfadiazina de plata', conc:'1 %', forma:'Pomada/ungüento', via:'TOP', apresent:'Frasco', cat:'Dermatológico'},
+  {nome:'Hidrocortisona (acetato)', conc:'1 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Clobetasol', conc:'0,05 %', forma:'Crema/pomada', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Betametasona (valerato)', conc:'0,1 %', forma:'Crema', via:'TOP', apresent:'Tubo', cat:'Corticoide tópico'},
+  {nome:'Clorhexidina gluconato', conc:'2 % - 4 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  {nome:'Iodopovidona', conc:'10 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  {nome:'Etanol/Alcohol', conc:'70 %', forma:'Solución', via:'TOP', apresent:'Frasco', cat:'Antisséptico'},
+  // Genitourinario
+  {nome:'Metronidazol', conc:'500 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Clotrimazol', conc:'100 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Miconazol', conc:'200 mg', forma:'Óvulo', via:'VAG', apresent:'Caja', cat:'Ginecológico'},
+  {nome:'Misoprostol', conc:'200 mcg', forma:'Comprimido', via:'VO/VV', apresent:'Blíster', cat:'Ginecológico'},
+  {nome:'Levonorgestrel + etinil estradiol', conc:'0,15 mg + 0,03 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Anticoncepción'},
+  {nome:'Levonorgestrel', conc:'0,75 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Anticoncepción'},
+  {nome:'Acetato de medroxiprogesterona', conc:'150 mg', forma:'Inyectable', via:'IM', apresent:'Ampolla', cat:'Anticoncepción'},
+  // Hormonales
+  {nome:'Dexametasona', conc:'8 mg (4 mg/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Frasco/Ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Hidrocortisona succinato sódico', conc:'500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Metilprednisolona succinato sódico', conc:'500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Corticoide sistêmico'},
+  {nome:'Prednisona', conc:'20 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Corticoide sistêmico'},
+  {nome:'Levotiroxina sódica', conc:'100 mcg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Tireoide'},
+  {nome:'Levotiroxina sódica', conc:'50 mcg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Tireoide'},
+  // Antiinfecciosos
+  {nome:'Doxiciclina', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Amoxicilina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Amoxicilina', conc:'500 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina sódica', conc:'1.000.000 UI', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina benzatínica', conc:'1.200.000 UI', forma:'Inyectable', via:'IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Bencilpenicilina benzatínica', conc:'2.400.000 UI', forma:'Inyectable', via:'IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Oxacilina', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ampicilina + sulbactam', conc:'1000 mg + 500 mg', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Amoxicilina + sulbactam', conc:'875 mg + 125 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Piperacilina + tazobactam', conc:'4 g + 500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefalexina', conc:'500 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Cefalexina', conc:'500 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Cefazolina (sal sódica)', conc:'1,5 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefuroxima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefotaxima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ceftazidima', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Ceftriaxona', conc:'1 g', forma:'Inyectable', via:'IV, IM', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Cefixima', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Cefixima', conc:'100 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Meropenem', conc:'500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Sulfametoxazol + Trimetoprima', conc:'800 mg + 160 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Sulfametoxazol + Trimetoprima', conc:'200 mg + 40 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Claritromicina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Claritromicina', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Azitromicina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster x 6', cat:'Antibiótico'},
+  {nome:'Azitromicina', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antibiótico'},
+  {nome:'Clindamicina fosfato', conc:'600 mg (150 mg/ml)', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Clindamicina clorhidrato', conc:'300 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Gentamicina sulfato', conc:'160 mg (80 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Amikacina', conc:'500 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antibiótico'},
+  {nome:'Ciprofloxacina', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Levofloxacina', conc:'750 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Vancomicina', conc:'1 g', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antibiótico'},
+  {nome:'Metronidazol', conc:'500 mg', forma:'Inyectable', via:'IV', apresent:'Frasco/Ampolla', cat:'Antibiótico'},
+  {nome:'Metronidazol', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Eritromicina', conc:'500 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antibiótico'},
+  {nome:'Fluconazol', conc:'150 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antimicótico'},
+  {nome:'Fluconazol', conc:'200 mg (20 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Frasco', cat:'Antimicótico'},
+  {nome:'Itraconazol', conc:'100 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Antimicótico'},
+  // Musculoesquelético
+  {nome:'Diclofenaco potásico', conc:'50 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'AINE'},
+  {nome:'Diclofenaco sódico', conc:'75 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'AINE'},
+  {nome:'Ketorolac', conc:'60 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'AINE'},
+  {nome:'Ibuprofeno', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'AINE'},
+  {nome:'Ibuprofeno', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'AINE'},
+  {nome:'Alopurinol', conc:'300 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antigotoso'},
+  // Sistema Nervioso
+  {nome:'Morfina clorhidrato', conc:'10 mg/ml', forma:'Inyectable', via:'IM, SC', apresent:'Ampolla', cat:'Analgésico opioide'},
+  {nome:'Codeína fosfato + paracetamol', conc:'30 mg + 500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Analgésico opioide'},
+  {nome:'Dipirona (metamizol sódico)', conc:'1 g', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Analgésico'},
+  {nome:'Dipirona (metamizol sódico)', conc:'500 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Analgésico'},
+  {nome:'Paracetamol (acetaminofeno)', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Analgésico'},
+  {nome:'Paracetamol (acetaminofeno)', conc:'200 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Analgésico'},
+  {nome:'Fenobarbital sódico', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Fenitoína (sódica)', conc:'100 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Fenitoína (sódica)', conc:'250 mg (50 mg/ml)', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antiepiléptico'},
+  {nome:'Clonazepam', conc:'2 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico/Ansiolítico'},
+  {nome:'Clonazepam', conc:'2,5 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antiepiléptico/Ansiolítico'},
+  {nome:'Carbamazepina', conc:'200 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico'},
+  {nome:'Carbamazepina', conc:'100 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiepiléptico'},
+  {nome:'Ácido valpróico / valproato sódico', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiepiléptico/Estabilizador'},
+  {nome:'Ácido valpróico / valproato sódico', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiepiléptico/Estabilizador'},
+  {nome:'Biperideno clorhidrato', conc:'2 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiparkinsoniano'},
+  {nome:'Biperideno lactato', conc:'5 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antiparkinsoniano'},
+  {nome:'Levodopa + carbidopa', conc:'250 mg + 25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiparkinsoniano'},
+  {nome:'Levomepromazina', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Levomepromazina', conc:'25 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antipsicótico'},
+  {nome:'Pipotiazina (palmitato)', conc:'25 mg/ml', forma:'Inyectable', via:'IM', apresent:'Ampolla (depósito)', cat:'Antipsicótico'},
+  {nome:'Haloperidol', conc:'5 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Haloperidol', conc:'2 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antipsicótico'},
+  {nome:'Haloperidol decanoato', conc:'50 mg/ml', forma:'Inyectable', via:'IM', apresent:'Ampolla (depósito)', cat:'Antipsicótico'},
+  {nome:'Olanzapina', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Risperidona', conc:'3 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antipsicótico'},
+  {nome:'Risperidona', conc:'1 mg/ml', forma:'Solución', via:'VO', apresent:'Frasco gotero', cat:'Antipsicótico'},
+  {nome:'Litio carbonato', conc:'300 mg', forma:'Cápsula', via:'VO', apresent:'Blíster', cat:'Estabilizador de humor'},
+  {nome:'Alprazolam', conc:'1 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Ansiolítico'},
+  {nome:'Diazepam', conc:'10 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Ansiolítico'},
+  {nome:'Diazepam', conc:'10 mg', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Ansiolítico'},
+  {nome:'Midazolam', conc:'5 mg/ml', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Ansiolítico/Sedante'},
+  {nome:'Clomipramina', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Amitriptilina (clorhidrato)', conc:'25 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Fluoxetina (clorhidrato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Paroxetina (clorhidrato)', conc:'20 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  {nome:'Bupropion (clorhidrato)', conc:'150 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antidepressivo'},
+  // Antiparasitarios
+  {nome:'Metronidazol', conc:'250 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antiprotozoário'},
+  {nome:'Tinidazol', conc:'1 g', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antiprotozoário'},
+  {nome:'Tiabendazol', conc:'500 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Albendazol', conc:'400 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Albendazol', conc:'200 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihelmíntico'},
+  {nome:'Ivermectina', conc:'6 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihelmíntico'},
+  {nome:'Ivermectina', conc:'0,60 %', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antihelmíntico'},
+  {nome:'Permetrina', conc:'1 %', forma:'Loción', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  {nome:'Permetrina', conc:'5 %', forma:'Loción/Crema', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  {nome:'Benzoato de bencilo', conc:'15 a 20 %', forma:'Loción', via:'TOP', apresent:'Frasco', cat:'Ectoparasiticida'},
+  // Respiratorio
+  {nome:'Salbutamol', conc:'5 mg/ml', forma:'Solución para nebulización', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Salbutamol', conc:'100 mcg/dosis', forma:'Aerosol 200 dosis', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Salbutamol + ipratropio', conc:'2,5 mg + 0,5 mg', forma:'Solución para nebulización', via:'INH', apresent:'Frasco', cat:'Broncodilatador'},
+  {nome:'Beclometasona dipropionato', conc:'250 mcg/dosis', forma:'Aerosol', via:'INH', apresent:'Frasco', cat:'Corticoide inalatório'},
+  {nome:'Budesonida', conc:'200 mcg/dosis', forma:'Aerosol', via:'INH', apresent:'Frasco', cat:'Corticoide inalatório'},
+  {nome:'Dextrometorfano bromhidrato', conc:'15 mg/ml', forma:'Líquido oral', via:'VO', apresent:'Frasco gotero', cat:'Antitussígeno'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'4 mg', forma:'Comprimido', via:'VO', apresent:'Blíster', cat:'Antihistamínico'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'2,5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihistamínico'},
+  {nome:'Clorfenamina (clorfeniramina)', conc:'10 mg/ml', forma:'Inyectable', via:'IV, IM', apresent:'Ampolla', cat:'Antihistamínico'},
+  {nome:'Loratadina', conc:'5 mg/5 ml', forma:'Líquido oral', via:'VO', apresent:'Frasco', cat:'Antihistamínico'},
+  // Órganos de los sentidos
+  {nome:'Tobramicina', conc:'0,30 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Ciprofloxacina', conc:'0,30 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Prednisolona', conc:'1 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Timolol', conc:'0,50 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  {nome:'Atropina', conc:'1 %', forma:'Solución oftálmica', via:'OFT', apresent:'Frasco gotero', cat:'Oftalmológico'},
+  // Varios
+  {nome:'Naloxona', conc:'0,4 mg/ml', forma:'Inyectable', via:'IV', apresent:'Frasco ampolla', cat:'Antídoto'},
+  {nome:'Flumazenil', conc:'0,1 mg/ml', forma:'Inyectable', via:'IV', apresent:'Ampolla', cat:'Antídoto'},
+  {nome:'Oxígeno', conc:'99,5 %', forma:'Gas medicinal', via:'INH', apresent:'Cilindro', cat:'Varios'},
+];
+function renderNemlResultados(){
+  const q=(document.getElementById('neml-search').value||'').trim().toLowerCase();
+  const el=document.getElementById('neml-resultados');
+  if(!q){ el.innerHTML=''; return; }
+  const resultados = MEDICAMENTOS_NEML.filter(m=> m.nome.toLowerCase().includes(q) || (m.cat||'').toLowerCase().includes(q)).slice(0,40);
+  el.innerHTML = resultados.length ? resultados.map((m,i)=>{
+    const idx = MEDICAMENTOS_NEML.indexOf(m);
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span><b>${esc(m.nome)}</b> ${esc(m.conc)} — ${esc(m.forma)}, ${esc(m.via)} (${esc(m.apresent)}) <span class="meta">[${esc(m.cat)}]</span></span>
+      <button type="button" class="btn small secondary" style="flex:0 0 auto;" onclick="inserirNemlNaReceita(${idx})">Inserir</button>
+    </div>`;
+  }).join('') : '<div class="meta">Nenhum medicamento encontrado nesta lista reduzida.</div>';
+}
+function inserirNemlNaReceita(idx){
+  const m=MEDICAMENTOS_NEML[idx];
+  if(!m) return;
+  const linha = `${m.nome} ${m.conc} (${m.forma}, ${m.via}) — ___ a cada ___h por ___ dias`;
+  const txt=document.getElementById('doc-conteudo');
+  txt.value = txt.value ? (txt.value.replace(/\n+$/,'') + '\n' + linha) : linha;
+}
+// ---------- CALCULADORA DE DOSE PEDIÁTRICA (dentro da Receita) ----------
+// Dados do protocolo/planilha interna do serviço (hospital). "mgkgDia" = dose TOTAL diária em mg/kg/dia
+// (conferido por validação cruzada com as fórmulas da planilha original — ex: Ác. Valproico 20mg/kg/dia × 35kg
+// ÷ 250mg × 5ml = 14ml, igual ao valor calculado pela própria planilha). Concentração (concMg/concMl) é a
+// apresentação líquida disponível na farmácia do serviço. Sempre conferir e ajustar manualmente.
+const MEDICAMENTOS_PED_HP = [
+  {nome:'Ac. Valproico VO', concMg:250, concMl:5, mgkgDia:20, horario:'C/ 12 HS'},
+  {nome:'Aciclovir VO', concMg:400, concMl:5, mgkgDia:10, horario:'1 comprimido 08:00 – 13:00 – 18:00 – 23:00 – 04:00hs'},
+  {nome:'Aciclovir', concMg:250, concMl:5, mgkgDia:60, horario:'c/8hs'},
+  {nome:'Ácido fusídico', concMg:null, concMl:null, mgkgDia:null, horario:'aplicar en zona afecta c/8hs'},
+  {nome:'Albendazol 400 mg/10ml', concMg:400, concMl:10, mgkgDia:null, horario:'1 amp c/24hs D1/5'},
+  {nome:'Alfa amilasa (200mg-5cc)', concMg:200, concMl:5, mgkgDia:15, horario:'c/ 8 hs'},
+  {nome:'Amikacina', concMg:200, concMl:2, mgkgDia:15, horario:'c/ 24 hs'},
+  {nome:'Amoxicilina', concMg:500, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Amoxicilina IBL', concMg:1000, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Amoxicilina', concMg:500, concMl:5, mgkgDia:100, horario:'c/ 8 h.'},
+  {nome:'Ampicilina', concMg:1000, concMl:5, mgkgDia:200, horario:'c/ 6 h.'},
+  {nome:'Anginovac VO', concMg:null, concMl:null, mgkgDia:null, horario:'2 disparos'},
+  {nome:'Azitromicina VO', concMg:200, concMl:5, mgkgDia:10, horario:'c/24hs'},
+  {nome:'cefalexina', concMg:500, concMl:5, mgkgDia:100, horario:'c/ 6 hs'},
+  {nome:'Cefazolina cx programada', concMg:1000, concMl:5, mgkgDia:100, horario:'bro'},
+  {nome:'Cefixima', concMg:100, concMl:5, mgkgDia:10, horario:'c/ 24 hs'},
+  {nome:'Cefotaxima', concMg:1000, concMl:5, mgkgDia:200, horario:'c/ 6 h.'},
+  {nome:'Ceftazidima(1gr/5cc)', concMg:1000, concMl:5, mgkgDia:100, horario:'c/8hs'},
+  {nome:'Ceftriaxona', concMg:1000, concMl:5, mgkgDia:100, horario:'c/12hs'},
+  {nome:'Claritromicina', concMg:250, concMl:5, mgkgDia:15, horario:'c/ 12 hs'},
+  {nome:'Clindamicina', concMg:600, concMl:4, mgkgDia:40, horario:'c/ 8h.'},
+  {nome:'Clorfeniramina VO', concMg:2.5, concMl:5, mgkgDia:0.2, horario:'C/ 8 HS'},
+  {nome:'Clorferinamina EV', concMg:10, concMl:1, mgkgDia:0.15, horario:'C/ 8 HS'},
+  {nome:'Dexametasona (8mg./2ml)', concMg:8, concMl:2, mgkgDia:0.6, horario:'c/ 8hs'},
+  {nome:'Diazepam', concMg:10, concMl:2, mgkgDia:0.3, horario:'Según convulsión c/6hs'},
+  {nome:'Difenilhidantoina Clerin VO', concMg:100, concMl:5, mgkgDia:5, horario:null},
+  {nome:'Difenilhidantoina(3-5)', concMg:250, concMl:5, mgkgDia:4, horario:''},
+  {nome:'Dipirona (1gr/2cc)', concMg:1000, concMl:2, mgkgDia:30, horario:'Si Tº >38ºC o Dolor'},
+  {nome:'Enalapril 2.5mg', concMg:null, concMl:null, mgkgDia:null, horario:'½ comp en 5ml de agua y dar de la mezcla 2ml c/12hs Via oral'},
+  {nome:'Enterogermina', concMg:null, concMl:null, mgkgDia:null, horario:'1 amp c/12hs'},
+  {nome:'Espironolactona 25mg', concMg:null, concMl:null, mgkgDia:null, horario:'Diluir ½ comp en 5ml de agua y de la mezcla pasar 2ml c/12hs Via oral'},
+  {nome:'Gentamicina(400mg/10cc)', concMg:400, concMl:10, mgkgDia:5, horario:'c/24s'},
+  {nome:'Ibuprofeno (200mg/5cc) VO', concMg:200, concMl:5, mgkgDia:10, horario:'c/ 8hs.'},
+  {nome:'Ketorolac', concMg:60, concMl:2, mgkgDia:0.5, horario:'c/8hs.'},
+  {nome:'Lacteol 30mg sobres', concMg:null, concMl:null, mgkgDia:null, horario:'c/12hs'},
+  {nome:'Levotirosina 50mcg (T4)', concMg:null, concMl:null, mgkgDia:null, horario:'2/4 del comprimido c/24hs en ayunas'},
+  {nome:'Metilprednisolona', concMg:500, concMl:10, mgkgDia:2, horario:'c/8hs'},
+  {nome:'Metronidazol 250mg/5ml v/o', concMg:250, concMl:5, mgkgDia:30, horario:'c/12hs'},
+  {nome:'Midazolan', concMg:15, concMl:3, mgkgDia:0.2, horario:'Diluir 2 ml de la amp en 8 cc SF Y adm 2.5cc según indicacion medica'},
+  {nome:'Multiflora', concMg:null, concMl:null, mgkgDia:null, horario:'1 sobre diluido en agua C/ 24hs'},
+  {nome:'Multiflora VO', concMg:null, concMl:null, mgkgDia:null, horario:'1 sobre diluir en agua o jugo 1 vez al dia'},
+  {nome:'Nitazoxanida (Dosis) VO', concMg:null, concMl:null, mgkgDia:null, horario:'c/12hs x3 d'},
+  {nome:'Oftalmol Td:', concMg:null, concMl:null, mgkgDia:null, horario:'1 gota en cada ojo cada 8 hs'},
+  {nome:'Omeprazol', concMg:40, concMl:5, mgkgDia:1, horario:'c/ 24 hs'},
+  {nome:'Oseltamivir VO', concMg:60, concMl:5, mgkgDia:3, horario:'c/24hs x 5 dias'},
+  {nome:'Paracetamol (10-15)', concMg:null, concMl:null, mgkgDia:null, horario:'c/ 8hs'},
+  {nome:'Paracetamol 200mg/2cc', concMg:200, concMl:2, mgkgDia:10, horario:'SIM'},
+  {nome:'Piperacilina – Tazobactam', concMg:4000, concMl:10, mgkgDia:200, horario:'c/ 6 hs'},
+  {nome:'Sulfato Ferroso (70mg/5cc)', concMg:70, concMl:5, mgkgDia:3, horario:'cada 24hs por un mes.'},
+  {nome:'Vancomicina', concMg:1000, concMl:5, mgkgDia:60, horario:'c/6hs goteo p/ 4 hs'},
+  {nome:'Vancomicina', concMg:500, concMl:5, mgkgDia:40, horario:'c/6hs.'},
+  {nome:'Zinc 20mg/5ml', concMg:20, concMl:5, mgkgDia:20, horario:'5ml 1 vez al dia'},
+  {nome:'Ondansetrón', concMg:8, concMl:4, mgkgDia:0.15, horario:'uso habitual no serviço — verificar se é por dose ou por dia antes de usar', obs:true},
+  {nome:'Prednisona', concMg:20, concMl:5, mgkgDia:2, horario:'uso habitual no serviço — confirmar com protocolo antes de usar', obs:true},
+];
+(function popularMedicamentosDoc(){
+  const sel=document.getElementById('doc-ped-medicamento');
+  if(!sel) return;
+  MEDICAMENTOS_PED_HP.forEach((m,i)=>{
+    const o=document.createElement('option'); o.value=i; o.textContent=m.nome+(m.concMg?` (${m.concMg}mg/${m.concMl}ml)`:''); sel.appendChild(o);
+  });
+})();
+function aplicarMedicamentoRefDoc(){
+  const idx=document.getElementById('doc-ped-medicamento').value;
+  const infoEl=document.getElementById('doc-ped-ref-info');
+  const freqEl=document.getElementById('doc-ped-freq');
+  if(idx===''){ infoEl.style.display='none'; return; }
+  const m=MEDICAMENTOS_PED_HP[idx];
+  document.getElementById('doc-ped-mgkg').value = (m.mgkgDia!=null) ? m.mgkgDia : '';
+  // tenta deduzir "doses por dia" a partir do texto de horário (ex: "c/8hs" -> 24/8 = 3x/dia)
+  let freqDeduzida='';
+  if(m.horario){
+    const mm = m.horario.match(/c\/\s*(\d+)\s*h/i);
+    if(mm){ const h=parseInt(mm[1],10); if(h>0 && 24%h===0) freqDeduzida = 24/h; }
+  }
+  freqEl.value = freqDeduzida;
+  infoEl.style.display='block';
+  const concTxt = (m.concMg!=null && m.concMl!=null) ? `Concentração disponível: ${m.concMg}mg/${m.concMl}ml.` : 'Sem apresentação líquida cadastrada (comprimido/outra via) — confira a concentração disponível.';
+  const avisoObs = m.obs ? `<div style="color:var(--danger);font-weight:600;margin-top:4px;">⚠️ Dado da planilha com inconsistência original — ${esc(m.horario||'')}. Confirme antes de usar.</div>` : '';
+  infoEl.innerHTML = `<b>${esc(m.nome)}</b> — ${m.mgkgDia!=null?`referência ${m.mgkgDia} mg/kg/<u>dia</u> (dose TOTAL diária, não por tomada)`:'sem dose mg/kg cadastrada nesta planilha'}. ${concTxt}<br>Esquema original do serviço: <b>${esc(m.horario||'— não informado —')}</b> (muitos esquemas não são em intervalo fixo — confira sempre).${avisoObs}`;
+}
+let ultimaDosePedCalculada=null;
+function calcDosePedDoc(){
+  const p = parseFloat(document.getElementById('doc-ped-peso').value);
+  const mgkgDia = parseFloat(document.getElementById('doc-ped-mgkg').value);
+  const freq = parseFloat(document.getElementById('doc-ped-freq').value) || null;
+  const el = document.getElementById('doc-ped-resultado');
+  const btnInserir = document.getElementById('doc-ped-inserir-btn');
+  const idx=document.getElementById('doc-ped-medicamento').value;
+  const m = idx!=='' ? MEDICAMENTOS_PED_HP[idx] : null;
+  const nomeMed = m ? m.nome : null;
+  const horario = m ? m.horario : null;
+  if(!p){ el.style.display='block'; el.innerHTML='Preencha o peso do paciente.'; btnInserir.style.display='none'; ultimaDosePedCalculada=null; return; }
+  if(!mgkgDia){
+    // sem dose mg/kg/dia cadastrada — mostra só o esquema/instrução original, sem cálculo de dose
+    el.style.display='block';
+    el.innerHTML = horario ? `Sem dose mg/kg/dia cadastrada para este item. Esquema do serviço: <b>${esc(horario)}</b> (uso manual/por via própria — não calculável por peso).` : 'Preencha a dose diária (mg/kg/dia) para calcular.';
+    ultimaDosePedCalculada = nomeMed ? { nomeMed, horario, manual:true, peso:p } : null;
+    btnInserir.style.display = nomeMed ? 'inline-block' : 'none';
+    return;
+  }
+  const doseTotalDiaMg = p*mgkgDia;
+  const concMg = m ? m.concMg : null;
+  const concMl = m ? m.concMl : null;
+  const doseTotalDiaMl = (concMg && concMl) ? (doseTotalDiaMg/concMg*concMl) : null;
+  let porDoseMg=null, porDoseMl=null;
+  if(freq){
+    porDoseMg = doseTotalDiaMg/freq;
+    if(doseTotalDiaMl!=null) porDoseMl = doseTotalDiaMl/freq;
+  }
+  const avisoObs = (m && m.obs) ? `<div style="color:var(--danger);font-weight:600;margin-top:6px;">⚠️ Dado da planilha com inconsistência original — confirme com protocolo antes de prescrever.</div>` : '';
+  let html = `Dose diária total: <b>${doseTotalDiaMg.toFixed(1)} mg/dia</b>`;
+  if(doseTotalDiaMl!=null) html += ` (<b>${doseTotalDiaMl.toFixed(1)} ml/dia</b>)`;
+  if(freq){
+    html += `<br>Por tomada (${freq}x/dia): <b>${porDoseMg.toFixed(1)} mg</b>`;
+    if(porDoseMl!=null) html += ` (<b>${porDoseMl.toFixed(1)} ml</b>)`;
+  } else {
+    html += `<br>Informe "doses por dia" para dividir por tomada, ou use o esquema original abaixo.`;
+  }
+  html += `<br><span class="meta">Esquema/horário original do serviço: ${esc(horario||'— não informado —')}</span>${avisoObs}`;
+  el.style.display='block';
+  el.innerHTML = html;
+  ultimaDosePedCalculada = { nomeMed, horario, doseTotalDiaMg, doseTotalDiaMl, porDoseMg, porDoseMl, freq, peso:p, manual:false };
+  btnInserir.style.display='inline-block';
+}
+function inserirDosePedNaReceita(){
+  if(!ultimaDosePedCalculada) return;
+  const d=ultimaDosePedCalculada;
+  let linha;
+  if(d.manual){
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.horario||'conforme protocolo do serviço'} (peso ${d.peso} kg)`;
+  } else if(d.freq && d.porDoseMg!=null){
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}${d.porDoseMl!=null?d.porDoseMl.toFixed(1)+' ml':d.porDoseMg.toFixed(1)+' mg'} por tomada, ${d.freq}x/dia (dose diária total ${d.doseTotalDiaMg.toFixed(1)} mg${d.doseTotalDiaMl!=null?' / '+d.doseTotalDiaMl.toFixed(1)+' ml':''} — peso ${d.peso} kg) — esquema do serviço: ${d.horario||'-'}`;
+  } else {
+    linha = `${d.nomeMed?d.nomeMed+' — ':''}dose diária total ${d.doseTotalDiaMg.toFixed(1)} mg${d.doseTotalDiaMl!=null?' / '+d.doseTotalDiaMl.toFixed(1)+' ml':''} (peso ${d.peso} kg) — esquema do serviço: ${d.horario||'-'} — confirmar divisão de doses`;
+  }
+  const txt=document.getElementById('doc-conteudo');
+  txt.value = txt.value ? (txt.value.replace(/\n+$/,'') + '\n' + linha) : linha;
+}
+function proximoNumeroDoc(tipo){
+  const numero = (contadoresDocs[tipo]||0) + 1;
+  contadoresDocs[tipo] = numero;
+  if(db) db.doc('contadores/documentos').set({[tipo]: numero}, {merge:true}).catch(e=>console.error(e));
+  return String(numero).padStart(6,'0');
 }
 let ultimosDocs=[];
 function gerarDoc(){
@@ -1928,9 +3124,12 @@ function gerarDoc(){
   } else {
     textos.push(`DECLARAÇÃO DE COMPARECIMENTO\nDra. Luciana Craveiro — Hernandarias, Paraguai\n\nPaciente: ${paciente}${idade?' · Idade: '+idade+' anos':''}\nC.I.: ${ci||'—'}\nData do atendimento: ${dataAtend}\n\nDeclaro para os devidos fins que o(a) paciente acima compareceu a esta unidade em ${dataAtend}.${dx?'\n\nCID-10: '+dx:''}\n\n${conteudo||''}`);
   }
-  const assinaturaTexto = `_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
-  const assinaturaHtml = esc(assinaturaTexto).replace(/\n/g,'<br>');
+  const numeroFormatado = proximoNumeroDoc(tipo);
+  const assinaturaTexto = `N° ${numeroFormatado}\n_____________________________\n${medico}\nReg. Prof. N° ${registro}\nFecha: ${dataAtend}`;
+  const assinaturaImgHtml = configDocumentos.assinaturaUrl ? `<img src="${esc(configDocumentos.assinaturaUrl)}" style="max-height:40px;max-width:160px;display:block;margin:0 0 4px auto;">` : '';
+  const assinaturaHtml = assinaturaImgHtml + esc(assinaturaTexto).replace(/\n/g,'<br>');
   const watermark = '<div class="doc-watermark"><img src="logo-lc.png"></div>';
+  if(configDocumentos.rodape){ textos = textos.map(t=> t+'\n\n'+configDocumentos.rodape); }
   ultimosDocs = textos.map(texto=>({ tipo, paciente, texto, assinaturaTexto }));
   const box=document.getElementById('doc-preview-box');
   box.style.display='block';
@@ -2016,6 +3215,13 @@ async function montarPdfDoc(doc){
   const linhasAssin = doc.assinaturaTexto.split('\n');
   pdf.setFontSize(10);
   let yAssin = pageH-margin-6*linhasAssin.length;
+  if(configDocumentos.assinaturaUrl){
+    try{
+      const imgAssin = await loadImageDataURL(configDocumentos.assinaturaUrl);
+      const imgW=40, imgH=14;
+      pdf.addImage(imgAssin,'PNG', pageW-margin-imgW, yAssin-imgH-2, imgW, imgH);
+    }catch(e){ /* assinatura indisponível — segue sem imagem */ }
+  }
   linhasAssin.forEach(linha=>{
     pdf.text(linha, pageW-margin, yAssin, {align:'right'});
     yAssin+=5.5;
@@ -2083,6 +3289,7 @@ function montarTextoHistorico(p, evosOrd){
       if(e.anamnese) linhas.push('Anamnese/Exame físico: '+e.anamnese);
       if(e.laboratorio) linhas.push('Resultado de exames: '+e.laboratorio);
       if(e.imagem) linhas.push('Exames de imagem: '+e.imagem);
+      if(e.examesImagem&&e.examesImagem.length) linhas.push('Central de Diagnóstico por Imagem: '+e.examesImagem.map(x=>x.nome+(IMG_TIPO_LABEL[x.tipo]?' ('+IMG_TIPO_LABEL[x.tipo]+')':'')).join('; '));
       if(e.diagnosticos&&e.diagnosticos.length) linhas.push('CID-10: '+e.diagnosticos.map(d=>d.codigo+' — '+d.descricao).join('; '));
       if(e.escalas&&e.escalas.length) linhas.push('Escalas: '+e.escalas.map(s=>s.escala+': '+s.pontuacao+' ('+s.interpretacao+')').join('; '));
       linhas.push('----------------------------------------');
