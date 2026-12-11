@@ -1849,7 +1849,7 @@ function renderNoticiasView(){
         '</div></div></div>';
     }).join('') : '<div class="noticias-vazio">'+vazioMsg+'</div>';
     const anuncios = g.id==='oficiais' ? cardsAnunciosParceiros() : '';
-    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+anuncios+'</div></div>';
+    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+anuncios+lista+'</div></div>';
   }).join('');
   el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1>' +
     '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI, OMS, OPAS/PAHO, CDC (MMWR) e INEP (Revalida/ENAMED)</div>' +
