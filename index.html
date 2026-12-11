@@ -213,6 +213,11 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .inst-card ul li{margin-bottom:5px;}
 .inst-badge{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:middle;background:var(--accent);color:var(--gold);border:1px solid var(--gold);}
 .inst-aviso{border:1px solid var(--gold);background:var(--accent);border-radius:10px;padding:10px 14px;font-size:.78rem;margin-bottom:18px;}
+.parceiro-tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--gold);color:#1a1a1a;margin-bottom:14px;}
+.parceiro-logo{max-width:260px;width:100%;height:auto;display:block;margin-bottom:16px;border-radius:10px;}
+.parceiro-logo-banner{max-width:100%;border:1px solid var(--border);}
+.parceiro-cta{display:inline-block;text-decoration:none;margin-top:6px;padding:10px 18px;border-radius:9px;background:var(--primary);color:var(--ptext);font-weight:600;font-size:.9rem;}
+.parceiro-cta:hover{opacity:.9;}
 .inst-form .field{margin-bottom:14px;}
 .inst-form textarea{width:100%;min-height:120px;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;background:var(--surface);color:var(--text);resize:vertical;}
 .inst-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
@@ -264,6 +269,13 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
           <a href="#inst/seguranca-privacidade">Segurança e privacidade</a>
           <a href="#inst/acessibilidade">Acessibilidade</a>
           <a href="#inst/contato">Contato</a>
+        </div>
+      </div>
+      <div class="inst-dropdown" id="parceiros-dropdown">
+        <button type="button" class="site-nav-link" onclick="toggleParceirosDropdown(event)">Parceiros ▾</button>
+        <div class="inst-dropdown-menu">
+          <a href="#inst/parceiro-jaqueline-lopes">Jaqueline Lopes Advocacia</a>
+          <a href="#inst/parceiro-triunfamed">Triunfa Med</a>
         </div>
       </div>
       <button type="button" id="tema-toggle-btn" class="site-nav-link" onclick="alternarTemaPublico()" title="Mudar tema de cores" style="display:flex;align-items:center;gap:6px;" aria-label="Mudar tema de cores"></button>
@@ -1642,13 +1654,17 @@ function aplicarRotaPublica(){
     renderNoticiasView();
   }
   fecharInstDropdown();
+  fecharParceirosDropdown();
   const painel = document.getElementById('conteudo-publico');
   if(painel) painel.scrollTop = 0;
 }
 function irParaHome(){ if(location.hash){ location.hash=''; } else { aplicarRotaPublica(); } }
-function toggleInstDropdown(e){ if(e) e.stopPropagation(); const d=document.getElementById('inst-dropdown'); if(d) d.classList.toggle('aberto'); }
+function toggleInstDropdown(e){ if(e) e.stopPropagation(); fecharParceirosDropdown(); const d=document.getElementById('inst-dropdown'); if(d) d.classList.toggle('aberto'); }
 function fecharInstDropdown(){ const d=document.getElementById('inst-dropdown'); if(d) d.classList.remove('aberto'); }
+function toggleParceirosDropdown(e){ if(e) e.stopPropagation(); fecharInstDropdown(); const d=document.getElementById('parceiros-dropdown'); if(d) d.classList.toggle('aberto'); }
+function fecharParceirosDropdown(){ const d=document.getElementById('parceiros-dropdown'); if(d) d.classList.remove('aberto'); }
 document.addEventListener('click', fecharInstDropdown);
+document.addEventListener('click', fecharParceirosDropdown);
 window.addEventListener('hashchange', aplicarRotaPublica);
 
 // ---- notícias ----
@@ -1919,7 +1935,37 @@ const INST_PAGINAS = {
       '<div class="inst-honeypot" aria-hidden="true"><label>Não preencha este campo</label><input id="ci-empresa" type="text" tabindex="-1" autocomplete="off"></div>'+
       '<button type="button" class="btn" onclick="enviarContatoInstitucional()">Enviar mensagem</button>'+
       '<div id="ci-status" class="meta" style="margin-top:8px;"></div>'+
-    '</form>'; } }
+    '</form>'; } },
+  'parceiro-jaqueline-lopes': { titulo:'Jaqueline Lopes Advocacia', html: function(){ return ''+
+    '<div class="parceiro-tag">Parceiro</div>'+
+    '<img class="parceiro-logo" src="https://static.wixstatic.com/media/7f58db_29f10125e36d4a4499d622848d1fb562~mv2.png/v1/fill/w_980,h_490,al_c,q_90,usm_0.66_1.00_0.01,enc_auto/Logo%20Dourado%20Jaqueline%20Lopes%20Advocacia.png" alt="Jaqueline Lopes Advocacia" onerror="this.style.display=\'none\';">'+
+    '<h1>Jaqueline Lopes Advocacia</h1>'+
+    '<div class="sub">"Seu direito tem uma história. E ela precisa ser compreendida."</div>'+
+    '<p>Escritório especializado em <strong>Direito Previdenciário e Assistencial</strong>, liderado pela Dra. Jaqueline Lopes (OAB/MG 182.456), atuando na área desde 2017.</p>'+
+    '<div class="inst-card"><h3>Áreas de atuação</h3><ul>'+
+      '<li>BPC/LOAS</li><li>Auxílio por incapacidade temporária e permanente</li><li>Benefícios por acidente de trabalho</li>'+
+      '<li>Aposentadorias (urbana, rural, especial e por incapacidade)</li><li>Pensão por morte</li><li>Revisão de benefícios já concedidos</li>'+
+    '</ul></div>'+
+    '<p>Atendimento online para todo o Brasil, ou presencial em Belo Horizonte/MG, mediante agendamento.</p>'+
+    '<div class="inst-card"><h3>Contato</h3><ul>'+
+      '<li>WhatsApp: (31) 99301-9567</li><li>Telefone: (31) 3582-7955</li><li>E-mail: lopesadvocaciabh@gmail.com</li>'+
+      '<li>Av. Afonso Pena, 867, Salas 810 e 811, Centro, Belo Horizonte/MG</li>'+
+    '</ul></div>'+
+    '<a class="btn parceiro-cta" href="https://www.jaquelinelopesadvocacia.com/" target="_blank" rel="noopener noreferrer">Visitar site oficial</a>'+
+    '<div class="noticias-atualizado" style="margin-top:14px;">Conteúdo descritivo com base no site oficial do escritório. A SELAH não presta nem se responsabiliza por serviços jurídicos — para dúvidas sobre seu caso, fale diretamente com o escritório pelos canais acima.</div>'; } },
+  'parceiro-triunfamed': { titulo:'Triunfa Med', html: function(){ return ''+
+    '<div class="parceiro-tag">Parceiro</div>'+
+    '<img class="parceiro-logo parceiro-logo-banner" src="https://triunfamed.com.br/og-triunfamed.jpg" alt="Triunfa Med" onerror="this.style.display=\'none\';">'+
+    '<h1>Triunfa Med</h1>'+
+    '<div class="sub">"Seu plantão e seus estudos, no mesmo lugar."</div>'+
+    '<p>Plataforma por assinatura que reúne ferramentas de estudo para Revalida e ENAMED com ferramentas de apoio ao plantão clínico, em um só aplicativo.</p>'+
+    '<div class="inst-cards">'+
+      '<div class="inst-card"><h3>Estudos</h3><ul><li>Aulas em PDF e vídeo</li><li>Questões oficiais comentadas (Revalida e ENAMED)</li><li>Cronograma de estudos</li><li>Flashcards</li><li>Treino de estação da 2ª etapa do Revalida com IA</li></ul></div>'+
+      '<div class="inst-card"><h3>Plantão</h3><ul><li>Mais de 20 ferramentas de plantão: doenças, prescrições, calculadoras, ECG, antimicrobianos, infusões e manejo de via aérea</li></ul></div>'+
+    '</div>'+
+    '<p>Também oferece um programa de mentoria em parceria com a Sipramed para as duas etapas do Revalida. Tem plano gratuito, além dos planos Pro e Pro Max.</p>'+
+    '<a class="btn parceiro-cta" href="https://triunfamed.com.br/" target="_blank" rel="noopener noreferrer">Visitar site oficial</a>'+
+    '<div class="noticias-atualizado" style="margin-top:14px;">Conteúdo descritivo com base no site oficial do Triunfa Med. A SELAH não comercializa nem se responsabiliza pelo conteúdo ou pelos planos do Triunfa Med — para dúvidas sobre assinatura, fale diretamente com eles pelo site oficial.</div>'; } }
 };
 function renderPaginaInstitucional(slug){
   const el = document.getElementById('conteudo-publico');
