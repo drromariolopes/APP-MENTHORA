@@ -218,6 +218,8 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .parceiro-logo-banner{max-width:320px;height:auto;border:1px solid var(--border);}
 .parceiro-logo-link{display:inline-block;cursor:pointer;}
 .parceiro-anuncio-card{color:inherit;text-decoration:none;cursor:pointer;}
+.versiculo-dia-topo{font-size:.86rem;font-style:italic;font-weight:600;color:var(--gold);margin-left:16px;max-width:460px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media (max-width:980px){.versiculo-dia-topo{display:none;}}
 .secao-titulo-linha{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;}
 .secao-titulo-linha h3{margin:0;}
 .parceiros-titulo-faixa{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:700;color:var(--gold);}
@@ -265,6 +267,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <img class="logo-adaptavel" data-logo-claro="logo-selah.png" data-logo-escuro="logo-selah-dark.png" src="logo-selah.png" alt="SELAH — Integrated Clinical Care" style="height:26px;width:auto;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
       <span style="display:none;">SELAH</span>
     </button>
+    <span class="versiculo-dia-topo" id="versiculo-dia-topo"></span>
     <div class="site-nav-menu">
       <button type="button" class="site-nav-link" onclick="irParaHome();">Notícias</button>
       <div class="inst-dropdown" id="inst-dropdown">
@@ -1641,6 +1644,52 @@ function alternarTemaPublico(){
   try{ localStorage.setItem('selah-tema-publico', proximo); }catch(e){}
   aplicarTemaPublico(proximo);
 }
+const VERSICULOS_MOTIVACIONAIS = [
+  {texto:'Tudo posso naquele que me fortalece.', ref:'Filipenses 4:13'},
+  {texto:'O Senhor é o meu pastor; nada me faltará.', ref:'Salmos 23:1'},
+  {texto:'Não temas, porque eu sou contigo.', ref:'Isaías 41:10'},
+  {texto:'Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.', ref:'Salmos 37:5'},
+  {texto:'Tudo tem o seu tempo determinado.', ref:'Eclesiastes 3:1'},
+  {texto:'Sede fortes e corajosos; não temais, nem vos atemorizeis.', ref:'Josué 1:9'},
+  {texto:'O Senhor é a minha força e o meu escudo.', ref:'Salmos 28:7'},
+  {texto:'Confia no Senhor de todo o teu coração.', ref:'Provérbios 3:5'},
+  {texto:'Bem-aventurados os misericordiosos, porque eles alcançarão misericórdia.', ref:'Mateus 5:7'},
+  {texto:'A alegria do Senhor é a vossa força.', ref:'Neemias 8:10'},
+  {texto:'Lancem sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós.', ref:'1 Pedro 5:7'},
+  {texto:'Pedi, e dar-se-vos-á; buscai, e encontrareis.', ref:'Mateus 7:7'},
+  {texto:'O Senhor é bom, um refúgio no dia da angústia.', ref:'Naum 1:7'},
+  {texto:'Posso todas as coisas em Cristo que me fortalece.', ref:'Filipenses 4:13'},
+  {texto:'Grande é a tua fidelidade, Senhor.', ref:'Lamentações 3:23'},
+  {texto:'Não andeis ansiosos de coisa alguma.', ref:'Filipenses 4:6'},
+  {texto:'Ele dá força ao cansado e multiplica as forças ao que não tem nenhum vigor.', ref:'Isaías 40:29'},
+  {texto:'Tudo coopera para o bem daqueles que amam a Deus.', ref:'Romanos 8:28'},
+  {texto:'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.', ref:'2 Coríntios 12:9'},
+  {texto:'Fazei tudo com amor.', ref:'1 Coríntios 16:14'},
+  {texto:'O Senhor te guardará de todo o mal; ele guardará a tua alma.', ref:'Salmos 121:7'},
+  {texto:'Alegrai-vos sempre no Senhor; outra vez digo: alegrai-vos.', ref:'Filipenses 4:4'},
+  {texto:'Esperai no Senhor; e ele te sustentará.', ref:'Salmos 27:14'},
+  {texto:'O amor é paciente, é benigno.', ref:'1 Coríntios 13:4'},
+  {texto:'Tudo quanto te vier à mão para fazer, faze-o conforme as tuas forças.', ref:'Eclesiastes 9:10'},
+  {texto:'Bem-aventurado o homem que confia no Senhor.', ref:'Jeremias 17:7'},
+  {texto:'O Senhor dará força ao seu povo; o Senhor abençoará o seu povo com paz.', ref:'Salmos 29:11'},
+  {texto:'Vinde a mim, todos os que estais cansados e sobrecarregados, e eu vos aliviarei.', ref:'Mateus 11:28'}
+];
+function versiculoDoDia(){
+  try{
+    const hoje = new Date();
+    const inicioAno = new Date(hoje.getFullYear(), 0, 0);
+    const diffMs = hoje - inicioAno;
+    const diaDoAno = Math.floor(diffMs / 86400000);
+    return VERSICULOS_MOTIVACIONAIS[diaDoAno % VERSICULOS_MOTIVACIONAIS.length];
+  }catch(e){ return VERSICULOS_MOTIVACIONAIS[0]; }
+}
+(function inicializarVersiculoDoDia(){
+  const el = document.getElementById('versiculo-dia-topo');
+  if(!el) return;
+  const v = versiculoDoDia();
+  el.textContent = '"'+v.texto+'" — '+v.ref;
+  el.title = v.texto+' — '+v.ref;
+})();
 (function inicializarTemaPublico(){
   let salvo = 'auto';
   try{ salvo = localStorage.getItem('selah-tema-publico') || 'auto'; }catch(e){}
