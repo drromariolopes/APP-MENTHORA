@@ -105,5 +105,25 @@ service cloud.firestore {
     match /contadores/{id} {
       allow read, write: if temPerfil();
     }
+
+    // Formulário de contato da área institucional (página pública, sem login).
+    // Só permite CRIAR uma mensagem nova, com campos validados em tamanho/tipo
+    // e um campo "honeypot" (empresa) que deve vir vazio — gente não preenche
+    // um campo invisível, bot costuma preencher. Ninguém de fora consegue ler,
+    // alterar ou apagar mensagens; só a equipe lê, e só admin apaga/edita.
+    function validaContatoInstitucional() {
+      let d = request.resource.data;
+      return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 120 &&
+        d.email is string && d.email.size() > 0 && d.email.size() <= 180 &&
+        d.assunto is string && d.assunto.size() <= 200 &&
+        d.mensagem is string && d.mensagem.size() > 0 && d.mensagem.size() <= 4000 &&
+        d.get('empresa', '') == '' &&
+        d.keys().hasOnly(['nome','email','assunto','mensagem','empresa','criadoEm']);
+    }
+    match /contatoInstitucional/{id} {
+      allow create: if validaContatoInstitucional();
+      allow read: if temPerfil();
+      allow update, delete: if souAdmin();
+    }
   }
 }

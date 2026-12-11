@@ -913,6 +913,12 @@ let storage=null;
 try{
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
+  // Inicializa o Firestore já aqui (antes do login) para permitir o envio
+  // do formulário de contato institucional por visitantes não autenticados.
+  // Isso NÃO expõe dados: o controle de acesso real é feito pelas regras do
+  // Firestore (firestore.rules), que permitem apenas "create" na coleção
+  // contatoInstitucional para quem não está logado — nada de leitura.
+  db = firebase.firestore();
 }catch(e){
   console.error('Falha ao inicializar o Firebase', e);
 }
