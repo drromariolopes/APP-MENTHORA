@@ -154,6 +154,8 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .noticia-item.tem-imagem{flex-direction:column;padding:0;overflow:hidden;align-self:stretch;}
 .noticia-capa{position:relative;width:100%;aspect-ratio:16/10;background:var(--surface);}
 .noticia-item.tem-imagem .noticia-thumb{width:100%;height:100%;border-radius:0;border:none;}
+.noticia-capa.ilustrativa{padding:14%;box-sizing:border-box;}
+.noticia-capa.ilustrativa .noticia-thumb{object-fit:contain;}
 .noticia-tag-fonte{position:absolute;top:8px;left:8px;background:var(--primary);color:var(--ptext);font-size:.62rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:3px 8px;border-radius:4px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .noticias-secao.alerta .noticia-tag-fonte{background:var(--danger);color:#fff;}
 .noticias-secao.revalida .noticia-tag-fonte{background:var(--gold);color:#1a1a1a;}
@@ -1701,6 +1703,20 @@ function ilustracaoRevalidaPara(fonte){
   const f = (fonte||'').toLowerCase();
   return f.indexOf('enamed')!==-1 ? ILUSTRACAO_REVALIDA_BANNERS.enamed : ILUSTRACAO_REVALIDA_BANNERS.revalida;
 }
+// Logos oficiais da OMS, OPAS/PAHO e CDC, usados como ilustração de capa em "Surtos e
+// Alertas" quando o item não vem com imagem própria (ex.: a maioria da OMS/OPAS). São os
+// logos reais de cada organização, buscados diretamente do site oficial de cada uma.
+const ILUSTRACAO_OFICIAIS_LOGOS = {
+  oms: 'https://www.who.int/ResourcePackages/WHO/assets/dist/images/logos/en/h-logo-blue.svg',
+  paho: 'https://www.paho.org/themes/paho/images/logo-pt-br1.png',
+  cdc: 'https://www.cdc.gov/mmwr/volumes/75/wr/social-media/weekly_generic_logo_1200x675_1-large.jpg',
+};
+function ilustracaoOficiaisPara(fonte){
+  const f = (fonte||'').toLowerCase();
+  if(f.indexOf('cdc')!==-1) return ILUSTRACAO_OFICIAIS_LOGOS.cdc;
+  if(f.indexOf('opas')!==-1 || f.indexOf('paho')!==-1) return ILUSTRACAO_OFICIAIS_LOGOS.paho;
+  return ILUSTRACAO_OFICIAIS_LOGOS.oms;
+}
 function fonteCurta(fonte){
   if(!fonte) return '';
   let s = fonte.split('·')[0].split('(')[0].trim();
@@ -1772,10 +1788,13 @@ function renderNoticiasView(){
       const recente = ehNoticiaRecente(it.data) ? '<span class="tag-recente">Recente</span>' : '';
       // No Revalida/ENAMED usamos uma ilustração genérica fixa (não é foto real da notícia)
       // quando não há imagem oficial, para manter o visual em "janelinha" nessa categoria.
-      const imagemEfetiva = it.imagem || (g.id==='revalida' ? ilustracaoRevalidaPara(it.fonte) : '');
+      let imagemEfetiva = it.imagem || '';
+      let ilustrativa = false;
+      if(!imagemEfetiva && g.id==='revalida'){ imagemEfetiva = ilustracaoRevalidaPara(it.fonte); ilustrativa = true; }
+      if(!imagemEfetiva && g.id==='oficiais'){ imagemEfetiva = ilustracaoOficiaisPara(it.fonte); ilustrativa = true; }
       const temImagem = !!imagemEfetiva;
       const rotuloFonte = fonteCurta(it.fonte);
-      const thumb = temImagem ? '<div class="noticia-capa"><img class="noticia-thumb" src="'+escHtml(imagemEfetiva)+'" alt="" loading="lazy" onerror="var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
+      const thumb = temImagem ? '<div class="noticia-capa'+(ilustrativa?' ilustrativa':'')+'"><img class="noticia-thumb" src="'+escHtml(imagemEfetiva)+'" alt="" loading="lazy" onerror="var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
       return '<div class="noticia-item'+(temImagem?' tem-imagem':'')+'">'+thumb+
         '<div class="noticia-corpo"><a href="'+escHtml(it.link)+'" target="_blank" rel="noopener noreferrer">'+escHtml(it.titulo)+'</a>'+
         '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+recente+

@@ -277,6 +277,35 @@ async function buscarCarreiraGovBr(cfg) {
   }));
 }
 
+// Para notícias cuja fonte não inclui imagem no feed (OMS, OPAS e Revalida/ENAMED), abrimos a
+// própria página do link e lemos a tag <meta property="og:image">, que é a imagem oficial que
+// o próprio site daquela notícia define para divulgação (a mesma que aparece ao compartilhar o
+// link no WhatsApp/Facebook). Isso garante que a imagem é sempre da notícia específica, nunca
+// de outra — se não encontrar, o item simplesmente fica sem imagem (falha isolada por item).
+async function buscarOgImagemDoArtigo(url) {
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return '';
+    const html = await resp.text();
+    const m =
+      html.match(/<meta[^>]+(?:property|name)=["']og:image["'][^>]*content=["']([^"']+)["'][^>]*>/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image["'][^>]*>/i);
+    if (m && m[1]) return m[1].replace(/&amp;/g, '&');
+  } catch (e) {
+    // falha isolada: só não teremos imagem para este item específico
+  }
+  return '';
+}
+async function enriquecerComOgImage(itens) {
+  for (const it of itens) {
+    if (it.imagem) continue;
+    const img = await buscarOgImagemDoArtigo(it.link);
+    if (img) it.imagem = img;
+    await new Promise((r) => setTimeout(r, 200)); // educado com os servidores de origem
+  }
+  return itens;
+}
+
 function ordenarPorDataDesc(itens) {
   return itens
     .map((it, i) => ({ it, i, t: Date.parse(it.data) }))
@@ -312,6 +341,11 @@ async function main() {
   } catch (e) {
     console.error('[aviso] Falha ao buscar OPAS/PAHO:', e.message);
   }
+  try {
+    await enriquecerComOgImage(oficiaisColetados);
+  } catch (e) {
+    console.error('[aviso] Falha ao buscar imagens das notícias de Surtos e Alertas:', e.message);
+  }
   resultado.oficiais = ordenarPorDataDesc(oficiaisColetados);
 
   const carreiraColetada = [];
@@ -321,6 +355,11 @@ async function main() {
     } catch (e) {
       console.error('[aviso] Falha ao buscar notícias de ' + cfg.fonte + ', seção pode ficar vazia hoje:', e.message);
     }
+  }
+  try {
+    await enriquecerComOgImage(carreiraColetada);
+  } catch (e) {
+    console.error('[aviso] Falha ao buscar imagens das notícias de Revalida/ENAMED:', e.message);
   }
   resultado.carreiraNoticias = ordenarPorDataDesc(carreiraColetada);
 
