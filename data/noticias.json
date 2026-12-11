@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-11T16:33:33.320Z",
+  "atualizadoEm": "2026-12-11T19:12:35.714Z",
   "oficiais": [
     {
       "titulo": "La OPS pide reforzar la vacunación ante la expansión de la fiebre amarilla hacia nuevas zonas de las Américas",
@@ -23,25 +23,29 @@
       "titulo": "QuickStats: Percentage of Residential Care Communities That Use Electronic Health Records, by Number of Beds - United States, 2018, 2020, 2022, and 2025",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767037",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "Severe Pertussis - United States, 2016-2024",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767036",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "Prevalence of Diabetic Retinopathy Assessments Among Adults with Diabetes - United States, 2022-2024",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767035",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "Postexposure Prophylaxis for Bacillus anthracis Exposure Associated with Cow Necropsy - Utah, February 2026",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767034",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "PAHO warns dengue risk persists despite decline in cases, urges preparedness for potential El Niño impacts",
@@ -53,7 +57,8 @@
       "titulo": "Surveillance Summaries: Pertussis Surveillance - United States, 2010-2025",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767031",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Tue, 08 Dec 2026 18:00:00 GMT"
+      "data": "Tue, 08 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "Bermuda adopts ban on partially hydrogenated oils, advancing Caribbean efforts to protect heart health",
@@ -71,7 +76,8 @@
       "titulo": "Outbreak of Shiga Toxin-Producing Escherichia coli O157:H7 Infections Associated with Untreated Recreational Water - California, June-July 2025",
       "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=766975",
       "fonte": "CDC · MMWR (EUA)",
-      "data": "Thu, 03 Dec 2026 18:00:00 GMT"
+      "data": "Thu, 03 Dec 2026 18:00:00 GMT",
+      "imagem": ""
     },
     {
       "titulo": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
@@ -374,5 +380,63 @@
         }
       ]
     }
-  }
+  },
+  "carreiraNoticias": [
+    {
+      "titulo": "Revalida 2026/2: divulgado resultado definitivo da primeira etapa",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa",
+      "fonte": "INEP · Revalida",
+      "data": "2026-12-04",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa/portal-03-07-ii.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Enamed 2026: Inep divulga resultados e gabarito definitivo",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo",
+      "fonte": "INEP · ENAMED",
+      "data": "2026-12-04",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo/portal-16-06-1.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Inep anuncia segunda etapa do Revalida para 14 de março de 2027",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/inep-anuncia-segunda-etapa-do-revalida-para-14-de-marco-de-2027",
+      "fonte": "INEP · Revalida",
+      "data": "2026-11-12",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa/portal-03-07-ii.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Lula sanciona lei do Enamed como requisito para exercer medicina",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/lula-sanciona-lei-do-enamed-como-requisito-para-exercer-medicina",
+      "fonte": "INEP · ENAMED",
+      "data": "2026-11-06",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo/portal-16-06-1.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Enamed 2026: Inep divulga gabarito preliminar da reaplicação",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-gabarito-preliminar-da-reaplicacao-da-prova",
+      "fonte": "INEP · ENAMED",
+      "data": "2026-10-20",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/lula-sanciona-lei-do-enamed-como-requisito-para-exercer-medicina/lula-sanciona-lei-do-enamed-1.jpeg/@@images/image/mini"
+    },
+    {
+      "titulo": "Revalida 2026/2: resultado de pedidos que dão direito à isenção sai em 19/10",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-de-pedidos-que-dao-direito-a-isencao-sai-em-19-10",
+      "fonte": "INEP · Revalida",
+      "data": "2026-10-16",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/inep-anuncia-segunda-etapa-do-revalida-para-14-de-marco-de-2027/portal-10-07-ii.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Reaplicação do Enamed 2026 acontece neste domingo (18)",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/reaplicacao-do-enamed-2026-acontece-neste-domingo-18",
+      "fonte": "INEP · ENAMED",
+      "data": "2026-10-16",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-gabarito-preliminar-da-reaplicacao-da-prova/portal-14-05.png/@@images/image/mini"
+    },
+    {
+      "titulo": "Revalida 2026/2: resultado da análise da documentação da 1ª etapa está disponível",
+      "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-da-analise-da-documentacao-da-1a-etapa-esta-disponivel",
+      "fonte": "INEP · Revalida",
+      "data": "2026-10-09",
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-de-pedidos-que-dao-direito-a-isencao-sai-em-19-10/portal-10-07-v1.png/@@images/image/mini"
+    }
+  ]
 }
