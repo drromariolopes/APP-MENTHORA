@@ -255,14 +255,11 @@ function extrairNoticiasListagemGovBr(html, baseSegmento, max) {
     const fimJanela = Math.min(html.length, m.index + 2000);
     const janela = html.slice(inicioJanela, fimJanela);
     const dm = janela.match(/\b(\d{2}\/\d{2}\/\d{4})\b/);
-    const im = janela.match(/<img\b[^>]*\bsrc="([^"]+)"/i);
-    let imagem = '';
-    if (im && im[1] && !/\.svg(\?|$)/i.test(im[1]) && !/logo|icone|icon|brasao/i.test(im[1])) {
-      imagem = im[1].indexOf('http') === 0 ? im[1] : 'https://www.gov.br' + (im[1].indexOf('/') === 0 ? '' : '/') + im[1];
-    }
-    const item = { titulo, link, data: dm ? dataBrParaIso(dm[1]) : '' };
-    if (imagem) item.imagem = imagem;
-    itens.push(item);
+    // Observação: já testamos extrair a imagem de cada notícia procurando o <img> mais
+    // próximo do link na página de listagem, mas a imagem encontrada às vezes pertencia a
+    // outra notícia (o layout da página confunde essa heurística). Por isso não usamos
+    // imagem aqui — o front-end mostra uma ilustração genérica fixa para esta categoria.
+    itens.push({ titulo, link, data: dm ? dataBrParaIso(dm[1]) : '' });
     if (itens.length >= max) break;
   }
   return itens;
@@ -272,11 +269,41 @@ async function buscarCarreiraGovBr(cfg) {
   const resp = await fetch(cfg.url);
   if (!resp.ok) throw new Error('carreira govbr http ' + resp.status + ' (' + cfg.fonte + ')');
   const html = await resp.text();
-  return extrairNoticiasListagemGovBr(html, cfg.base, 4).map((it) => {
-    const item = { titulo: it.titulo, link: it.link, fonte: cfg.fonte, data: it.data };
-    if (it.imagem) item.imagem = it.imagem;
-    return item;
-  });
+  return extrairNoticiasListagemGovBr(html, cfg.base, 4).map((it) => ({
+    titulo: it.titulo,
+    link: it.link,
+    fonte: cfg.fonte,
+    data: it.data,
+  }));
+}
+
+// Para notícias cuja fonte não inclui imagem no feed (OMS, OPAS e Revalida/ENAMED), abrimos a
+// própria página do link e lemos a tag <meta property="og:image">, que é a imagem oficial que
+// o próprio site daquela notícia define para divulgação (a mesma que aparece ao compartilhar o
+// link no WhatsApp/Facebook). Isso garante que a imagem é sempre da notícia específica, nunca
+// de outra — se não encontrar, o item simplesmente fica sem imagem (falha isolada por item).
+async function buscarOgImagemDoArtigo(url) {
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return '';
+    const html = await resp.text();
+    const m =
+      html.match(/<meta[^>]+(?:property|name)=["']og:image["'][^>]*content=["']([^"']+)["'][^>]*>/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image["'][^>]*>/i);
+    if (m && m[1]) return m[1].replace(/&amp;/g, '&');
+  } catch (e) {
+    // falha isolada: só não teremos imagem para este item específico
+  }
+  return '';
+}
+async function enriquecerComOgImage(itens) {
+  for (const it of itens) {
+    if (it.imagem) continue;
+    const img = await buscarOgImagemDoArtigo(it.link);
+    if (img) it.imagem = img;
+    await new Promise((r) => setTimeout(r, 200)); // educado com os servidores de origem
+  }
+  return itens;
 }
 
 function ordenarPorDataDesc(itens) {
@@ -314,6 +341,11 @@ async function main() {
   } catch (e) {
     console.error('[aviso] Falha ao buscar OPAS/PAHO:', e.message);
   }
+  try {
+    await enriquecerComOgImage(oficiaisColetados);
+  } catch (e) {
+    console.error('[aviso] Falha ao buscar imagens das notícias de Surtos e Alertas:', e.message);
+  }
   resultado.oficiais = ordenarPorDataDesc(oficiaisColetados);
 
   const carreiraColetada = [];
@@ -323,6 +355,11 @@ async function main() {
     } catch (e) {
       console.error('[aviso] Falha ao buscar notícias de ' + cfg.fonte + ', seção pode ficar vazia hoje:', e.message);
     }
+  }
+  try {
+    await enriquecerComOgImage(carreiraColetada);
+  } catch (e) {
+    console.error('[aviso] Falha ao buscar imagens das notícias de Revalida/ENAMED:', e.message);
   }
   resultado.carreiraNoticias = ordenarPorDataDesc(carreiraColetada);
 
