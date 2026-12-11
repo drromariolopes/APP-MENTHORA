@@ -1,0 +1,13 @@
+{
+  "atualizadoEm": "2026-12-11T00:00:00Z",
+  "oficiais": [],
+  "especialidades": {
+    "emergencia": { "nome": "Medicina de Emergência", "itens": [] },
+    "pediatria": { "nome": "Pediatria", "itens": [] },
+    "cirurgia": { "nome": "Cirurgia", "itens": [] },
+    "go": { "nome": "Ginecologia e Obstetrícia", "itens": [] },
+    "psiquiatria": { "nome": "Psiquiatria e Saúde Mental", "itens": [] },
+    "clinica": { "nome": "Clínica Médica", "itens": [] },
+    "outras": { "nome": "Outras Áreas da Medicina", "itens": [] }
+  }
+}
