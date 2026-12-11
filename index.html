@@ -1628,7 +1628,7 @@ function renderNoticiasView(){
   }
   let quando = '';
   try{ quando = new Date(noticiasDados.atualizadoEm).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}); }catch(e){ quando = noticiasDados.atualizadoEm || ''; }
-  const grupos = [{id:'oficiais', nome:'Alertas Oficiais (CDC)'}].concat(
+  const grupos = [{id:'oficiais', nome:'Surtos e Alertas (OMS, OPAS, CDC)'}].concat(
     (noticiasDados.especialidades ? Object.keys(noticiasDados.especialidades) : []).map(function(id){
       return {id:id, nome:(noticiasDados.especialidades[id]&&noticiasDados.especialidades[id].nome)||id};
     })
@@ -1647,7 +1647,7 @@ function renderNoticiasView(){
     return '<div class="noticias-secao"><h3>'+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
   }).join('');
   el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1>' +
-    '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI e CDC (MMWR)</div>' +
+    '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI, OMS, OPAS/PAHO e CDC (MMWR)</div>' +
     '<div class="noticias-tabs">'+tabsHtml+'</div>' +
     '<div>'+secoesHtml+'</div>';
 }
