@@ -222,6 +222,10 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .nav-parceiro-icone img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;}
 .nav-parceiro-icone:hover{background:#fff;}
 @media (max-width:860px){.nav-parceiros-icones{display:none;}}
+.parceiro-anuncio-card{color:inherit;text-decoration:none;cursor:pointer;}
+.parceiro-anuncio-card:hover{text-decoration:none;}
+.parceiro-tag-anuncio{background:var(--gold)!important;color:#1a1a1a!important;}
+.parceiro-anuncio-titulo{color:var(--text);font-weight:600;font-size:.88rem;line-height:1.35;display:block;}
 .parceiro-cta{display:inline-block;text-decoration:none;margin-top:6px;padding:10px 18px;border-radius:9px;background:var(--primary);color:var(--ptext);font-weight:600;font-size:.9rem;}
 .parceiro-cta:hover{opacity:.9;}
 .inst-form .field{margin-bottom:14px;}
@@ -1737,6 +1741,16 @@ const ILUSTRACAO_OFICIAIS_LOGOS = {
   paho: 'https://www.paho.org/themes/paho/images/logo-pt-br1.png',
   cdc: 'https://www.cdc.gov/mmwr/volumes/75/wr/social-media/weekly_generic_logo_1200x675_1-large.jpg',
 };
+function cardAnuncioParceiro(nome, logo, url, tagline){
+  return '<a class="noticia-item tem-imagem parceiro-anuncio-card" href="'+escHtml(url)+'" target="_blank" rel="noopener noreferrer">'+
+    '<div class="noticia-capa ilustrativa"><img class="noticia-thumb" src="'+escHtml(logo)+'" alt="'+escHtml(nome)+'" loading="lazy" onerror="this.closest(\'.noticia-item\').remove();"><span class="noticia-tag-fonte parceiro-tag-anuncio">Parceiro</span></div>'+
+    '<div class="noticia-corpo"><span class="parceiro-anuncio-titulo">'+escHtml(nome)+'</span><div class="meta-noticia">'+escHtml(tagline)+'</div></div>'+
+    '</a>';
+}
+function cardsAnunciosParceiros(){
+  return cardAnuncioParceiro('Jaqueline Lopes Advocacia','parceiro-jaqueline-logo.png','https://www.jaquelinelopesadvocacia.com/','Direito Previdenciário e Assistencial')+
+    cardAnuncioParceiro('Triunfa Med','parceiro-triunfamed-logo.png','https://triunfamed.com.br/','Estudos p/ Revalida e ENAMED + ferramentas de plantão');
+}
 function ilustracaoOficiaisPara(fonte){
   const f = (fonte||'').toLowerCase();
   if(f.indexOf('cdc')!==-1) return ILUSTRACAO_OFICIAIS_LOGOS.cdc;
@@ -1834,7 +1848,8 @@ function renderNoticiasView(){
         '<button type="button" class="btn-compartilhar" data-titulo="'+escHtml(it.titulo)+'" data-link="'+escHtml(it.link)+'" onclick="compartilharNoticia(this)">'+ICONE_COMPARTILHAR+'Compartilhar</button>'+
         '</div></div></div>';
     }).join('') : '<div class="noticias-vazio">'+vazioMsg+'</div>';
-    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
+    const anuncios = g.id==='oficiais' ? cardsAnunciosParceiros() : '';
+    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+anuncios+'</div></div>';
   }).join('');
   el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1>' +
     '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI, OMS, OPAS/PAHO, CDC (MMWR) e INEP (Revalida/ENAMED)</div>' +
