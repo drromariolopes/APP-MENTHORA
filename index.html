@@ -108,7 +108,8 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .perfil-aviso{font-size:.72rem;color:var(--muted);margin-top:4px;}
 .doc-signature{margin-top:36px;margin-left:auto;width:260px;text-align:center;font-size:.9rem;line-height:1.55;}
 .doc-signature-print{position:absolute;bottom:40px;right:30px;width:260px;text-align:center;font-size:13px;line-height:1.55;color:#000;}
-.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;overflow:hidden;}
+.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;overflow:hidden;}
+.login-body{flex:1;min-height:0;display:flex;overflow:hidden;}
 .login-sidebar{width:380px;flex:0 0 380px;border-left:1px solid var(--border);background:var(--surface);overflow-y:auto;padding:26px;display:flex;flex-direction:column;justify-content:center;}
 .login-box{width:100%;}
 .login-box h2{margin:0 0 2px;font-size:1.15rem;}
@@ -127,10 +128,59 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .noticia-item a:hover{color:var(--primary);text-decoration:underline;}
 .noticia-item .meta-noticia{font-size:.72rem;color:var(--muted);margin-top:4px;}
 .noticias-vazio{font-size:.82rem;color:var(--muted);}
+/* ---------- Barra institucional + páginas institucionais ---------- */
+.site-nav{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap;}
+.site-nav .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);text-decoration:none;font-size:.95rem;letter-spacing:.3px;background:none;border:none;cursor:pointer;font-family:inherit;padding:4px;}
+.site-nav .brand img{height:28px;width:auto;display:block;}
+.site-nav-menu{display:flex;align-items:center;gap:4px;}
+.site-nav-link{font-size:.84rem;color:var(--text);text-decoration:none;padding:7px 12px;border-radius:8px;cursor:pointer;background:none;border:none;font-family:inherit;}
+.site-nav-link:hover{background:var(--accent);}
+.inst-dropdown{position:relative;}
+.inst-dropdown-menu{display:none;position:absolute;right:0;top:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:50;}
+.inst-dropdown.aberto .inst-dropdown-menu{display:block;}
+.inst-dropdown-menu a{display:block;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.83rem;}
+.inst-dropdown-menu a:hover{background:var(--accent);}
+@media (max-width:640px){.inst-dropdown-menu{right:auto;left:0;min-width:220px;}}
+.inst-container{max-width:760px;}
+.inst-container h1{margin:0 0 6px;font-size:1.5rem;}
+.inst-container .sub{color:var(--muted);font-size:1rem;margin-bottom:18px;font-style:italic;}
+.inst-container p{line-height:1.6;font-size:.92rem;}
+.inst-container h3{margin:22px 0 8px;font-size:1rem;}
+.inst-container .voltar{display:inline-block;margin-bottom:16px;font-size:.78rem;color:var(--muted);text-decoration:none;}
+.inst-container .voltar:hover{color:var(--primary);}
+.inst-pilares{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0;}
+.inst-pilar{border:1px solid var(--border);border-radius:12px;padding:16px 14px;text-align:center;background:var(--bg);}
+.inst-pilar .n{font-size:.66rem;letter-spacing:1.5px;color:var(--gold);font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.inst-pilar h4{margin:0 0 6px;font-size:.92rem;}
+.inst-pilar p{margin:0;font-size:.78rem;color:var(--muted);}
+@media (max-width:760px){.inst-pilares{grid-template-columns:1fr 1fr;}}
+@media (max-width:480px){.inst-pilares{grid-template-columns:1fr;}}
+.inst-valores{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;}
+.inst-valor{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--bg);display:flex;gap:10px;align-items:flex-start;}
+.inst-valor svg{flex:0 0 auto;color:var(--primary);margin-top:2px;}
+.inst-valor h4{margin:0 0 2px;font-size:.88rem;}
+.inst-valor p{margin:0;font-size:.78rem;color:var(--muted);}
+@media (max-width:480px){.inst-valores{grid-template-columns:1fr;}}
+.inst-cards{display:flex;flex-direction:column;gap:16px;margin:18px 0;}
+.inst-card{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--bg);}
+.inst-card h3{margin:0 0 8px;font-size:1rem;}
+.inst-card ul{margin:0;padding-left:18px;font-size:.86rem;}
+.inst-card ul li{margin-bottom:5px;}
+.inst-badge{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:middle;background:var(--accent);color:var(--gold);border:1px solid var(--gold);}
+.inst-aviso{border:1px solid var(--gold);background:var(--accent);border-radius:10px;padding:10px 14px;font-size:.78rem;margin-bottom:18px;}
+.inst-form .field{margin-bottom:14px;}
+.inst-form textarea{width:100%;min-height:120px;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;background:var(--surface);color:var(--text);resize:vertical;}
+.inst-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+.inst-footer{border-top:1px solid var(--border);margin-top:30px;padding-top:20px;font-size:.78rem;color:var(--muted);}
+.inst-footer .cols{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:14px;}
+.inst-footer .col a{color:var(--muted);text-decoration:none;display:block;margin-bottom:6px;font-size:.78rem;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;padding:0;}
+.inst-footer .col a:hover{color:var(--primary);}
+.inst-footer .tagline{font-style:italic;}
 @media (max-width:900px){
-  .login-overlay{flex-direction:column;overflow-y:auto;height:auto;min-height:100%;}
+  .login-body{flex-direction:column;overflow-y:auto;height:auto;min-height:100%;}
   .login-sidebar{width:100%;flex:0 0 auto;border-left:none;border-bottom:1px solid var(--border);order:-1;}
   .noticias-painel{overflow-y:visible;padding:22px 16px;}
+  .site-nav{padding:8px 14px;}
 }
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
 .cal-head{font-size:.68rem;color:var(--muted);text-align:center;padding:4px 0;}
@@ -151,16 +201,34 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 <body>
 
 <div class="login-overlay" id="login-overlay">
-  <div class="noticias-painel" id="noticias-painel">
-    <h1>Notícias e Protocolos Clínicos</h1>
-    <div class="noticias-atualizado" id="noticias-atualizado">Carregando atualizações…</div>
-    <div class="noticias-tabs" id="noticias-tabs"></div>
-    <div id="noticias-conteudo"></div>
+  <div class="site-nav">
+    <button type="button" class="brand" onclick="irParaHome();return false;">
+      <img src="logo-selah.png" alt="" style="height:26px;width:auto;" onerror="this.style.display='none';">
+      <span>SELAH</span>
+    </button>
+    <div class="site-nav-menu">
+      <button type="button" class="site-nav-link" onclick="irParaHome();">Notícias</button>
+      <div class="inst-dropdown" id="inst-dropdown">
+        <button type="button" class="site-nav-link" onclick="toggleInstDropdown(event)">Institucional ▾</button>
+        <div class="inst-dropdown-menu">
+          <a href="#inst/nossa-selah">Nossa SELAH</a>
+          <a href="#inst/quem-somos">Quem somos</a>
+          <a href="#inst/missao-visao-valores">Missão, visão e valores</a>
+          <a href="#inst/plataforma">Plataforma e funcionalidades</a>
+          <a href="#inst/etica-governanca">Ética e governança</a>
+          <a href="#inst/seguranca-privacidade">Segurança e privacidade</a>
+          <a href="#inst/acessibilidade">Acessibilidade</a>
+          <a href="#inst/contato">Contato</a>
+        </div>
+      </div>
+    </div>
   </div>
+  <div class="login-body">
+  <div class="noticias-painel" id="conteudo-publico"></div>
   <div class="login-sidebar">
     <div class="login-box">
       <div style="text-align:center;margin-bottom:24px;">
-        <img src="logo-lc.png" alt="Logo" style="max-width:120px;max-height:70px;margin:0 auto 12px;display:block;" onerror="this.style.display='none';">
+        <img src="logo-selah.png" alt="SELAH — Integrated Clinical Care" style="max-width:220px;width:100%;height:auto;margin:0 auto 12px;display:block;" onerror="this.style.display='none';">
         <h2 data-i18n style="margin:0;font-size:1.2rem;letter-spacing:.2px;">Acesso à Plataforma Médica</h2>
         <div style="width:42px;height:2px;background:var(--gold);margin:14px auto 0;border-radius:2px;"></div>
       </div>
@@ -181,6 +249,7 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       </div>
       <div class="perfil-aviso" data-i18n style="margin-top:16px;">Acesso protegido por autenticação real (Firebase): cada pessoa tem seu próprio email e senha, verificados no servidor — não apenas escondidos na tela.</div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -1444,7 +1513,7 @@ async function fazerLogin(){
     erroEl.style.display='block';
   }
 }
-// ---------- NOTÍCIAS E PROTOCOLOS (atualizadas automaticamente 1x/dia via GitHub Actions) ----------
+// ---------- NOTÍCIAS, INSTITUCIONAL E ROTEAMENTO DA TELA PÚBLICA ----------
 let noticiasDados = null;
 let noticiaFiltroAtivo = 'todas';
 function escHtml(s){
@@ -1452,53 +1521,240 @@ function escHtml(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
+
+// ---- rodapé institucional (aparece em toda a tela pública) ----
+function gerarRodapeInstitucional(){
+  const links = [
+    ['Nossa SELAH','nossa-selah'],['Quem somos','quem-somos'],
+    ['Missão, visão e valores','missao-visao-valores'],['Plataforma','plataforma'],
+    ['Ética e segurança','etica-governanca'],['Privacidade','privacidade-politica'],
+    ['Termos de uso','termos-uso'],['Acessibilidade','acessibilidade'],['Contato','contato']
+  ];
+  return '<div class="inst-footer"><div class="cols"><div class="col">' +
+    links.map(function(l){ return '<a href="#inst/'+l[1]+'">'+l[0]+'</a>'; }).join('') +
+    '</div></div>' +
+    '<div><strong>SELAH</strong> — Integrated Clinical Care</div>' +
+    '<div class="tagline">Tecnologia que integra. Conhecimento que transforma. Cuidado que conecta.</div></div>';
+}
+
+// ---- roteamento (hash) ----
+function aplicarRotaPublica(){
+  const hash = location.hash || '';
+  if(hash.indexOf('#inst/')===0){
+    renderPaginaInstitucional(hash.slice('#inst/'.length));
+  } else {
+    renderNoticiasView();
+  }
+  fecharInstDropdown();
+  const painel = document.getElementById('conteudo-publico');
+  if(painel) painel.scrollTop = 0;
+}
+function irParaHome(){ if(location.hash){ location.hash=''; } else { aplicarRotaPublica(); } }
+function toggleInstDropdown(e){ if(e) e.stopPropagation(); const d=document.getElementById('inst-dropdown'); if(d) d.classList.toggle('aberto'); }
+function fecharInstDropdown(){ const d=document.getElementById('inst-dropdown'); if(d) d.classList.remove('aberto'); }
+document.addEventListener('click', fecharInstDropdown);
+window.addEventListener('hashchange', aplicarRotaPublica);
+
+// ---- notícias ----
 async function carregarNoticias(){
-  const elAtualizado = document.getElementById('noticias-atualizado');
   try{
     const resp = await fetch('data/noticias.json', {cache:'no-store'});
     if(!resp.ok) throw new Error('http '+resp.status);
     noticiasDados = await resp.json();
-    renderNoticias();
   }catch(e){
     console.error('Não foi possível carregar notícias', e);
-    if(elAtualizado) elAtualizado.textContent = 'Não foi possível carregar as notícias agora. Tente recarregar a página.';
   }
+  if(!(location.hash||'').startsWith('#inst/')) renderNoticiasView();
 }
-function renderNoticias(){
-  if(!noticiasDados) return;
-  const elAtualizado = document.getElementById('noticias-atualizado');
-  const elTabs = document.getElementById('noticias-tabs');
-  const elConteudo = document.getElementById('noticias-conteudo');
-  if(elAtualizado){
-    let quando = '';
-    try{ quando = new Date(noticiasDados.atualizadoEm).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}); }catch(e){ quando = noticiasDados.atualizadoEm || ''; }
-    elAtualizado.textContent = 'Atualizado automaticamente em ' + quando + ' · fontes: PubMed/NCBI e CDC (MMWR)';
+function filtrarNoticias(id){ noticiaFiltroAtivo = id; renderNoticiasView(); }
+function renderNoticiasView(){
+  document.title = 'Notícias e Protocolos — SELAH';
+  const el = document.getElementById('conteudo-publico');
+  if(!el) return;
+  if(!noticiasDados){
+    el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1><div class="noticias-atualizado">Carregando atualizações…</div>';
+    return;
   }
+  let quando = '';
+  try{ quando = new Date(noticiasDados.atualizadoEm).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}); }catch(e){ quando = noticiasDados.atualizadoEm || ''; }
   const grupos = [{id:'oficiais', nome:'Alertas Oficiais (CDC)'}].concat(
     (noticiasDados.especialidades ? Object.keys(noticiasDados.especialidades) : []).map(function(id){
       return {id:id, nome:(noticiasDados.especialidades[id]&&noticiasDados.especialidades[id].nome)||id};
     })
   );
-  if(elTabs){
-    elTabs.innerHTML = '<button type="button" class="noticias-tab'+(noticiaFiltroAtivo==='todas'?' ativa':'')+'" onclick="filtrarNoticias(\'todas\')">Todas</button>' +
-      grupos.map(function(g){
-        return '<button type="button" class="noticias-tab'+(noticiaFiltroAtivo===g.id?' ativa':'')+'" onclick="filtrarNoticias(\''+g.id+'\')">'+escHtml(g.nome)+'</button>';
-      }).join('');
-  }
-  if(elConteudo){
-    elConteudo.innerHTML = grupos.map(function(g){
-      if(noticiaFiltroAtivo!=='todas' && noticiaFiltroAtivo!==g.id) return '';
-      const itens = g.id==='oficiais' ? (noticiasDados.oficiais||[]) : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]);
-      const lista = itens.length ? itens.map(function(it){
-        return '<div class="noticia-item"><a href="'+escHtml(it.link)+'" target="_blank" rel="noopener noreferrer">'+escHtml(it.titulo)+'</a>'+
-          '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+'</div></div>';
-      }).join('') : '<div class="noticias-vazio">Sem novidades nesta categoria no momento.</div>';
-      return '<div class="noticias-secao"><h3>'+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
+  const tabsHtml = '<button type="button" class="noticias-tab'+(noticiaFiltroAtivo==='todas'?' ativa':'')+'" onclick="filtrarNoticias(\'todas\')">Todas</button>' +
+    grupos.map(function(g){
+      return '<button type="button" class="noticias-tab'+(noticiaFiltroAtivo===g.id?' ativa':'')+'" onclick="filtrarNoticias(\''+g.id+'\')">'+escHtml(g.nome)+'</button>';
     }).join('');
-  }
+  const secoesHtml = grupos.map(function(g){
+    if(noticiaFiltroAtivo!=='todas' && noticiaFiltroAtivo!==g.id) return '';
+    const itens = g.id==='oficiais' ? (noticiasDados.oficiais||[]) : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]);
+    const lista = itens.length ? itens.map(function(it){
+      return '<div class="noticia-item"><a href="'+escHtml(it.link)+'" target="_blank" rel="noopener noreferrer">'+escHtml(it.titulo)+'</a>'+
+        '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+'</div></div>';
+    }).join('') : '<div class="noticias-vazio">Sem novidades nesta categoria no momento.</div>';
+    return '<div class="noticias-secao"><h3>'+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
+  }).join('');
+  el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1>' +
+    '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI e CDC (MMWR)</div>' +
+    '<div class="noticias-tabs">'+tabsHtml+'</div>' +
+    '<div>'+secoesHtml+'</div>' +
+    gerarRodapeInstitucional();
 }
-function filtrarNoticias(id){ noticiaFiltroAtivo = id; renderNoticias(); }
+
+// ---- páginas institucionais ----
+function svgIcone(path){ return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
+const ICONES = {
+  humanizacao: svgIcone('<path d="M12 21s-7-4.35-9.5-9C.6 8.2 2.6 4.5 6 4.5c1.9 0 3.3 1 4 2.1.7-1.1 2.1-2.1 4-2.1 3.4 0 5.4 3.7 3.5 7.5C19 16.65 12 21 12 21z"/>'),
+  etica: svgIcone('<path d="M12 3v18M5 7l-3 6a3 3 0 0 0 6 0l-3-6zM19 7l-3 6a3 3 0 0 0 6 0l-3-6zM5 7h14M9 21h6"/>'),
+  seguranca: svgIcone('<path d="M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/>'),
+  inovacao: svgIcone('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3z"/>'),
+  integracao: svgIcone('<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6L15.4 7.4M8.6 13.4l6.8 3.2"/>'),
+  excelencia: svgIcone('<path d="M12 2l2.6 5.5 6 .8-4.3 4.2 1 6-5.3-2.9L6.7 18.5l1-6L3.4 8.3l6-.8z"/>'),
+  transparencia: svgIcone('<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
+  responsabilidade: svgIcone('<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>')
+};
+const INST_PAGINAS = {
+  'nossa-selah': { titulo:'Nossa SELAH', html: function(){ return ''+
+    '<h1>SELAH — Integrated Clinical Care</h1>'+
+    '<div class="sub">Uma pausa para refletir. Uma nova forma de cuidar.</div>'+
+    '<p>SELAH é mais do que um nome. É um conceito que representa a importância de parar, observar, compreender e refletir.</p>'+
+    '<p>Inspirado na palavra hebraica <strong>סֶלָה</strong> (Selá), o termo aparece 71 vezes no livro de Salmos e mais 3 vezes no livro de Habacuque — por exemplo em Salmos 3:4, Salmos 46:11 e Habacuque 3:3, 3:9 e 3:13.</p>'+
+    '<p>Seu significado exato segue discutido entre estudiosos — a tradição o liga a uma raiz hebraica associada a "elevar" ou "pesar" — mas ele é tradicionalmente associado a uma pausa musical ou litúrgica: um intervalo para que quem lê, ouve ou reflete possa assimilar o que acabou de ser dito antes de seguir adiante.</p>'+
+    '<p>Transformamos essa inspiração em um propósito: oferecer uma experiência em saúde na qual tecnologia e conhecimento estejam a serviço do cuidado humano.</p>'+
+    '<div class="inst-pilares">'+
+      '<div class="inst-pilar"><div class="n">01</div><h4>Pausa</h4><p>O momento de observar e compreender.</p></div>'+
+      '<div class="inst-pilar"><div class="n">02</div><h4>Reflexão</h4><p>Analisar informações antes de tomar decisões.</p></div>'+
+      '<div class="inst-pilar"><div class="n">03</div><h4>Conexão</h4><p>Integrar profissionais, conhecimentos e informações.</p></div>'+
+      '<div class="inst-pilar"><div class="n">04</div><h4>Cuidado</h4><p>Colocar o ser humano no centro da experiência clínica.</p></div>'+
+    '</div>'; } },
+  'quem-somos': { titulo:'Quem somos', html: function(){ return ''+
+    '<h1>Tecnologia, conhecimento e cuidado humano.</h1>'+
+    '<p>SELAH — Integrated Clinical Care é uma plataforma tecnológica voltada à integração de processos clínicos, profissionais e informações em saúde.</p>'+
+    '<p>Nossa visão é contribuir para uma assistência mais organizada, integrada, eficiente e centrada nas pessoas.</p>'+
+    '<p>Acreditamos que a tecnologia deve simplificar o trabalho dos profissionais, favorecer a continuidade do cuidado e proporcionar uma experiência melhor aos pacientes.</p>'; } },
+  'missao-visao-valores': { titulo:'Missão, Visão e Valores', html: function(){
+    const valores = [
+      ['humanizacao','Humanização','Pessoas no centro de cada decisão.'],
+      ['etica','Ética','Condutas íntegras e responsáveis.'],
+      ['seguranca','Segurança','Proteção de dados e dos registros clínicos.'],
+      ['inovacao','Inovação','Evolução constante das soluções.'],
+      ['integracao','Integração','Profissionais e informações conectados.'],
+      ['excelencia','Excelência','Rigor técnico e cuidado com o detalhe.'],
+      ['transparencia','Transparência','Clareza sobre o que a plataforma faz.'],
+      ['responsabilidade','Responsabilidade','Compromisso com cada decisão.']
+    ];
+    return '<h1>Missão, Visão e Valores</h1>'+
+      '<h3>Missão</h3><p>Integrar tecnologia, conhecimento e cuidado humano, oferecendo soluções digitais que contribuam para a organização, segurança e qualidade dos processos assistenciais.</p>'+
+      '<h3>Visão</h3><p>Ser uma plataforma de referência em integração clínica, reconhecida pela inovação, confiabilidade, experiência do usuário e compromisso com a transformação digital da saúde.</p>'+
+      '<h3>Valores</h3><div class="inst-valores">'+
+      valores.map(function(v){ return '<div class="inst-valor">'+ICONES[v[0]]+'<div><h4>'+v[1]+'</h4><p>'+v[2]+'</p></div></div>'; }).join('')+
+      '</div>';
+  } },
+  'plataforma': { titulo:'Plataforma e Funcionalidades', html: function(){ return ''+
+    '<h1>Plataforma e Funcionalidades</h1>'+
+    '<p>Os módulos abaixo refletem o que está realmente disponível na plataforma hoje. O que ainda está em desenvolvimento é sinalizado como tal.</p>'+
+    '<div class="inst-cards">'+
+      '<div class="inst-card"><h3>Gestão clínica</h3><ul><li>Agenda de consultas</li><li>Cadastro de pacientes</li><li>Prontuário eletrônico com anamnese e evoluções</li></ul></div>'+
+      '<div class="inst-card"><h3>Registros e exames</h3><ul><li>Sinais vitais e escalas clínicas</li><li>Registro de resultados de exames laboratoriais</li><li>Registro de exames de imagem</li></ul></div>'+
+      '<div class="inst-card"><h3>Documentação clínica</h3><ul><li>Geração de receitas, atestados e declarações</li><li>Solicitação de exames</li></ul></div>'+
+      '<div class="inst-card"><h3>Gestão de equipe</h3><ul><li>Cadastro de profissionais com perfis distintos (médico/recepção)</li><li>Controle de acesso por perfil (RBAC)</li></ul></div>'+
+      '<div class="inst-card"><h3>Governança e continuidade</h3><ul><li>Registro de auditoria das ações no sistema</li><li>Backup manual e backup automático na nuvem</li></ul></div>'+
+      '<div class="inst-card"><h3>Em desenvolvimento <span class="inst-badge">Em breve</span></h3><ul><li>Relatórios e indicadores avançados (hoje existe um painel inicial com panorama básico)</li><li>Integrações externas ampliadas</li></ul></div>'+
+    '</div>'; } },
+  'etica-governanca': { titulo:'Ética e Governança', html: function(){ return ''+
+    '<h1>Ética e Governança</h1>'+
+    '<p>A atuação da SELAH é orientada por princípios éticos que guiam tanto o desenvolvimento da plataforma quanto o uso que cada profissional faz dela no dia a dia clínico.</p>'+
+    '<ul><li>Confidencialidade das informações compartilhadas na plataforma.</li>'+
+    '<li>Responsabilidade profissional de cada usuário pelos registros que realiza.</li>'+
+    '<li>Transparência sobre como os dados são tratados e utilizados.</li>'+
+    '<li>Compromisso com boas práticas e com a conformidade à legislação aplicável, incluindo a LGPD.</li></ul>'+
+    '<p>Esses princípios orientam decisões técnicas e de produto. <a href="#inst/seguranca-privacidade">Veja como isso se traduz em medidas concretas de segurança</a>.</p>'; } },
+  'seguranca-privacidade': { titulo:'Segurança e Privacidade', html: function(){ return ''+
+    '<h1>Segurança e Privacidade</h1>'+
+    '<div class="inst-aviso">Esta página descreve o compromisso e as medidas efetivamente implementadas. Não afirmamos certificações, selos ou auditorias externas que não tenham sido comprovadas.</div>'+
+    '<div class="inst-cards">'+
+      '<div class="inst-card"><h3>Controle de acesso</h3><ul><li>Autenticação real por e-mail e senha, verificada no servidor</li><li>Cada perfil (médico/recepção) acessa apenas os dados que sua função exige</li><li>Apenas administradores cadastram novos acessos</li></ul></div>'+
+      '<div class="inst-card"><h3>Proteção dos registros clínicos</h3><ul><li>Regras de acesso aplicadas diretamente no banco de dados, não só na tela</li><li>Campos sensíveis do prontuário protegidos por regras adicionais de edição</li></ul></div>'+
+      '<div class="inst-card"><h3>Continuidade e auditoria</h3><ul><li>Registro de auditoria das ações realizadas</li><li>Backups manuais e automáticos</li></ul></div>'+
+    '</div>'+
+    '<p>Para informações legais específicas, consulte nossa <a href="#inst/privacidade-politica">Política de Privacidade</a> e nossos <a href="#inst/termos-uso">Termos de Uso</a>.</p>'; } },
+  'privacidade-politica': { titulo:'Política de Privacidade', html: function(){ return ''+
+    '<div class="inst-aviso">⚠️ Texto-base para revisão jurídica antes da publicação — não constitui aconselhamento jurídico.</div>'+
+    '<h1>Política de Privacidade</h1>'+
+    '<p>A SELAH — Integrated Clinical Care trata dados pessoais e dados clínicos apenas para viabilizar a prestação de cuidado em saúde pelos profissionais que utilizam a plataforma.</p>'+
+    '<h3>Quais dados tratamos</h3><p>Dados cadastrais de pacientes e profissionais, e dados clínicos registrados no prontuário eletrônico pelos profissionais responsáveis pelo atendimento.</p>'+
+    '<h3>Com quem compartilhamos</h3><p>Os dados não são compartilhados com terceiros para finalidades comerciais. O acesso é restrito à equipe autorizada, conforme perfil de cada usuário.</p>'+
+    '<h3>Seus direitos</h3><p>Nos termos da legislação aplicável (incluindo a LGPD), é possível solicitar informações sobre os dados tratados pelos canais indicados na página de <a href="#inst/contato">Contato</a>.</p>'; } },
+  'termos-uso': { titulo:'Termos de Uso', html: function(){ return ''+
+    '<div class="inst-aviso">⚠️ Texto-base para revisão jurídica antes da publicação — não constitui aconselhamento jurídico.</div>'+
+    '<h1>Termos de Uso</h1>'+
+    '<p>O acesso à plataforma SELAH é restrito a profissionais autorizados pela administração da clínica, mediante login individual.</p>'+
+    '<p>Cada usuário é responsável pelas informações que registra e pela confidencialidade de suas credenciais de acesso.</p>'+
+    '<p>O uso da plataforma deve observar a legislação aplicável ao exercício profissional e à proteção de dados pessoais.</p>'; } },
+  'acessibilidade': { titulo:'Acessibilidade', html: function(){ return ''+
+    '<h1>Acessibilidade</h1>'+
+    '<p>A SELAH busca oferecer uma experiência utilizável por todas as pessoas, incluindo profissionais com diferentes necessidades de acesso.</p>'+
+    '<ul><li>Navegação por teclado em toda a plataforma.</li>'+
+    '<li>Contraste adequado entre texto e fundo, inclusive no modo escuro.</li>'+
+    '<li>Textos legíveis, com linguagem clara.</li>'+
+    '<li>Compatibilidade com leitores de tela.</li>'+
+    '<li>Layout responsivo, adaptado para computadores, tablets e celulares.</li></ul>'+
+    '<p>Esse é um compromisso contínuo. Se você encontrar uma barreira de acessibilidade, <a href="#inst/contato">entre em contato</a>.</p>'; } },
+  'contato': { titulo:'Contato', html: function(){ return ''+
+    '<h1>Contato</h1>'+
+    '<p>Envie sua mensagem pelo formulário abaixo. Respondemos pelo e-mail informado.</p>'+
+    '<form id="form-contato-inst" class="inst-form" onsubmit="return false;">'+
+      '<div class="field"><label>Nome</label><input id="ci-nome" type="text" maxlength="120"></div>'+
+      '<div class="field"><label>E-mail</label><input id="ci-email" type="email" maxlength="180"></div>'+
+      '<div class="field"><label>Assunto</label><input id="ci-assunto" type="text" maxlength="200"></div>'+
+      '<div class="field"><label>Mensagem</label><textarea id="ci-mensagem" maxlength="4000"></textarea></div>'+
+      '<div class="inst-honeypot" aria-hidden="true"><label>Não preencha este campo</label><input id="ci-empresa" type="text" tabindex="-1" autocomplete="off"></div>'+
+      '<button type="button" class="btn" onclick="enviarContatoInstitucional()">Enviar mensagem</button>'+
+      '<div id="ci-status" class="meta" style="margin-top:8px;"></div>'+
+    '</form>'; } }
+};
+function renderPaginaInstitucional(slug){
+  const el = document.getElementById('conteudo-publico');
+  if(!el) return;
+  const pg = INST_PAGINAS[slug];
+  if(!pg){
+    document.title = 'Página não encontrada — SELAH';
+    el.innerHTML = '<div class="inst-container"><h1>Página não encontrada</h1><p><a href="#" onclick="irParaHome();return false;">Voltar para notícias</a></p></div>'+gerarRodapeInstitucional();
+    return;
+  }
+  document.title = pg.titulo+' — SELAH';
+  el.innerHTML = '<div class="inst-container"><a class="voltar" href="#" onclick="irParaHome();return false;">← Voltar</a>'+pg.html()+'</div>'+gerarRodapeInstitucional();
+}
+function enviarContatoInstitucional(){
+  const nome=(document.getElementById('ci-nome')||{}).value||'';
+  const email=(document.getElementById('ci-email')||{}).value||'';
+  const assunto=(document.getElementById('ci-assunto')||{}).value||'';
+  const mensagem=(document.getElementById('ci-mensagem')||{}).value||'';
+  const empresa=(document.getElementById('ci-empresa')||{}).value||'';
+  const statusEl=document.getElementById('ci-status');
+  const n=nome.trim(), e=email.trim(), m=mensagem.trim();
+  if(!statusEl) return;
+  statusEl.style.color='';
+  if(!n || !e || !m){ statusEl.textContent='Preencha nome, e-mail e mensagem.'; statusEl.style.color='var(--danger)'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ statusEl.textContent='Informe um e-mail válido.'; statusEl.style.color='var(--danger)'; return; }
+  if(!db){ statusEl.textContent='Não foi possível conectar agora. Tente novamente em instantes.'; statusEl.style.color='var(--danger)'; return; }
+  statusEl.textContent='Enviando...';
+  db.collection('contatoInstitucional').add({
+    nome:n, email:e, assunto:assunto.trim(), mensagem:m, empresa:empresa,
+    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    statusEl.textContent='Mensagem enviada! Em breve entraremos em contato.';
+    statusEl.style.color='var(--primary)';
+    const f=document.getElementById('form-contato-inst'); if(f) f.reset();
+  }).catch(function(err){
+    console.error(err);
+    statusEl.textContent='Não foi possível enviar agora. Tente novamente em instantes.';
+    statusEl.style.color='var(--danger)';
+  });
+}
 carregarNoticias();
+aplicarRotaPublica();
 
 function souAdminLocal(){ return localStorage.getItem('meuAdmin')==='1'; }
 function aplicarVisibilidadeAdmin(){
