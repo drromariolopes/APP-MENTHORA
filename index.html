@@ -202,9 +202,9 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 
 <div class="login-overlay" id="login-overlay">
   <div class="site-nav">
-    <button type="button" class="brand" onclick="irParaHome();return false;">
-      <img src="logo-selah.png" alt="" style="height:26px;width:auto;" onerror="this.style.display='none';">
-      <span>SELAH</span>
+    <button type="button" class="brand" onclick="irParaHome();return false;" style="background:#fff;border-radius:8px;padding:4px 10px;line-height:0;">
+      <img src="logo-selah.png" alt="SELAH — Integrated Clinical Care" style="height:22px;width:auto;display:block;" onerror="this.parentElement.style.background='transparent';this.style.display='none';this.nextElementSibling.style.display='inline';">
+      <span style="display:none;">SELAH</span>
     </button>
     <div class="site-nav-menu">
       <button type="button" class="site-nav-link" onclick="irParaHome();">Notícias</button>
@@ -228,7 +228,9 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
   <div class="login-sidebar">
     <div class="login-box">
       <div style="text-align:center;margin-bottom:24px;">
-        <img src="logo-selah.png" alt="SELAH — Integrated Clinical Care" style="max-width:220px;width:100%;height:auto;margin:0 auto 12px;display:block;" onerror="this.style.display='none';">
+        <div style="background:#fff;border-radius:16px;padding:18px 22px;display:inline-block;max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,.28);margin:0 auto 14px;">
+          <img src="logo-selah.png" alt="SELAH — Integrated Clinical Care" style="max-width:200px;width:100%;height:auto;display:block;" onerror="this.closest('div').style.display='none';">
+        </div>
         <h2 data-i18n style="margin:0;font-size:1.2rem;letter-spacing:.2px;">Acesso à Plataforma Médica</h2>
         <div style="width:42px;height:2px;background:var(--gold);margin:14px auto 0;border-radius:2px;"></div>
       </div>
