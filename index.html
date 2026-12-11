@@ -1690,6 +1690,17 @@ const LINKS_CARREIRA = [
   { titulo:'Llamados a concurso (DNCP)', fonte:'Paraguai · Dirección Nacional de Contrataciones Públicas', descricao:'Convocatórias públicas, incluindo contratação de profissionais de saúde.', link:'https://contrataciones.gov.py/', icone:ICONE_CARREIRA_MALETA }
 ];
 const ICONE_COMPARTILHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg>';
+// Banner oficial do próprio INEP (com a logo "Revalida"/"Enamed"), usado como ilustração de
+// capa nos itens dessa categoria que não têm imagem própria — é a imagem real do cabeçalho
+// das páginas oficiais, não uma foto específica de cada notícia.
+const ILUSTRACAO_REVALIDA_BANNERS = {
+  revalida: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/revalida/revalida/@@govbr.institucional.banner/db2ea49e-8b68-4542-889d-5494c0118cf2/@@images/b3d09194-da37-4836-99bc-be517f91944c.png',
+  enamed: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enamed/enamed/@@govbr.institucional.banner/eb18b443-3827-4b49-95fd-ec1d77561684/@@images/088360b7-2f7d-4dfe-b841-fdb7f4df84bf.png',
+};
+function ilustracaoRevalidaPara(fonte){
+  const f = (fonte||'').toLowerCase();
+  return f.indexOf('enamed')!==-1 ? ILUSTRACAO_REVALIDA_BANNERS.enamed : ILUSTRACAO_REVALIDA_BANNERS.revalida;
+}
 function fonteCurta(fonte){
   if(!fonte) return '';
   let s = fonte.split('·')[0].split('(')[0].trim();
@@ -1759,9 +1770,12 @@ function renderNoticiasView(){
     const vazioMsg = g.id==='revalida' ? 'Sem notícias novas do Revalida/ENAMED no momento — confira a página oficial na aba "Carreira".' : 'Sem novidades nesta categoria no momento.';
     const lista = itens.length ? itens.map(function(it){
       const recente = ehNoticiaRecente(it.data) ? '<span class="tag-recente">Recente</span>' : '';
-      const temImagem = !!it.imagem;
+      // No Revalida/ENAMED usamos uma ilustração genérica fixa (não é foto real da notícia)
+      // quando não há imagem oficial, para manter o visual em "janelinha" nessa categoria.
+      const imagemEfetiva = it.imagem || (g.id==='revalida' ? ilustracaoRevalidaPara(it.fonte) : '');
+      const temImagem = !!imagemEfetiva;
       const rotuloFonte = fonteCurta(it.fonte);
-      const thumb = temImagem ? '<div class="noticia-capa"><img class="noticia-thumb" src="'+escHtml(it.imagem)+'" alt="" loading="lazy" onerror="var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
+      const thumb = temImagem ? '<div class="noticia-capa"><img class="noticia-thumb" src="'+escHtml(imagemEfetiva)+'" alt="" loading="lazy" onerror="var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
       return '<div class="noticia-item'+(temImagem?' tem-imagem':'')+'">'+thumb+
         '<div class="noticia-corpo"><a href="'+escHtml(it.link)+'" target="_blank" rel="noopener noreferrer">'+escHtml(it.titulo)+'</a>'+
         '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+recente+
