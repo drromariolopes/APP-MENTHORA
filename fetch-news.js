@@ -232,15 +232,17 @@ function dataBrParaIso(dataBr) {
 function extrairNoticiasListagemGovBr(html, baseSegmento, max) {
   const itens = [];
   const vistos = new Set();
+  // Aceita tanto link absoluto (https://www.gov.br/...) quanto relativo (/inep/...), já que
+  // sites Plone (como o gov.br) costumam emitir links relativos dentro da própria listagem.
   const re = new RegExp(
-    '<a\\b[^>]*href="(https://www\\.gov\\.br/inep/pt-br/centrais-de-conteudo' +
+    '<a\\b[^>]*href="((?:https?://www\\.gov\\.br)?/inep/pt-br/centrais-de-conteudo' +
       baseSegmento.replace(/\//g, '\\/') +
       '[a-z0-9][a-z0-9-]{4,})"[^>]*>([\\s\\S]*?)</a>',
     'gi'
   );
   let m;
   while ((m = re.exec(html))) {
-    const link = m[1];
+    const link = m[1].indexOf('http') === 0 ? m[1] : 'https://www.gov.br' + m[1];
     if (vistos.has(link)) continue;
     const titulo = m[2]
       .replace(/<[^>]+>/g, ' ')
