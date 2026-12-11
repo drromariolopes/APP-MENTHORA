@@ -215,7 +215,8 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .inst-aviso{border:1px solid var(--gold);background:var(--accent);border-radius:10px;padding:10px 14px;font-size:.78rem;margin-bottom:18px;}
 .parceiro-tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--gold);color:#1a1a1a;margin-bottom:14px;}
 .parceiro-logo{max-width:260px;width:100%;height:auto;display:block;margin-bottom:16px;border-radius:10px;}
-.parceiro-logo-banner{max-width:100%;border:1px solid var(--border);}
+.parceiro-logo-banner{max-width:320px;height:auto;border:1px solid var(--border);}
+.parceiro-logo-link{display:inline-block;cursor:pointer;}
 .parceiro-cta{display:inline-block;text-decoration:none;margin-top:6px;padding:10px 18px;border-radius:9px;background:var(--primary);color:var(--ptext);font-weight:600;font-size:.9rem;}
 .parceiro-cta:hover{opacity:.9;}
 .inst-form .field{margin-bottom:14px;}
@@ -1938,7 +1939,7 @@ const INST_PAGINAS = {
     '</form>'; } },
   'parceiro-jaqueline-lopes': { titulo:'Jaqueline Lopes Advocacia', html: function(){ return ''+
     '<div class="parceiro-tag">Parceiro</div>'+
-    '<img class="parceiro-logo" src="https://static.wixstatic.com/media/7f58db_29f10125e36d4a4499d622848d1fb562~mv2.png/v1/fill/w_980,h_490,al_c,q_90,usm_0.66_1.00_0.01,enc_auto/Logo%20Dourado%20Jaqueline%20Lopes%20Advocacia.png" alt="Jaqueline Lopes Advocacia" onerror="this.style.display=\'none\';">'+
+    '<a class="parceiro-logo-link" href="https://www.jaquelinelopesadvocacia.com/" target="_blank" rel="noopener noreferrer"><img class="parceiro-logo" src="parceiro-jaqueline-logo.png" alt="Jaqueline Lopes Advocacia" onerror="this.parentElement.style.display=\'none\';"></a>'+
     '<h1>Jaqueline Lopes Advocacia</h1>'+
     '<div class="sub">"Seu direito tem uma história. E ela precisa ser compreendida."</div>'+
     '<p>Escritório especializado em <strong>Direito Previdenciário e Assistencial</strong>, liderado pela Dra. Jaqueline Lopes (OAB/MG 182.456), atuando na área desde 2017.</p>'+
@@ -1955,7 +1956,7 @@ const INST_PAGINAS = {
     '<div class="noticias-atualizado" style="margin-top:14px;">Conteúdo descritivo com base no site oficial do escritório. A SELAH não presta nem se responsabiliza por serviços jurídicos — para dúvidas sobre seu caso, fale diretamente com o escritório pelos canais acima.</div>'; } },
   'parceiro-triunfamed': { titulo:'Triunfa Med', html: function(){ return ''+
     '<div class="parceiro-tag">Parceiro</div>'+
-    '<img class="parceiro-logo parceiro-logo-banner" src="https://triunfamed.com.br/og-triunfamed.jpg" alt="Triunfa Med" onerror="this.style.display=\'none\';">'+
+    '<a class="parceiro-logo-link" href="https://triunfamed.com.br/" target="_blank" rel="noopener noreferrer"><img class="parceiro-logo parceiro-logo-banner" src="parceiro-triunfamed-logo.png" alt="Triunfa Med" onerror="this.parentElement.style.display=\'none\';"></a>'+
     '<h1>Triunfa Med</h1>'+
     '<div class="sub">"Seu plantão e seus estudos, no mesmo lugar."</div>'+
     '<p>Plataforma por assinatura que reúne ferramentas de estudo para Revalida e ENAMED com ferramentas de apoio ao plantão clínico, em um só aplicativo.</p>'+
