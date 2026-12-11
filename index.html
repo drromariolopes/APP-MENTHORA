@@ -126,6 +126,10 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .noticias-tab.ativa{background:var(--primary);color:var(--ptext);border-color:var(--primary);}
 .noticias-tab.ativa svg{color:var(--ptext);}
 .noticias-tab.ativa.alerta{background:var(--danger);border-color:var(--danger);}
+.noticias-tab.revalida svg{color:var(--gold);}
+.noticias-tab.ativa.revalida{background:var(--gold);border-color:var(--gold);}
+.noticias-secao.revalida h3 svg{color:var(--gold);}
+.noticias-secao.revalida .noticia-item{border-color:var(--gold);}
 .noticias-tab.ativa .contagem{color:inherit;opacity:.85;}
 .noticias-tab.vazia{opacity:.55;}
 .noticias-tab.vazia:hover{opacity:.85;}
@@ -138,8 +142,9 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
 .noticias-secao h3 svg{flex:none;width:17px;height:17px;color:var(--primary);}
 .noticias-secao.alerta h3 svg{color:var(--danger);}
 .noticias-lista{display:flex;flex-direction:column;gap:10px;}
-.noticia-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);}
-.noticia-thumb{flex:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:var(--surface);}
+.noticia-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);transition:box-shadow .15s,border-color .15s;}
+.noticia-item:has(.noticia-thumb):hover{box-shadow:0 3px 14px rgba(0,0,0,.1);border-color:var(--primary);}
+.noticia-thumb{flex:none;width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:var(--surface);}
 .noticia-corpo{flex:1;min-width:0;}
 .noticia-item a{color:var(--text);text-decoration:none;font-weight:600;font-size:.88rem;line-height:1.35;}
 .noticia-item a:hover{color:var(--primary);text-decoration:underline;}
@@ -1657,7 +1662,8 @@ const ICONES_NOTICIAS = {
   psiquiatria: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A3.5 3.5 0 0 0 6 5.5c0 .3 0 .5.1.8A3 3 0 0 0 4 9c0 1 .4 1.8 1 2.5A3 3 0 0 0 4 14c0 1.4.9 2.6 2.1 3A3.5 3.5 0 0 0 9.5 21 2 2 0 0 0 11.5 19V4A2 2 0 0 0 9.5 2z"/><path d="M14.5 2A3.5 3.5 0 0 1 18 5.5c0 .3 0 .5-.1.8A3 3 0 0 1 20 9c0 1-.4 1.8-1 2.5a3 3 0 0 1 1 2.5c0 1.4-.9 2.6-2.1 3A3.5 3.5 0 0 1 14.5 21 2 2 0 0 1 12.5 19V4A2 2 0 0 1 14.5 2z"/></svg>',
   clinica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 2h6v4H9z"/><path d="M9 11h6M9 15h4"/></svg>',
   outras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
-  carreira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-4.5"/></svg>'
+  revalida: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-4.5"/></svg>',
+  carreira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M2 13h20"/></svg>'
 };
 function iconeNoticia(id){ return ICONES_NOTICIAS[id] || ICONE_NOTICIA_TODAS; }
 // Links oficiais fixos de carreira médica (Revalida/ENAMED, CONAREM e concursos públicos).
@@ -1712,13 +1718,14 @@ function renderNoticiasView(){
     (noticiasDados.especialidades ? Object.keys(noticiasDados.especialidades) : []).map(function(id){
       return {id:id, nome:(noticiasDados.especialidades[id]&&noticiasDados.especialidades[id].nome)||id};
     })
-  ).concat([{id:'carreira', nome:'Carreira: Revalida, CONAREM e Concursos', estatico:true}]);
-  const totalGeral = (noticiasDados.oficiais||[]).length + grupos.slice(1,-1).reduce(function(s,g){ return s+((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]).length; },0) + LINKS_CARREIRA.length;
+  ).concat([{id:'carreira', nome:'Carreira: CONAREM e Concursos Públicos', estatico:true}]);
+  grupos.splice(1, 0, {id:'revalida', nome:'Revalida / ENAMED — Últimas notícias'});
+  const totalGeral = (noticiasDados.oficiais||[]).length + (noticiasDados.carreiraNoticias||[]).length + grupos.slice(2,-1).reduce(function(s,g){ return s+((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]).length; },0) + LINKS_CARREIRA.length;
   const tabsHtml = '<button type="button" class="noticias-tab'+(noticiaFiltroAtivo==='todas'?' ativa':'')+'" onclick="filtrarNoticias(\'todas\')">'+ICONE_NOTICIA_TODAS+'Todas<span class="contagem">('+totalGeral+')</span></button>' +
     grupos.map(function(g){
-      const n = g.estatico ? LINKS_CARREIRA.length : (g.id==='oficiais' ? (noticiasDados.oficiais||[]).length : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]).length);
+      const n = g.estatico ? LINKS_CARREIRA.length : (g.id==='oficiais' ? (noticiasDados.oficiais||[]).length : (g.id==='revalida' ? (noticiasDados.carreiraNoticias||[]).length : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]).length));
       const vazia = (n===0 && g.id!=='oficiais' && !g.estatico) ? ' vazia' : '';
-      return '<button type="button" class="noticias-tab'+(g.id==='oficiais'?' alerta':'')+vazia+(noticiaFiltroAtivo===g.id?' ativa':'')+'" onclick="filtrarNoticias(\''+g.id+'\')">'+iconeNoticia(g.id)+escHtml(g.nome)+'<span class="contagem">('+n+')</span></button>';
+      return '<button type="button" class="noticias-tab'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+vazia+(noticiaFiltroAtivo===g.id?' ativa':'')+'" onclick="filtrarNoticias(\''+g.id+'\')">'+iconeNoticia(g.id)+escHtml(g.nome)+'<span class="contagem">('+n+')</span></button>';
     }).join('');
   const secoesHtml = grupos.map(function(g){
     if(noticiaFiltroAtivo!=='todas' && noticiaFiltroAtivo!==g.id) return '';
@@ -1733,7 +1740,8 @@ function renderNoticiasView(){
         '<div class="noticias-atualizado" style="margin:-4px 0 12px;">Links diretos para as páginas oficiais — clique para ver sempre a versão mais atual.</div>'+
         '<div class="links-carreira">'+listaCarreira+'</div></div>';
     }
-    const itens = g.id==='oficiais' ? (noticiasDados.oficiais||[]) : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]);
+    const itens = g.id==='oficiais' ? (noticiasDados.oficiais||[]) : (g.id==='revalida' ? (noticiasDados.carreiraNoticias||[]) : ((noticiasDados.especialidades[g.id]&&noticiasDados.especialidades[g.id].itens)||[]));
+    const vazioMsg = g.id==='revalida' ? 'Sem notícias novas do Revalida/ENAMED no momento — confira a página oficial na aba "Carreira".' : 'Sem novidades nesta categoria no momento.';
     const lista = itens.length ? itens.map(function(it){
       const recente = ehNoticiaRecente(it.data) ? '<span class="tag-recente">Recente</span>' : '';
       const thumb = it.imagem ? '<img class="noticia-thumb" src="'+escHtml(it.imagem)+'" alt="" loading="lazy" onerror="this.remove()">' : '';
@@ -1742,11 +1750,11 @@ function renderNoticiasView(){
         '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+recente+
         '<button type="button" class="btn-compartilhar" data-titulo="'+escHtml(it.titulo)+'" data-link="'+escHtml(it.link)+'" onclick="compartilharNoticia(this)">'+ICONE_COMPARTILHAR+'Compartilhar</button>'+
         '</div></div></div>';
-    }).join('') : '<div class="noticias-vazio">Sem novidades nesta categoria no momento.</div>';
-    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
+    }).join('') : '<div class="noticias-vazio">'+vazioMsg+'</div>';
+    return '<div class="noticias-secao'+(g.id==='oficiais'?' alerta':'')+(g.id==='revalida'?' revalida':'')+'"><h3>'+iconeNoticia(g.id)+escHtml(g.nome)+'</h3><div class="noticias-lista">'+lista+'</div></div>';
   }).join('');
   el.innerHTML = '<h1>Notícias e Protocolos Clínicos</h1>' +
-    '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI, OMS, OPAS/PAHO e CDC (MMWR)</div>' +
+    '<div class="noticias-atualizado">Atualizado automaticamente em '+escHtml(quando)+' · fontes: PubMed/NCBI, OMS, OPAS/PAHO, CDC (MMWR) e INEP (Revalida/ENAMED)</div>' +
     '<div class="noticias-tabs">'+tabsHtml+'</div>' +
     '<div>'+secoesHtml+'</div>';
 }

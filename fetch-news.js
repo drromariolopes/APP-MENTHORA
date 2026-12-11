@@ -139,9 +139,9 @@ function parseRssItems(xml, max) {
   }
   return itens;
 }
-// Extrai a URL de uma figura/imagem oficial do item de RSS, quando a própria fonte
-// a disponibiliza (ex.: CDC usa <media:content url="...">). Nunca inventamos ou
-// baixamos imagem de outro lugar — só usamos o que a fonte oficial já publica no feed.
+// Extrai a URL de uma figura/imagem oficial do item de RSS, quando a própria fonte a
+// disponibiliza (ex.: CDC usa <media:content url="...">). Nunca inventamos ou baixamos
+// imagem de outro lugar — só usamos o que a fonte oficial já publica no feed.
 function extrairImagemRss(trecho) {
   const m = trecho.match(/<media:content\b[^>]*\burl="([^"]+)"[^>]*>/);
   if (m && m[1]) return m[1].replace(/&amp;/g, '&');
@@ -208,6 +208,75 @@ async function buscarWhoDiseaseOutbreakNews() {
     }));
 }
 
+// --- Revalida / ENAMED (INEP) ---------------------------------------------------
+// Diferente das fontes acima, o INEP não disponibiliza um feed RSS/API público para as
+// notícias de Revalida e ENAMED (verificado: a página não expõe <link rel="alternate">).
+// Por isso lemos a própria página oficial de notícias e extraímos os itens com um padrão
+// de busca (regex) baseado no formato real dos links de notícia (confirmado manualmente),
+// em vez de depender de nomes de classe/estrutura exata do HTML — o que deixa a extração
+// mais resistente a pequenas mudanças de layout, mas não imune a uma reforma grande do
+// site. Se o INEP mudar o site a ponto de isso parar de funcionar, a seção desta fonte
+// simplesmente fica vazia (falha isolada) e o link oficial continua disponível na aba
+// "Carreira" como referência sempre confiável.
+const CARREIRA_FONTES_GOVBR = [
+  { url: 'https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida', base: '/noticias/revalida/', fonte: 'INEP · Revalida' },
+  { url: 'https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed', base: '/noticias/enamed/', fonte: 'INEP · ENAMED' },
+];
+
+function dataBrParaIso(dataBr) {
+  const m = (dataBr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return '';
+  return m[3] + '-' + m[2] + '-' + m[1];
+}
+
+function extrairNoticiasListagemGovBr(html, baseSegmento, max) {
+  const itens = [];
+  const vistos = new Set();
+  const re = new RegExp(
+    '<a\\b[^>]*href="(https://www\\.gov\\.br/inep/pt-br/centrais-de-conteudo' +
+      baseSegmento.replace(/\//g, '\\/') +
+      '[a-z0-9][a-z0-9-]{4,})"[^>]*>([\\s\\S]*?)</a>',
+    'gi'
+  );
+  let m;
+  while ((m = re.exec(html))) {
+    const link = m[1];
+    if (vistos.has(link)) continue;
+    const titulo = m[2]
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!titulo || titulo.length < 8) continue;
+    if (/^(ver mais|leia mais|saiba mais|voltar|pr[oó]xima|anterior|compartilhar|tags?:)/i.test(titulo)) continue;
+    vistos.add(link);
+    const inicioJanela = Math.max(0, m.index - 800);
+    const fimJanela = Math.min(html.length, m.index + 2000);
+    const janela = html.slice(inicioJanela, fimJanela);
+    const dm = janela.match(/\b(\d{2}\/\d{2}\/\d{4})\b/);
+    const im = janela.match(/<img\b[^>]*\bsrc="([^"]+)"/i);
+    let imagem = '';
+    if (im && im[1] && !/\.svg(\?|$)/i.test(im[1]) && !/logo|icone|icon|brasao/i.test(im[1])) {
+      imagem = im[1].indexOf('http') === 0 ? im[1] : 'https://www.gov.br' + (im[1].indexOf('/') === 0 ? '' : '/') + im[1];
+    }
+    const item = { titulo, link, data: dm ? dataBrParaIso(dm[1]) : '' };
+    if (imagem) item.imagem = imagem;
+    itens.push(item);
+    if (itens.length >= max) break;
+  }
+  return itens;
+}
+
+async function buscarCarreiraGovBr(cfg) {
+  const resp = await fetch(cfg.url);
+  if (!resp.ok) throw new Error('carreira govbr http ' + resp.status + ' (' + cfg.fonte + ')');
+  const html = await resp.text();
+  return extrairNoticiasListagemGovBr(html, cfg.base, 4).map((it) => {
+    const item = { titulo: it.titulo, link: it.link, fonte: cfg.fonte, data: it.data };
+    if (it.imagem) item.imagem = it.imagem;
+    return item;
+  });
+}
+
 function ordenarPorDataDesc(itens) {
   return itens
     .map((it, i) => ({ it, i, t: Date.parse(it.data) }))
@@ -244,6 +313,16 @@ async function main() {
     console.error('[aviso] Falha ao buscar OPAS/PAHO:', e.message);
   }
   resultado.oficiais = ordenarPorDataDesc(oficiaisColetados);
+
+  const carreiraColetada = [];
+  for (const cfg of CARREIRA_FONTES_GOVBR) {
+    try {
+      carreiraColetada.push(...(await buscarCarreiraGovBr(cfg)));
+    } catch (e) {
+      console.error('[aviso] Falha ao buscar notícias de ' + cfg.fonte + ', seção pode ficar vazia hoje:', e.message);
+    }
+  }
+  resultado.carreiraNoticias = ordenarPorDataDesc(carreiraColetada);
 
   for (const esp of ESPECIALIDADES) {
     resultado.especialidades[esp.id] = { nome: esp.nome, itens: [] };
