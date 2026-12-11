@@ -1805,13 +1805,20 @@ function renderNoticiasView(){
       const recente = ehNoticiaRecente(it.data) ? '<span class="tag-recente">Recente</span>' : '';
       // No Revalida/ENAMED usamos uma ilustração genérica fixa (não é foto real da notícia)
       // quando não há imagem oficial, para manter o visual em "janelinha" nessa categoria.
-      let imagemEfetiva = it.imagem || '';
-      let ilustrativa = false;
-      if(!imagemEfetiva && g.id==='revalida'){ imagemEfetiva = ilustracaoRevalidaPara(it.fonte); ilustrativa = true; }
-      if(!imagemEfetiva && g.id==='oficiais'){ imagemEfetiva = ilustracaoOficiaisPara(it.fonte); ilustrativa = true; }
+      const imagemReal = it.imagem || '';
+      let imagemFallback = '';
+      if(g.id==='revalida') imagemFallback = ilustracaoRevalidaPara(it.fonte);
+      if(g.id==='oficiais') imagemFallback = ilustracaoOficiaisPara(it.fonte);
+      const imagemEfetiva = imagemReal || imagemFallback;
+      const ilustrativa = !imagemReal;
       const temImagem = !!imagemEfetiva;
       const rotuloFonte = fonteCurta(it.fonte);
-      const thumb = temImagem ? '<div class="noticia-capa'+(ilustrativa?' ilustrativa':'')+'"><img class="noticia-thumb" src="'+escHtml(imagemEfetiva)+'" alt="" loading="lazy" onerror="var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
+      // Se a foto real da notícia falhar ao carregar, cai para o ícone/logo padrão da
+      // fonte (mesmo tamanho dos outros cards) em vez de remover o card da grade.
+      const onerroImg = (imagemReal && imagemFallback)
+        ? ('this.onerror=function(){var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');};this.src=\''+imagemFallback+'\';var cap=this.closest(\'.noticia-capa\');if(cap)cap.classList.add(\'ilustrativa\');')
+        : ('var p=this.closest(\'.noticia-item\');this.parentElement.remove();if(p)p.classList.remove(\'tem-imagem\');');
+      const thumb = temImagem ? '<div class="noticia-capa'+(ilustrativa?' ilustrativa':'')+'"><img class="noticia-thumb" src="'+escHtml(imagemEfetiva)+'" alt="" loading="lazy" onerror="'+onerroImg+'">'+(rotuloFonte?'<span class="noticia-tag-fonte">'+escHtml(rotuloFonte)+'</span>':'')+'</div>' : '';
       return '<div class="noticia-item'+(temImagem?' tem-imagem':'')+'">'+thumb+
         '<div class="noticia-corpo"><a href="'+escHtml(it.link)+'" target="_blank" rel="noopener noreferrer">'+escHtml(it.titulo)+'</a>'+
         '<div class="meta-noticia">'+escHtml(it.fonte||'')+(it.data?' · '+escHtml(it.data):'')+recente+
