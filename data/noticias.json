@@ -1,13 +1,378 @@
 {
-  "atualizadoEm": "2026-12-11T00:00:00Z",
-  "oficiais": [],
+  "atualizadoEm": "2026-12-11T16:33:33.320Z",
+  "oficiais": [
+    {
+      "titulo": "La OPS pide reforzar la vacunación ante la expansión de la fiebre amarilla hacia nuevas zonas de las Américas",
+      "link": "https://www.paho.org/es/noticias/11-12-2026-ops-pide-reforzar-vacunacion-ante-expansion-fiebre-amarilla-hacia-nuevas-zonas",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Fri, 11 Dec 2026 15:17:11 +0000"
+    },
+    {
+      "titulo": "Latin American and Caribbean countries make progress on primary health care policies, but implementation gaps remain",
+      "link": "https://www.paho.org/en/news/11-12-2026-latin-american-and-caribbean-countries-make-progress-primary-health-care-policies",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Fri, 11 Dec 2026 14:50:26 +0000"
+    },
+    {
+      "titulo": "Central America launches ALERTO, a US$22.4 million multi-country project to respond to health threats",
+      "link": "https://www.paho.org/en/news/10-12-2026-central-america-launches-alerto-us224-million-multi-country-project-respond-health",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Thu, 10 Dec 2026 19:40:57 +0000"
+    },
+    {
+      "titulo": "QuickStats: Percentage of Residential Care Communities That Use Electronic Health Records, by Number of Beds - United States, 2018, 2020, 2022, and 2025",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767037",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "Severe Pertussis - United States, 2016-2024",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767036",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "Prevalence of Diabetic Retinopathy Assessments Among Adults with Diabetes - United States, 2022-2024",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767035",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "Postexposure Prophylaxis for Bacillus anthracis Exposure Associated with Cow Necropsy - Utah, February 2026",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767034",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Thu, 10 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "PAHO warns dengue risk persists despite decline in cases, urges preparedness for potential El Niño impacts",
+      "link": "https://www.paho.org/en/news/9-12-2026-paho-warns-dengue-risk-persists-despite-decline-cases-urges-preparedness-potential",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Wed, 09 Dec 2026 15:58:11 +0000"
+    },
+    {
+      "titulo": "Surveillance Summaries: Pertussis Surveillance - United States, 2010-2025",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=767031",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Tue, 08 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "Bermuda adopts ban on partially hydrogenated oils, advancing Caribbean efforts to protect heart health",
+      "link": "https://www.paho.org/en/news/8-12-2026-bermuda-adopts-ban-partially-hydrogenated-oils-advancing-caribbean-efforts-protect",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Tue, 08 Dec 2026 16:00:44 +0000"
+    },
+    {
+      "titulo": "Organismos internacionales lanzan proyecto PIVOT para anticipar amenazas sanitarias y fortalecer la prevención de futuras pandemias en América Latina y el Caribe",
+      "link": "https://www.paho.org/es/noticias/4-12-2026-organismos-internacionales-lanzan-proyecto-pivot-para-anticipar-amenazas",
+      "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
+      "data": "Fri, 04 Dec 2026 19:39:27 +0000"
+    },
+    {
+      "titulo": "Outbreak of Shiga Toxin-Producing Escherichia coli O157:H7 Infections Associated with Untreated Recreational Water - California, June-July 2025",
+      "link": "https://tools.cdc.gov/api/embed/downloader/download.asp?m=342778&c=766975",
+      "fonte": "CDC · MMWR (EUA)",
+      "data": "Thu, 03 Dec 2026 18:00:00 GMT"
+    },
+    {
+      "titulo": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
+      "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628",
+      "fonte": "OMS · Disease Outbreak News (mundo)",
+      "data": "2026-11-23T15:53:09Z"
+    },
+    {
+      "titulo": "Sudan virus disease – Uganda",
+      "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2025-DON555",
+      "fonte": "OMS · Disease Outbreak News (mundo)",
+      "data": "2025-02-01T10:10:31Z"
+    }
+  ],
   "especialidades": {
-    "emergencia": { "nome": "Medicina de Emergência", "itens": [] },
-    "pediatria": { "nome": "Pediatria", "itens": [] },
-    "cirurgia": { "nome": "Cirurgia", "itens": [] },
-    "go": { "nome": "Ginecologia e Obstetrícia", "itens": [] },
-    "psiquiatria": { "nome": "Psiquiatria e Saúde Mental", "itens": [] },
-    "clinica": { "nome": "Clínica Médica", "itens": [] },
-    "outras": { "nome": "Outras Áreas da Medicina", "itens": [] }
+    "emergencia": {
+      "nome": "Medicina de Emergência",
+      "itens": [
+        {
+          "titulo": "Trauma anaesthesia in Aotearoa New Zealand: an opportunity for greater multidisciplinary integration.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43165801/",
+          "fonte": "PubMed · The New Zealand medical journal",
+          "data": "2026 Dec 11"
+        },
+        {
+          "titulo": "What Is the Prevalence of Chronic Wounds Among Patients Presenting to Emergency Departments? A Systematic Review.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43162178/",
+          "fonte": "PubMed · International wound journal",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Telehealth as an alternative pathway for low-acuity acute care: clinical appropriateness, economic value, patient acceptance, and public-health implications.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43156900/",
+          "fonte": "PubMed · Frontiers in public health",
+          "data": "2026"
+        },
+        {
+          "titulo": "2026 International Liaison Committee on Resuscitation Consensus on Science With Treatment Recommendations: Summary from the Basic Life Support; Advanced Life Support; Pediatric Life Support; Neonatal Life Support; Education, Implementation, and Teams; and First Aid Task Forces.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43147917/",
+          "fonte": "PubMed · Circulation",
+          "data": "2026 Dec 8"
+        },
+        {
+          "titulo": "Time-limited trials are not an ethical compromise for physiologically futile CPR.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43133556/",
+          "fonte": "PubMed · Critical care (London, England)",
+          "data": "2026 Sep 14"
+        },
+        {
+          "titulo": "[Initial resuscitation and treatment of drowning victims].",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43130493/",
+          "fonte": "PubMed · Nederlands tijdschrift voor geneeskunde",
+          "data": "2026 Nov 30"
+        }
+      ]
+    },
+    "pediatria": {
+      "nome": "Pediatria",
+      "itens": [
+        {
+          "titulo": "[Narrative medicine in pediatrics: a feasibility study at the pediatrics division of the Bordeaux University Hospital].",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167034/",
+          "fonte": "PubMed · Soins; la revue de reference infirmiere",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Changing concepts in the genetics of craniosynostosis: A pediatric neurology perspective.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43166998/",
+          "fonte": "PubMed · Seminars in pediatric neurology",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Evidence and value of pediatric robotic surgery: an umbrella review and claim-calibration analysis.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43149834/",
+          "fonte": "PubMed · Journal of robotic surgery",
+          "data": "2026 Dec 8"
+        },
+        {
+          "titulo": "Screening for adverse childhood experiences in pediatric clinical settings: a scoping review of tools, implementation strategies, and evidence gaps.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43140119/",
+          "fonte": "PubMed · BMC pediatrics",
+          "data": "2026 Sep 15"
+        },
+        {
+          "titulo": "Substance Use and Youth Involved in the Juvenile Legal System: Clinical Considerations for the Pediatrician.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138478/",
+          "fonte": "PubMed · Pediatric annals",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "A Primary Care Pediatrician's Approach to Vegetarian and Vegan Diets.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138477/",
+          "fonte": "PubMed · Pediatric annals",
+          "data": "2026 Dec"
+        }
+      ]
+    },
+    "cirurgia": {
+      "nome": "Cirurgia",
+      "itens": [
+        {
+          "titulo": "Robotic right adrenalectomy: a systematic review of study-level perioperative outcomes and \"how I do it\" technical guide on behalf of TROGSS - The Robotic Global Surgical Society.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167473/",
+          "fonte": "PubMed · Journal of robotic surgery",
+          "data": "2026 Dec 11"
+        },
+        {
+          "titulo": "Robot-assisted radical cystectomy with intracorporeal urinary diversion: a narrative review of surgical strategies and functional and oncological outcomes.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167464/",
+          "fonte": "PubMed · Journal of robotic surgery",
+          "data": "2026 Dec 11"
+        },
+        {
+          "titulo": "How strong is the evidence for robotic laryngectomy? An umbrella review of systematic reviews and meta-analyses of transoral robotic surgery for laryngeal cancer.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167427/",
+          "fonte": "PubMed · Journal of robotic surgery",
+          "data": "2026 Dec 11"
+        },
+        {
+          "titulo": "Spring cranioplasty for craniosynostosis.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167003/",
+          "fonte": "PubMed · Seminars in pediatric neurology",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Endoscopic surgery for craniosynostosis: How did we get here and where are we going?",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167002/",
+          "fonte": "PubMed · Seminars in pediatric neurology",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Secondary surgery for raised intracranial pressure in patients with single-suture non-syndromic craniosynostosis: A systematic review.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167001/",
+          "fonte": "PubMed · Seminars in pediatric neurology",
+          "data": "2026 Dec"
+        }
+      ]
+    },
+    "go": {
+      "nome": "Ginecologia e Obstetrícia",
+      "itens": [
+        {
+          "titulo": "The Asia Oceania Federation of Obstetrics and Gynaecology (AOFOG) Statement on Optimizing Caesarean Delivery Rates.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43082010/",
+          "fonte": "PubMed · The journal of obstetrics and gynaecology research",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Bridging the Gap Between Dermatology and Gynecology for Menopausal and Perimenopausal Patients.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42993228/",
+          "fonte": "PubMed · Dermatologic surgery : official publication for American Society for Dermatologic Surgery [et al.]",
+          "data": "2026 Dec 1"
+        },
+        {
+          "titulo": "The Expanding Role of the Physician Informaticist in Obstetrics and Gynecology: Bridging Digital Innovation and Clinical Care.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42987199/",
+          "fonte": "PubMed · Obstetrical & gynecological survey",
+          "data": "2026 Nov 1"
+        },
+        {
+          "titulo": "Part 2: Impact of cardiovascular disease and health disparities in the obstetric population.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42932974/",
+          "fonte": "PubMed · Advances in physiology education",
+          "data": "2026 Dec 1"
+        },
+        {
+          "titulo": "Comprehensive Centers of Excellence for Women's Cardiovascular Care: A Science Advisory From the American Heart Association, American Academy of Pediatrics, American College of Obstetricians and Gynecologists, and Society for Maternal-Fetal Medicine.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42929153/",
+          "fonte": "PubMed · Circulation",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "A Female-Specific Life Course Approach to the Prevention and Management of Cardiovascular Disease: A Presidential Advisory From the American Heart Association, American Academy of Pediatrics, American College of Obstetricians and Gynecologists, and Society for Maternal-Fetal Medicine.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42929148/",
+          "fonte": "PubMed · Circulation",
+          "data": "2026 Dec"
+        }
+      ]
+    },
+    "psiquiatria": {
+      "nome": "Psiquiatria e Saúde Mental",
+      "itens": [
+        {
+          "titulo": "Medical Assistance in Dying (MAiD) on primary psychiatric grounds: Legislation, clinical practice, and lessons learned across European Psychiatric Association (EPA) member states.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43156188/",
+          "fonte": "PubMed · European psychiatry : the journal of the Association of European Psychiatrists",
+          "data": "2026 Dec 9"
+        },
+        {
+          "titulo": "Regulatory guidelines for telehealth in rehabilitation.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43145746/",
+          "fonte": "PubMed · The South African journal of communication disorders = Die Suid-Afrikaanse tydskrif vir Kommunikasieafwykings",
+          "data": "2026 Nov 30"
+        },
+        {
+          "titulo": "Cross-national clinical exchange in child psychiatry across cultural contexts and mental health systems: a scoping review.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43145421/",
+          "fonte": "PubMed · BMC medical education",
+          "data": "2026 Sep 16"
+        },
+        {
+          "titulo": "[Dynamical systems theory in psychiatry].",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138590/",
+          "fonte": "PubMed · Medecine sciences : M/S",
+          "data": "2026 Nov"
+        },
+        {
+          "titulo": "Substance Use and Youth Involved in the Juvenile Legal System: Clinical Considerations for the Pediatrician.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138478/",
+          "fonte": "PubMed · Pediatric annals",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Sexual and Reproductive Health Care for Youth Involved in the Juvenile Legal System: Special Considerations Across Community Clinical Touchpoints.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138474/",
+          "fonte": "PubMed · Pediatric annals",
+          "data": "2026 Dec"
+        }
+      ]
+    },
+    "clinica": {
+      "nome": "Clínica Médica",
+      "itens": [
+        {
+          "titulo": "Central Nervous System Cancers, Version 4.2026, NCCN Clinical Practice Guidelines In Oncology.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43165961/",
+          "fonte": "PubMed · Journal of the National Comprehensive Cancer Network : JNCCN",
+          "data": "2026 Dec"
+        },
+        {
+          "titulo": "Use of machine learning and natural language processing in oncology palliative care: a scoping review.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43165015/",
+          "fonte": "PubMed · Supportive care in cancer : official journal of the Multinational Association of Supportive Care in Cancer",
+          "data": "2026 Dec 10"
+        },
+        {
+          "titulo": "Generative artificial intelligence and large language models across neuro-oncology clinical workflows: a systematic review of applications, validation, and implementation readiness.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43155263/",
+          "fonte": "PubMed · Journal of neuro-oncology",
+          "data": "2026 Dec 9"
+        },
+        {
+          "titulo": "Mapping the GLP-1 receptor agonist-female reproductive endocrinology research landscape: a bibliometric analysis of emerging trends and translational frontiers.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43151106/",
+          "fonte": "PubMed · Frontiers in endocrinology",
+          "data": "2026"
+        },
+        {
+          "titulo": "Semaglutide for MASLD in Japan: expert consensus and clinical algorithms from a hepatology Delphi panel.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43145531/",
+          "fonte": "PubMed · Expert review of gastroenterology & hepatology",
+          "data": "2026 Oct"
+        },
+        {
+          "titulo": "The translation of interventional study findings for adults requiring maintenance dialysis into clinical practice guidelines: a systematic review.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43137049/",
+          "fonte": "PubMed · Journal of nephrology",
+          "data": "2026 Dec 4"
+        }
+      ]
+    },
+    "outras": {
+      "nome": "Outras Áreas da Medicina",
+      "itens": [
+        {
+          "titulo": "2026 ESAIC consensus document: end of life care, palliative medicine, and the anaesthetist. Paper 1: an ethical overview: In collaboration with the European Geriatric Medicine Society.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43138618/",
+          "fonte": "PubMed · European journal of anaesthesiology",
+          "data": "2027 Jan 1"
+        },
+        {
+          "titulo": "[PAPPS expert group: Lifestyle recommendations 2026].",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43057964/",
+          "fonte": "PubMed · Atencion primaria",
+          "data": "2026 Nov"
+        },
+        {
+          "titulo": "French AFU Cancer Committee Guidelines - Update 2026-2028: Prostate cancer - Diagnosis and management of localized disease.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43051708/",
+          "fonte": "PubMed · The French journal of urology",
+          "data": "2026 Nov"
+        },
+        {
+          "titulo": "Clinical Practice Guideline of Korean Pancreatobiliary Association for Autoimmune Pancreatitis.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43021743/",
+          "fonte": "PubMed · Gut and liver",
+          "data": "2026 Nov 15"
+        },
+        {
+          "titulo": "Promoting physical, mental, and social health during adolescence: a position statement and recommendations.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43006798/",
+          "fonte": "PubMed · Gynecological endocrinology : the official journal of the International Society of Gynecological Endocrinology",
+          "data": "2026 Dec 31"
+        },
+        {
+          "titulo": "European Guidelines on Multidisciplinary Management of Obstructed Defecation Syndrome-ESCP, UEG, ESGAR, EAGEN, ESGENA, ESNM and ESPCG.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/42993906/",
+          "fonte": "PubMed · United European gastroenterology journal",
+          "data": "2026 Nov"
+        }
+      ]
+    }
   }
 }
