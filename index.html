@@ -912,7 +912,11 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
       <div id="minha-senha-erro" class="meta" style="color:var(--danger);margin-top:8px;display:none;"></div>
       <div id="minha-senha-ok" class="meta" style="color:var(--primary);margin-top:8px;display:none;"></div>
     </div>
-    <div class="card">
+    <div class="card" id="ger-card-restrito" style="display:none;">
+      <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n>Criar novo acesso</h3>
+      <div class="perfil-aviso" data-i18n style="margin-bottom:0;">Somente a conta drromariolopes@gmail.com pode cadastrar novos acessos. Se precisar de um acesso novo, peça ao administrador principal.</div>
+    </div>
+    <div class="card" id="ger-card-criar">
       <h3 style="font-size:.95rem;margin:0 0 10px;" data-i18n id="ger-titulo">Criar novo acesso</h3>
       <div class="perfil-aviso" data-i18n style="margin-bottom:10px;">1) Crie o login da pessoa no Firebase Console → Authentication → Add user (email + senha provisória). 2) Copie o UID gerado e cole aqui.</div>
       <div id="ger-editando-aviso" class="perfil-aviso" style="display:none;margin-bottom:10px;"></div>
@@ -1140,6 +1144,7 @@ const DICIONARIO_ES = {
   "Acessos cadastrados": "Accesos registrados",
   "Nome completo": "Nombre completo",
   "Número de registro profissional": "Número de registro profesional",
+  "Somente a conta drromariolopes@gmail.com pode cadastrar novos acessos. Se precisar de um acesso novo, peça ao administrador principal.": "Solo la cuenta drromariolopes@gmail.com puede crear nuevos accesos. Si necesita un acceso nuevo, pida al administrador principal.",
   "Senha provisória": "Contraseña provisoria",
   "Usuários": "Usuarios",
   "Cancelar edição": "Cancelar edición",
@@ -2111,6 +2116,19 @@ function aplicarVisibilidadeAdmin(){
   if(admWrap) admWrap.style.display = sou ? 'block' : 'none';
   renderUsuariosList();
   atualizarBotaoGerSalvar();
+  aplicarVisibilidadeCriarAcesso();
+}
+// Esconde por completo o cartão de "Criar novo acesso" (inclusive o formulário)
+// de quem não é a conta principal — ela some da tela, não só o botão fica
+// desabilitado. Continua aparecendo durante uma edição (iniciarEdicaoUsuario),
+// porque esse mesmo formulário também é usado por qualquer pessoa para editar
+// o próprio acesso (nome/email/telefone/área), o que é permitido pra todo mundo.
+function aplicarVisibilidadeCriarAcesso(){
+  const podeVer = souContaPrincipalLocal() || !!usuarioEditando;
+  const cardCriar = document.getElementById('ger-card-criar');
+  const cardRestrito = document.getElementById('ger-card-restrito');
+  if(cardCriar) cardCriar.style.display = podeVer ? 'block' : 'none';
+  if(cardRestrito) cardRestrito.style.display = podeVer ? 'none' : 'block';
 }
 function entrarComoUsuario(dados){
   localStorage.setItem('meuNome', dados.nome);
@@ -2904,6 +2922,7 @@ function iniciarEdicaoUsuario(id){
   aviso.style.display='block';
   document.getElementById('ger-cancelar-btn').style.display='inline-block';
   atualizarBotaoGerSalvar();
+  aplicarVisibilidadeCriarAcesso();
   document.getElementById('panel-usuarios').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function cancelarEdicaoUsuario(){
@@ -2920,6 +2939,7 @@ function cancelarEdicaoUsuario(){
   toggleAreaAtuacaoWrap();
   toggleAreaOutraWrap();
   atualizarBotaoGerSalvar();
+  aplicarVisibilidadeCriarAcesso();
 }
 function toggleAreaAtuacaoWrap(){
   const perfil=document.getElementById('ger-perfil').value;
