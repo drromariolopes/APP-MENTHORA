@@ -1144,6 +1144,7 @@ const DICIONARIO_ES = {
   "Acessos cadastrados": "Accesos registrados",
   "Nome completo": "Nombre completo",
   "Número de registro profissional": "Número de registro profesional",
+  "Preencha \"Seu nome\" no topo da página para ver o seu financeiro.": "Complete \"Su nombre\" en la parte superior de la página para ver su información financiera.",
   "Somente a conta drromariolopes@gmail.com pode cadastrar novos acessos. Se precisar de um acesso novo, peça ao administrador principal.": "Solo la cuenta drromariolopes@gmail.com puede crear nuevos accesos. Si necesita un acceso nuevo, pida al administrador principal.",
   "Senha provisória": "Contraseña provisoria",
   "Usuários": "Usuarios",
@@ -2758,7 +2759,20 @@ function renderFinanceiro(){
   if(!mesEl) return;
   if(!mesEl.value) mesEl.value = new Date().toISOString().slice(0,7);
   const mes = mesEl.value;
-  const doMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mes && a.status!=='cancelado');
+  // Cada médico(a) só vê o financeiro das próprias consultas — filtra pelo
+  // campo "medico" do agendamento batendo com o nome desta pessoa logada
+  // (mesmo critério já usado em existeConflito, já que o agendamento guarda
+  // o médico por nome, não por UID).
+  const meuNomeFin = (document.getElementById('meuNome').value||'').trim().toLowerCase();
+  const resumoEl = document.getElementById('fin-resumo');
+  if(!meuNomeFin){
+    resumoEl.innerHTML = '<div class="empty" data-i18n>Preencha "Seu nome" no topo da página para ver o seu financeiro.</div>';
+    document.getElementById('fin-pendencias').innerHTML = '';
+    document.getElementById('fin-lista').innerHTML = '';
+    return;
+  }
+  const doMes = agendaTodos.filter(a=> a.data && a.data.slice(0,7)===mes && a.status!=='cancelado'
+    && (a.medico||'').trim().toLowerCase()===meuNomeFin);
   const comValor = doMes.filter(a=> a.valor!=null);
   const totalGeral = comValor.reduce((s,a)=>s+Number(a.valor||0),0);
   const totalPago = comValor.filter(a=>a.pago).reduce((s,a)=>s+Number(a.valor||0),0);
