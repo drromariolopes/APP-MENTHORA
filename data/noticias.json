@@ -1,23 +1,26 @@
 {
-  "atualizadoEm": "2026-12-11T19:12:35.714Z",
+  "atualizadoEm": "2026-12-12T07:28:45.709Z",
   "oficiais": [
     {
       "titulo": "La OPS pide reforzar la vacunación ante la expansión de la fiebre amarilla hacia nuevas zonas de las Américas",
       "link": "https://www.paho.org/es/noticias/11-12-2026-ops-pide-reforzar-vacunacion-ante-expansion-fiebre-amarilla-hacia-nuevas-zonas",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Fri, 11 Dec 2026 15:17:11 +0000"
+      "data": "Fri, 11 Dec 2026 15:17:11 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/vacunacion-fiebre-amarilla.jpg?itok=jxP_xTnp"
     },
     {
       "titulo": "Latin American and Caribbean countries make progress on primary health care policies, but implementation gaps remain",
       "link": "https://www.paho.org/en/news/11-12-2026-latin-american-and-caribbean-countries-make-progress-primary-health-care-policies",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Fri, 11 Dec 2026 14:50:26 +0000"
+      "data": "Fri, 11 Dec 2026 14:50:26 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/phc-survey-latam-caribbean.jpg?itok=RIJ7ZNI6"
     },
     {
       "titulo": "Central America launches ALERTO, a US$22.4 million multi-country project to respond to health threats",
       "link": "https://www.paho.org/en/news/10-12-2026-central-america-launches-alerto-us224-million-multi-country-project-respond-health",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Thu, 10 Dec 2026 19:40:57 +0000"
+      "data": "Thu, 10 Dec 2026 19:40:57 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/migrantes-1250px.jpg?itok=HZiXzEoo"
     },
     {
       "titulo": "QuickStats: Percentage of Residential Care Communities That Use Electronic Health Records, by Number of Beds - United States, 2018, 2020, 2022, and 2025",
@@ -51,7 +54,8 @@
       "titulo": "PAHO warns dengue risk persists despite decline in cases, urges preparedness for potential El Niño impacts",
       "link": "https://www.paho.org/en/news/9-12-2026-paho-warns-dengue-risk-persists-despite-decline-cases-urges-preparedness-potential",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Wed, 09 Dec 2026 15:58:11 +0000"
+      "data": "Wed, 09 Dec 2026 15:58:11 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/vigilancia.jpg?itok=opNcj4pE"
     },
     {
       "titulo": "Surveillance Summaries: Pertussis Surveillance - United States, 2010-2025",
@@ -64,13 +68,15 @@
       "titulo": "Bermuda adopts ban on partially hydrogenated oils, advancing Caribbean efforts to protect heart health",
       "link": "https://www.paho.org/en/news/8-12-2026-bermuda-adopts-ban-partially-hydrogenated-oils-advancing-caribbean-efforts-protect",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Tue, 08 Dec 2026 16:00:44 +0000"
+      "data": "Tue, 08 Dec 2026 16:00:44 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/grasas-trans-1250-833.jpg?itok=SGmifKai"
     },
     {
       "titulo": "Organismos internacionales lanzan proyecto PIVOT para anticipar amenazas sanitarias y fortalecer la prevención de futuras pandemias en América Latina y el Caribe",
       "link": "https://www.paho.org/es/noticias/4-12-2026-organismos-internacionales-lanzan-proyecto-pivot-para-anticipar-amenazas",
       "fonte": "OPAS/PAHO (Américas, incl. Brasil)",
-      "data": "Fri, 04 Dec 2026 19:39:27 +0000"
+      "data": "Fri, 04 Dec 2026 19:39:27 +0000",
+      "imagem": "https://www.paho.org/sites/default/files/styles/max_650x650/public/2026/12/261204-news-pivot-launch-pan-900x600.jpg?itok=-3c83JHa"
     },
     {
       "titulo": "Outbreak of Shiga Toxin-Producing Escherichia coli O157:H7 Infections Associated with Untreated Recreational Water - California, June-July 2025",
@@ -83,13 +89,15 @@
       "titulo": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
       "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628",
       "fonte": "OMS · Disease Outbreak News (mundo)",
-      "data": "2026-11-23T15:53:09Z"
+      "data": "2026-11-23T15:53:09Z",
+      "imagem": "/images/default-source/fallback/header-logos/h-logo-blue1820eae93c154e37b2588ab90fdbc17e.svg?sfvrsn=aaed4f35_20"
     },
     {
       "titulo": "Sudan virus disease – Uganda",
       "link": "https://www.who.int/emergencies/disease-outbreak-news/item/2025-DON555",
       "fonte": "OMS · Disease Outbreak News (mundo)",
-      "data": "2025-02-01T10:10:31Z"
+      "data": "2025-02-01T10:10:31Z",
+      "imagem": "/images/default-source/fallback/header-logos/h-logo-blue1820eae93c154e37b2588ab90fdbc17e.svg?sfvrsn=aaed4f35_20"
     }
   ],
   "especialidades": {
@@ -121,16 +129,16 @@
           "data": "2026 Dec 8"
         },
         {
+          "titulo": "[Evolution of the concept of mechanical power in mechanical ventilation for ARDS: from a static monitoring metric to dynamic respiratory physiological assessment].",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43144866/",
+          "fonte": "PubMed · Zhonghua jie he he hu xi za zhi = Zhonghua jiehe he huxi zazhi = Chinese journal of tuberculosis and respiratory diseases",
+          "data": "2026 Dec 12"
+        },
+        {
           "titulo": "Time-limited trials are not an ethical compromise for physiologically futile CPR.",
           "link": "https://pubmed.ncbi.nlm.nih.gov/43133556/",
           "fonte": "PubMed · Critical care (London, England)",
           "data": "2026 Sep 14"
-        },
-        {
-          "titulo": "[Initial resuscitation and treatment of drowning victims].",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43130493/",
-          "fonte": "PubMed · Nederlands tijdschrift voor geneeskunde",
-          "data": "2026 Nov 30"
         }
       ]
     },
@@ -179,6 +187,30 @@
       "nome": "Cirurgia",
       "itens": [
         {
+          "titulo": "Laparoscopic one-stage operation for completely perforated choledochal cyst: two cases report and review of the literature.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167895/",
+          "fonte": "PubMed · Journal of medical case reports",
+          "data": "2026 Sep 22"
+        },
+        {
+          "titulo": "Beyond recanalization: integrating neuroimaging, cytoprotection and endovascular strategies in acute ischemic stroke.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167872/",
+          "fonte": "PubMed · Journal of translational medicine",
+          "data": "2026 Sep 21"
+        },
+        {
+          "titulo": "Short term clinical outcomes associated with ticagrelor + aspirin versus clopidogrel + aspirin following endovascular therapy for un-ruptured cerebral aneurysm: a meta-analysis.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167681/",
+          "fonte": "PubMed · BMC neurology",
+          "data": "2026 Sep 22"
+        },
+        {
+          "titulo": "Risk-stratified versus standard-duration dual antiplatelet therapy after percutaneous coronary intervention: a systematic review and critical appraisal of prospective evidence.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167602/",
+          "fonte": "PubMed · BMC cardiovascular disorders",
+          "data": "2026 Sep 21"
+        },
+        {
           "titulo": "Robotic right adrenalectomy: a systematic review of study-level perioperative outcomes and \"how I do it\" technical guide on behalf of TROGSS - The Robotic Global Surgical Society.",
           "link": "https://pubmed.ncbi.nlm.nih.gov/43167473/",
           "fonte": "PubMed · Journal of robotic surgery",
@@ -189,30 +221,6 @@
           "link": "https://pubmed.ncbi.nlm.nih.gov/43167464/",
           "fonte": "PubMed · Journal of robotic surgery",
           "data": "2026 Dec 11"
-        },
-        {
-          "titulo": "How strong is the evidence for robotic laryngectomy? An umbrella review of systematic reviews and meta-analyses of transoral robotic surgery for laryngeal cancer.",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43167427/",
-          "fonte": "PubMed · Journal of robotic surgery",
-          "data": "2026 Dec 11"
-        },
-        {
-          "titulo": "Spring cranioplasty for craniosynostosis.",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43167003/",
-          "fonte": "PubMed · Seminars in pediatric neurology",
-          "data": "2026 Dec"
-        },
-        {
-          "titulo": "Endoscopic surgery for craniosynostosis: How did we get here and where are we going?",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43167002/",
-          "fonte": "PubMed · Seminars in pediatric neurology",
-          "data": "2026 Dec"
-        },
-        {
-          "titulo": "Secondary surgery for raised intracranial pressure in patients with single-suture non-syndromic craniosynostosis: A systematic review.",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43167001/",
-          "fonte": "PubMed · Seminars in pediatric neurology",
-          "data": "2026 Dec"
         }
       ]
     },
@@ -302,6 +310,12 @@
       "nome": "Clínica Médica",
       "itens": [
         {
+          "titulo": "Integrated systems from small molecule modulators to next generation cell engineering: the emerging frontier in immuno oncology.",
+          "link": "https://pubmed.ncbi.nlm.nih.gov/43167869/",
+          "fonte": "PubMed · Cell communication and signaling : CCS",
+          "data": "2026 Sep 15"
+        },
+        {
           "titulo": "Central Nervous System Cancers, Version 4.2026, NCCN Clinical Practice Guidelines In Oncology.",
           "link": "https://pubmed.ncbi.nlm.nih.gov/43165961/",
           "fonte": "PubMed · Journal of the National Comprehensive Cancer Network : JNCCN",
@@ -330,12 +344,6 @@
           "link": "https://pubmed.ncbi.nlm.nih.gov/43145531/",
           "fonte": "PubMed · Expert review of gastroenterology & hepatology",
           "data": "2026 Oct"
-        },
-        {
-          "titulo": "The translation of interventional study findings for adults requiring maintenance dialysis into clinical practice guidelines: a systematic review.",
-          "link": "https://pubmed.ncbi.nlm.nih.gov/43137049/",
-          "fonte": "PubMed · Journal of nephrology",
-          "data": "2026 Dec 4"
         }
       ]
     },
@@ -387,56 +395,56 @@
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa",
       "fonte": "INEP · Revalida",
       "data": "2026-12-04",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa/portal-03-07-ii.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa/portal-03-07-ii.png/@@images/c154115c-a273-4c81-a8ef-3a7ac1cf22d5.png"
     },
     {
       "titulo": "Enamed 2026: Inep divulga resultados e gabarito definitivo",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo",
       "fonte": "INEP · ENAMED",
       "data": "2026-12-04",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo/portal-16-06-1.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo/portal-16-06-1.png/@@images/f7221ece-563c-4853-a0a4-9db863f8cb17.png"
     },
     {
       "titulo": "Inep anuncia segunda etapa do Revalida para 14 de março de 2027",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/inep-anuncia-segunda-etapa-do-revalida-para-14-de-marco-de-2027",
       "fonte": "INEP · Revalida",
       "data": "2026-11-12",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-divulgado-resultado-definitivo-da-primeira-etapa/portal-03-07-ii.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/inep-anuncia-segunda-etapa-do-revalida-para-14-de-marco-de-2027/portal-10-07-ii.png/@@images/6715524e-3e8c-4884-8bc3-66b63fc64727.png"
     },
     {
       "titulo": "Lula sanciona lei do Enamed como requisito para exercer medicina",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/lula-sanciona-lei-do-enamed-como-requisito-para-exercer-medicina",
       "fonte": "INEP · ENAMED",
       "data": "2026-11-06",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-resultados-e-gabarito-definitivo/portal-16-06-1.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/lula-sanciona-lei-do-enamed-como-requisito-para-exercer-medicina/lula-sanciona-lei-do-enamed-1.jpeg/@@images/a7e45c6f-5ed6-48ae-99a8-020647e9f4a3.jpeg"
     },
     {
       "titulo": "Enamed 2026: Inep divulga gabarito preliminar da reaplicação",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-gabarito-preliminar-da-reaplicacao-da-prova",
       "fonte": "INEP · ENAMED",
       "data": "2026-10-20",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/lula-sanciona-lei-do-enamed-como-requisito-para-exercer-medicina/lula-sanciona-lei-do-enamed-1.jpeg/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-gabarito-preliminar-da-reaplicacao-da-prova/portal-14-05.png/@@images/2f162bb7-1e33-439c-8943-e708fc35ef7b.png"
     },
     {
       "titulo": "Revalida 2026/2: resultado de pedidos que dão direito à isenção sai em 19/10",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-de-pedidos-que-dao-direito-a-isencao-sai-em-19-10",
       "fonte": "INEP · Revalida",
       "data": "2026-10-16",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/inep-anuncia-segunda-etapa-do-revalida-para-14-de-marco-de-2027/portal-10-07-ii.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-de-pedidos-que-dao-direito-a-isencao-sai-em-19-10/portal-10-07-v1.png/@@images/e3d5777a-e54f-49f2-b916-3d16d61aa84e.png"
     },
     {
       "titulo": "Reaplicação do Enamed 2026 acontece neste domingo (18)",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/reaplicacao-do-enamed-2026-acontece-neste-domingo-18",
       "fonte": "INEP · ENAMED",
       "data": "2026-10-16",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/enamed-2026-inep-divulga-gabarito-preliminar-da-reaplicacao-da-prova/portal-14-05.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enamed/reaplicacao-do-enamed-2026-acontece-neste-domingo-18/portal-16-06-1.png/@@images/83c3741c-695e-47d4-9762-effb4f3b4afe.png"
     },
     {
       "titulo": "Revalida 2026/2: resultado da análise da documentação da 1ª etapa está disponível",
       "link": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-da-analise-da-documentacao-da-1a-etapa-esta-disponivel",
       "fonte": "INEP · Revalida",
       "data": "2026-10-09",
-      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-de-pedidos-que-dao-direito-a-isencao-sai-em-19-10/portal-10-07-v1.png/@@images/image/mini"
+      "imagem": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/revalida/revalida-2026-2-resultado-da-analise-da-documentacao-da-1a-etapa-esta-disponivel/portal-10-07-ii.png/@@images/22250922-d8b0-40e7-a501-ad209501893b.png"
     }
   ]
 }
