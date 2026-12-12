@@ -921,6 +921,10 @@ a.btn{display:inline-block;text-decoration:none;box-sizing:border-box;}
         <div class="field"><label data-i18n>UID do Firebase</label><input id="ger-uid" placeholder="copie do Firebase Console → Authentication" data-i18n-ph></div>
       </div>
       <div class="field"><label data-i18n>Email</label><input id="ger-email" type="email" placeholder="o mesmo email usado no Firebase" data-i18n-ph></div>
+      <div class="row">
+        <div class="field"><label data-i18n>Telefone</label><input id="ger-telefone" placeholder="Ex: (45) 99999-9999" data-i18n-ph></div>
+        <div class="field"><label data-i18n>Número de registro profissional</label><input id="ger-registro" placeholder="Ex: CRM/CE 12345" data-i18n-ph></div>
+      </div>
       <div class="field"><label data-i18n>Perfil</label><select id="ger-perfil" onchange="toggleAreaAtuacaoWrap()"><option value="medico" data-i18n>Médico(a)</option><option value="recepcionista" data-i18n>Recepcionista</option></select></div>
       <div class="field" id="ger-admin-wrap" style="display:none;">
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ger-admin" style="width:auto;"> <span data-i18n>Administrador (pode cadastrar, promover ou remover outros acessos)</span></label>
@@ -1051,6 +1055,16 @@ let usuariosTodos=[];
 let usuarioEditando=null;
 let auth=null;
 let storage=null;
+// Conta principal: só esta pode cadastrar NOVO acesso (além de ter os poderes
+// normais de admin). É uma trava fixa por email, separada do campo "admin" do
+// Firestore — assim, mesmo quem for marcado como admin não consegue criar
+// acesso novo, só esta conta. Espelhada nas regras do Firestore (souContaPrincipal).
+// Declarada bem cedo no script porque aplicarIdiomaApp() -> atualizarBotaoGerSalvar()
+// já é chamada durante a inicialização da página (antes de qualquer login).
+const CONTA_PRINCIPAL_EMAIL = 'drromariolopes@gmail.com';
+function souContaPrincipalLocal(){
+  return (localStorage.getItem('meuEmail')||'').trim().toLowerCase() === CONTA_PRINCIPAL_EMAIL;
+}
 try{
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
@@ -1125,6 +1139,7 @@ const DICIONARIO_ES = {
   "Criar novo acesso": "Crear nuevo acceso",
   "Acessos cadastrados": "Accesos registrados",
   "Nome completo": "Nombre completo",
+  "Número de registro profissional": "Número de registro profesional",
   "Senha provisória": "Contraseña provisoria",
   "Usuários": "Usuarios",
   "Cancelar edição": "Cancelar edición",
@@ -2102,6 +2117,7 @@ function entrarComoUsuario(dados){
   localStorage.setItem('meuPerfil', dados.perfil);
   localStorage.setItem('meuAreaAtuacao', dados.areaAtuacao||'');
   localStorage.setItem('meuAdmin', dados.admin ? '1' : '0');
+  localStorage.setItem('meuEmail', dados.email || (auth.currentUser ? (auth.currentUser.email||'') : ''));
   document.getElementById('meuNome').value = dados.nome;
   document.getElementById('meuNome').disabled = true;
   document.getElementById('meuPerfil').value = dados.perfil;
@@ -2845,7 +2861,7 @@ function renderUsuariosList(){
     const podeGerenciar = souEu || souAdminLocal();
     return `<div class="list-item">
       <b>${esc(u.nome||u.id)}</b> <span class="badge">${esc(perfilLabel+areaLabel)}</span>${souEu?' <span class="badge" style="background:var(--primary);color:var(--ptext);">você</span>':''}${u.admin?' <span class="badge" style="background:var(--accent);color:var(--primary);">admin</span>':''}
-      <div class="meta">Email: ${esc(u.email||'—')} · UID: ${esc(u.id)}</div>
+      <div class="meta">Email: ${esc(u.email||'—')}${u.telefone?' · Tel: '+esc(u.telefone):''}${u.registroProfissional?' · Registro: '+esc(u.registroProfissional):''} · UID: ${esc(u.id)}</div>
       ${podeGerenciar?`<div class="actions">
         <button type="button" class="btn small secondary" onclick="iniciarEdicaoUsuario('${esc(u.id)}')">Editar</button>
         <button type="button" class="btn small secondary" onclick="return cliqueConfirmar(this,'Confirmar exclusão?',function(){ excluirUsuario('${esc(u.id)}'); });">Excluir</button>
@@ -2869,6 +2885,8 @@ function iniciarEdicaoUsuario(id){
   document.getElementById('ger-uid').value = u.id;
   document.getElementById('ger-uid').disabled = true;
   document.getElementById('ger-email').value = u.email||'';
+  document.getElementById('ger-telefone').value = u.telefone||'';
+  document.getElementById('ger-registro').value = u.registroProfissional||'';
   document.getElementById('ger-perfil').value = u.perfil||'medico';
   const areaConhecida = ['Clínica geral','Psiquiatria e Saúde Mental','Pediatria','Cardiologia','Ginecologia','Emergência'];
   const area = (u.areaAtuacao||'')==='Psiquiatria' ? 'Psiquiatria e Saúde Mental' : (u.areaAtuacao||'');
@@ -2895,7 +2913,7 @@ function cancelarEdicaoUsuario(){
   document.getElementById('ger-cancelar-btn').style.display='none';
   document.getElementById('ger-erro').style.display='none';
   document.getElementById('ger-ok').style.display='none';
-  ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
+  ['ger-nome','ger-uid','ger-email','ger-telefone','ger-registro','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ger-perfil').value='medico';
   document.getElementById('ger-area-atuacao').value='';
   const admChk=document.getElementById('ger-admin'); if(admChk) admChk.checked=false;
@@ -2936,9 +2954,12 @@ function atualizarBotaoGerSalvar(){
     btn.title = '';
     if(perfilSel) perfilSel.disabled = !souAdm;
   } else {
+    const souContaPrincipal = souContaPrincipalLocal();
     btn.textContent = idioma==='es' ? 'Crear acceso' : 'Criar acesso';
-    btn.disabled = !souAdm;
-    btn.title = souAdm ? '' : 'Somente um administrador pode cadastrar novo acesso.';
+    btn.disabled = !souContaPrincipal;
+    btn.title = souContaPrincipal ? '' : (idioma==='es'
+      ? 'Solo la cuenta drromariolopes@gmail.com puede crear un nuevo acceso.'
+      : 'Somente a conta drromariolopes@gmail.com pode cadastrar novo acesso.');
     if(perfilSel) perfilSel.disabled = false;
   }
 }
@@ -2947,6 +2968,8 @@ async function salvarUsuarioGerenciar(){
   const nome=document.getElementById('ger-nome').value.trim();
   const uid=document.getElementById('ger-uid').value.trim();
   const email=document.getElementById('ger-email').value.trim().toLowerCase();
+  const telefone=document.getElementById('ger-telefone').value.trim();
+  const registroProfissional=document.getElementById('ger-registro').value.trim();
   const perfil=document.getElementById('ger-perfil').value;
   const erroEl=document.getElementById('ger-erro');
   const okEl=document.getElementById('ger-ok');
@@ -2965,8 +2988,8 @@ async function salvarUsuarioGerenciar(){
     // editando é admin — evita que uma auto-edição (nome/email/área) acabe
     // tentando mexer em perfil/admin e seja barrada pela regra do Firestore.
     const dados = souAdm
-      ? { nome, email, perfil, areaAtuacao, admin: adminMarcado }
-      : { nome, email, areaAtuacao };
+      ? { nome, email, telefone, registroProfissional, perfil, areaAtuacao, admin: adminMarcado }
+      : { nome, email, telefone, registroProfissional, areaAtuacao };
     try{
       await db.doc('usuarios/'+usuarioEditando).update(dados);
     }catch(e){
@@ -2992,11 +3015,11 @@ async function salvarUsuarioGerenciar(){
     return;
   }
 
-  if(!souAdm){ erroEl.textContent='Somente um administrador pode cadastrar novo acesso.'; erroEl.style.display='block'; return; }
+  if(!souContaPrincipalLocal()){ erroEl.textContent='Somente a conta drromariolopes@gmail.com pode cadastrar novo acesso.'; erroEl.style.display='block'; return; }
   const existente = await db.doc('usuarios/'+uid).get();
   if(existente && existente.exists){ erroEl.textContent='Já existe um acesso cadastrado com esse UID.'; erroEl.style.display='block'; return; }
   try{
-    await db.doc('usuarios/'+uid).set({ nome, email, perfil, areaAtuacao, admin: adminMarcado });
+    await db.doc('usuarios/'+uid).set({ nome, email, telefone, registroProfissional, perfil, areaAtuacao, admin: adminMarcado });
   }catch(e){
     erroEl.textContent = (e && e.code==='permission-denied')
       ? 'Você não tem permissão para cadastrar novo acesso.'
@@ -3006,7 +3029,7 @@ async function salvarUsuarioGerenciar(){
   }
   okEl.textContent='Acesso criado com sucesso para "'+nome+'". A pessoa já pode entrar com o email e a senha criados no Firebase Console.';
   okEl.style.display='block';
-  ['ger-nome','ger-uid','ger-email','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
+  ['ger-nome','ger-uid','ger-email','ger-telefone','ger-registro','ger-area-outra'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ger-area-atuacao').value='';
   if(admChk) admChk.checked=false;
   toggleAreaOutraWrap();

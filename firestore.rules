@@ -29,6 +29,15 @@ service cloud.firestore {
         get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('admin', false) == true;
     }
 
+    // Conta principal: trava fixa por email, independente do campo `admin`.
+    // Só esta conta pode CADASTRAR um acesso novo — mesmo outra conta marcada
+    // como admin não pode (pedido explícito: concentrar o cadastro de novos
+    // acessos em uma única conta). Espelha CONTA_PRINCIPAL_EMAIL no app.
+    function souContaPrincipal() {
+      return request.auth != null && request.auth.token.email != null &&
+        request.auth.token.email.lower() == 'drromariolopes@gmail.com';
+    }
+
     // Campos do prontuário que só podem ser alterados por quem registrou a
     // última evolução do paciente (espelha a trava "outro profissional" que
     // já existe na interface — aqui ela vale de verdade, mesmo via API direta).
@@ -80,13 +89,14 @@ service cloud.firestore {
       // e a checagem de "sou o primeiro a entrar?" no primeiro login) —
       // são só nome/email/perfil, não dado clínico.
       allow read: if request.auth != null;
-      // criar um acesso NOVO (cadastrar colega) só pode quem é admin.
-      // (O antigo "bootstrap automático do primeiro login" foi removido: já
-      // existe pelo menos um acesso cadastrado neste app, então esse caminho
-      // não é mais necessário e deixava uma brecha — qualquer conta do Firebase
-      // Auth, mesmo sem nenhum acesso cadastrado ainda, podia se autocriar como
-      // médico/admin. Agora cadastro de acesso é sempre feito por um admin.)
-      allow create: if souAdmin();
+      // criar um acesso NOVO (cadastrar colega) só pode a conta principal
+      // (drromariolopes@gmail.com) — trava fixa por email, nem outro admin
+      // pode cadastrar acesso novo. (O antigo "bootstrap automático do
+      // primeiro login" foi removido: já existe pelo menos um acesso
+      // cadastrado neste app, então esse caminho não é mais necessário e
+      // deixava uma brecha — qualquer conta do Firebase Auth, mesmo sem
+      // nenhum acesso cadastrado ainda, podia se autocriar como médico/admin.)
+      allow create: if souContaPrincipal();
       // editar: um admin pode editar qualquer doc; a própria pessoa pode editar
       // o seu (nome/email/área de atuação), mas não os campos de privilégio.
       allow update: if souAdmin() || (request.auth != null && request.auth.uid == uid && !tocaCamposPrivilegiados());
